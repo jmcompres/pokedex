@@ -21,7 +21,7 @@ class CalculateTypeMatchups {
 
   TypeMatchups call({
     required List<PokemonType> defenderTypes,
-    required TypeChart chart
+    required TypeChart chart,
   }) {
     final result = {for (final g in groups) g: <PokemonType>[]};
 
@@ -35,7 +35,7 @@ class CalculateTypeMatchups {
 
     return TypeMatchups({
       for (final entry in result.entries)
-        entry.key: List.unmodifiable(entry.value)
+        entry.key: List.unmodifiable(entry.value),
     });
   }
 }

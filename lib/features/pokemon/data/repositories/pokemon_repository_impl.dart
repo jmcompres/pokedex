@@ -13,6 +13,7 @@ import 'package:pokedex/features/pokemon/data/sync/catalog_sync_coordinator.dart
 import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 import 'package:pokedex/features/pokemon/domain/repositories/pokemon_repository.dart';
 
 class PokemonRepositoryImpl implements PokemonRepository {
@@ -67,4 +68,8 @@ class PokemonRepositoryImpl implements PokemonRepository {
   @override
   Future<Result<void, Failure>> refreshPokemonDetail(int pokemonId) =>
       detailCoordinator.syncDetail(pokemonId, force: true);
+
+  @override
+  Stream<TypeChart> watchTypeChart() =>
+      pokemonDao.watchTypeChart().map((local) => local.toEntity());
 }

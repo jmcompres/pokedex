@@ -72,6 +72,22 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     });
   }
 
+  Stream<TypeChartLocal> watchTypeChart() {
+    final cambios = customSelect(
+      'SELECT 1',
+      readsFrom: {typesTable, typeEfficacyTable},
+    );
+
+    return cambios.watch().asyncMap(
+      (_) async => (
+        types: await (select(
+          typesTable,
+        )..orderBy([(t) => OrderingTerm.asc(t.id)])).get(),
+        efficacy: await select(typeEfficacyTable).get(),
+      ),
+    );
+  }
+
   Future<void> upsertReferenceData(
     ReferenceData data, {
     required SyncMetadataTableCompanion progress,
