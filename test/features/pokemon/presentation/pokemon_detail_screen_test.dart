@@ -89,12 +89,12 @@ void main() {
     expect(find.text('Bulbasaur'), findsWidgets);
     expect(find.text('#0001'), findsOneWidget);
     expect(find.text('Total: 318'), findsOneWidget);
-    expect(find.text('×2  Débil'), findsOneWidget);
-    expect(find.text('×¼  Resiste mucho'), findsOneWidget);
+    expect(find.text('×2 Débil'), findsOneWidget);
+    expect(find.text('×¼ Resiste mucho'), findsOneWidget);
     expect(find.text('0,7 m'), findsOneWidget);
     expect(find.text('6,9 kg'), findsOneWidget);
     expect(find.text('Pendiente de descarga'), findsOneWidget);
-    expect(find.bySemanticsLabel('Imagen no disponible'), findsOneWidget);
+    expect(find.byIcon(Icons.catching_pokemon), findsOneWidget);
   });
 
   testWidgets('sin datos offline', (tester) async {
