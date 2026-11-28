@@ -78,6 +78,7 @@ class _DetailContent extends StatelessWidget {
             stats: detail.pokemon.baseStats,
             color: const Color(0xFF1F2B42),
           ),
+          _MatchupsSection(matchups: matchups)
         ],
       ),
     );
