@@ -7,6 +7,7 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
@@ -68,17 +69,34 @@ class _DetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final types = detail.pokemon.types;
+    final colors = typeColorsOf(types.isEmpty ? 'normal' : types.first.name);
+
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.zero,
         children: [
-          _IdentifyHeader(detail: detail),
-          _StatsSection(
-            stats: detail.pokemon.baseStats,
-            color: const Color(0xFF1F2B42),
+          Container(
+            color: colors.background,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: _IdentifyHeader(detail: detail),
           ),
-          _MatchupsSection(matchups: matchups)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _StatsSection(
+                  stats: detail.pokemon.baseStats,
+                  color: const Color(0xFF1F2B42),
+                ),
+                _MatchupsSection(matchups: matchups),
+                _MetadataSection(detail: detail),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -290,11 +308,11 @@ class _MatchupsSection extends StatelessWidget {
         else
           for (final multiplier in CalculateTypeMatchups.groups)
             if (matchups.at(multiplier).isNotEmpty)
-              _MatchupGroup (
+              _MatchupGroup(
                 badge: _labels[multiplier]!.$1,
                 label: _labels[multiplier]!.$2,
-                types: matchups.at(multiplier)
-              )
+                types: matchups.at(multiplier),
+              ),
       ],
     );
   }
@@ -320,22 +338,92 @@ class _MatchupGroup extends StatelessWidget {
         children: [
           Text(
             '$badge $label',
-            style: const TextStyle(fontWeight: FontWeight.w600)
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 6,),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 6,
             runSpacing: 6,
             children: [for (final type in types) TypeChip(type: type)],
-          )
+          ),
         ],
       ),
     );
   }
 }
 
+class _MetadataSection extends StatelessWidget {
+  const _MetadataSection({required this.detail});
+
+  final PokemonDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final eggGroups = detail.eggGroups
+        .map((g) => _displayName(g.nameEs ?? g.name))
+        .join(', ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Datos'),
+        _MetadataRow(
+          label: 'Altura',
+          value: _formatHeight(detail.height),
+        ), //esto ya venía con el ctalog
+        _MetadataRow(label: 'Peso', value: _formatWeight(detail.weight)),
+        _MetadataRow(
+          label: 'Grupos huevo',
+          value: !detail.isDownloaded
+              ? 'Pendiente de descarga'
+              : (eggGroups.isEmpty ? '-' : eggGroups),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetadataRow extends StatelessWidget {
+  const _MetadataRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: const TextStyle(color: Color(0xFF555E6D)),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 String _displayName(String raw) => raw
     .split('-')
     .map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1)}')
     .join(' ');
+
+String _formatHeight(int? decimeters) =>
+    decimeters == null ? '—' : '${_decimal(decimeters / 10)} m';
+
+String _formatWeight(int? hectograms) =>
+    hectograms == null ? '—' : '${_decimal(hectograms / 10)} kg';
+
+String _decimal(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
