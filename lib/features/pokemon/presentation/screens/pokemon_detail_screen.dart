@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
@@ -70,7 +71,13 @@ class _DetailContent extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView(
         padding: const EdgeInsets.all(16),
-        children: [_IdentifyHeader(detail: detail)],
+        children: [
+          _IdentifyHeader(detail: detail),
+          _StatsSection(
+            stats: detail.pokemon.baseStats,
+            color: const Color(0xFF1F2B42),
+          ),
+        ],
       ),
     );
   }
@@ -135,6 +142,122 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
           children: [for (final type in pokemon.types) TypeChip(type: type)],
         ),
       ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsSection extends StatelessWidget {
+  const _StatsSection({required this.stats, required this.color});
+
+  final BaseStats stats;
+  final Color color;
+
+  static const _max = 255;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [
+      ('PS', stats.hp),
+      ('Ataque', stats.attack),
+      ('Defensa', stats.defense),
+      ('At. Esp.', stats.specialAttack),
+      ('Def. Esp.', stats.specialDefense),
+      ('Velocidad', stats.speed),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Estadísticas base'),
+        for (final (label, value) in rows)
+          _StatRow(label: label, value: value, max: _max, color: color),
+        const SizedBox(height: 8),
+        Text(
+          'Total: ${stats.total}',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  const _StatRow({
+    required this.label,
+    required this.value,
+    required this.max,
+    required this.color,
+  });
+
+  final String label;
+  final int value;
+  final int max;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = ((value / max) * 100);
+
+    return Semantics(
+      label: '$label: $value, $percent por ciento del máximo $max',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            SizedBox(width: 80, child: Text(label)),
+            SizedBox(
+              width: 36,
+              child: Text(
+                '$value',
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: (value / max).clamp(0, 1),
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 40,
+              child: Text(
+                '${percent.toStringAsFixed(1)}%',
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF555E6D)),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
