@@ -4,6 +4,7 @@ import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
@@ -261,6 +262,77 @@ class _StatRow extends StatelessWidget {
     );
   }
 }
+
+class _MatchupsSection extends StatelessWidget {
+  const _MatchupsSection({required this.matchups});
+
+  final TypeMatchups? matchups;
+
+  static final _labels = {
+    4.0: ('×4', 'Muy débil'),
+    2.0: ('×2', 'Débil'),
+    0.5: ('×½', 'Resiste'),
+    0.25: ('×¼', 'Resiste mucho'),
+    0.0: ('×0', 'Inmune'),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final matchups = this.matchups;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Debilidades y Resistencias'),
+        if (matchups == null)
+          const Text('Calculando...')
+        else
+          for (final multiplier in CalculateTypeMatchups.groups)
+            if (matchups.at(multiplier).isNotEmpty)
+              _MatchupGroup (
+                badge: _labels[multiplier]!.$1,
+                label: _labels[multiplier]!.$2,
+                types: matchups.at(multiplier)
+              )
+      ],
+    );
+  }
+}
+
+class _MatchupGroup extends StatelessWidget {
+  const _MatchupGroup({
+    required this.badge,
+    required this.label,
+    required this.types,
+  });
+
+  final String badge;
+  final String label;
+  final List<PokemonType> types;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$badge $label',
+            style: const TextStyle(fontWeight: FontWeight.w600)
+          ),
+          const SizedBox(height: 6,),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [for (final type in types) TypeChip(type: type)],
+          )
+        ],
+      ),
+    );
+  }
+}
+
 
 String _displayName(String raw) => raw
     .split('-')
