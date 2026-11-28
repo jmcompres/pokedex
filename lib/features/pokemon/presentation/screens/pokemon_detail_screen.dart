@@ -5,6 +5,8 @@ import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
 class PokemonDetailScreen extends ConsumerWidget {
   const PokemonDetailScreen({super.key, required this.pokemonId});
@@ -68,8 +70,71 @@ class _DetailContent extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView(
         padding: const EdgeInsets.all(16),
-        children: [Text('#${detail.pokemon.nationalDexNumber}')],
+        children: [_IdentifyHeader(detail: detail)],
       ),
+    );
+  }
+}
+
+class _IdentifyHeader extends StatefulWidget {
+  const _IdentifyHeader({required this.detail});
+
+  final PokemonDetail detail;
+
+  @override
+  State<_IdentifyHeader> createState() => _IdentifyHeaderState();
+}
+
+class _IdentifyHeaderState extends State<_IdentifyHeader> {
+  bool _shiny = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final pokemon = widget.detail.pokemon;
+    final number = '#${pokemon.nationalDexNumber.toString().padLeft(4, '0')}';
+    final canShiny = pokemon.images.hasShiny;
+
+    return Column(
+      children: [
+        Stack(
+          children: [
+            Center(
+              child: PokemonArtwork(
+                images: pokemon.images,
+                shiny: _shiny && canShiny,
+              ),
+            ),
+            if (canShiny)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButton(
+                  tooltip: _shiny
+                      ? 'Ver apariencia normal'
+                      : 'Ver apariencia shiny',
+                  isSelected: _shiny,
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  selectedIcon: const Icon(Icons.auto_awesome),
+                  onPressed: () => setState(() => _shiny = !_shiny),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          number,
+          style: const TextStyle(fontSize: 14, color: Color(0xFF555E6D)),
+        ),
+        Text(
+          _displayName(pokemon.name),
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [for (final type in pokemon.types) TypeChip(type: type)],
+        ),
+      ],
     );
   }
 }
