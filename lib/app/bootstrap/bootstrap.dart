@@ -11,13 +11,11 @@ import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 ProviderContainer createBootstrapContainer({
   List<Override> additionalOverrides = const [],
 }) {
-  return ProviderContainer(
+  late final ProviderContainer container;
+  container = ProviderContainer(
     overrides: [
-      onServiceReconnectedProvider.overrideWith((ref) {
-        final coordinator = ref.watch(catalogSyncCoordinatorProvider);
-        return () async {
-          await coordinator.syncCatalog();
-        };
+      onServiceReconnectedProvider.overrideWithValue(() async {
+        await container.read(catalogSyncCoordinatorProvider).syncCatalog();
       }),
       globalSyncStatusProvider.overrideWith((ref) {
         return ref.watch(catalogSyncStatusProvider);
@@ -28,6 +26,7 @@ ProviderContainer createBootstrapContainer({
       ...additionalOverrides,
     ],
   );
+  return container;
 }
 
 Future<void> bootstrap(Widget Function() builder) async {
