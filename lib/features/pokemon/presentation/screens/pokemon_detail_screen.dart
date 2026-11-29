@@ -150,24 +150,24 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
             const _SliverMessage(
               'Este Pokémon no tiene movimientos registrados.',
             )
-          else
-            ...[
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverToBoxAdapter(
-                  child: MovesHeader(
-                    versionGroups: detail.versionGroups,
-                    selectedVersionGroup: versionGroup,
-                    onVersionGroupChanged: (id) => setPreferredVersionGroup(ref, id),
-                    method: _method,
-                    onMethodChanged: (m) => setState(() => _method = m),
-                    sort: _sort,
-                    onSortChanged: (s) => setState(() => _sort = s),
-                    count: moves.length,
-                  ),
+          else ...[
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverToBoxAdapter(
+                child: MovesHeader(
+                  versionGroups: detail.versionGroups,
+                  selectedVersionGroup: versionGroup,
+                  onVersionGroupChanged: (id) =>
+                      setPreferredVersionGroup(ref, id),
+                  method: _method,
+                  onMethodChanged: (m) => setState(() => _method = m),
+                  sort: _sort,
+                  onSortChanged: (s) => setState(() => _sort = s),
+                  count: moves.length,
                 ),
-              )
-            ],
+              ),
+            ),
+          ],
 
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
