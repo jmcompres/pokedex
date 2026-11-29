@@ -311,8 +311,12 @@ reconectar), todas reciben el mismo `Future` y solo se ejecuta una.
   la base.
 - **22 tablas** en tres grupos: catálogo, usuario y sincronización. Algunas tablas (habilidades,
   movimientos, evoluciones) ya están creadas pero se llenan en la entrega final.
-- **Índices** en las columnas que se usarán para buscar y filtrar: nombre, especie, generación,
-  tipo, suma de estadísticas y cadena evolutiva.
+- **Índices** en las columnas usadas para buscar, filtrar y ordenar (`RNF-REN-02`, `PFL-26`):
+  - `idx_pokemon_name` (`pokemon.name`): búsqueda de texto con SQL `LIKE` y ordenación alfabética.
+  - `idx_pokemon_species` (`pokemon.species_id`): *join* con `species` y ordenación por número de Pokédex.
+  - `idx_pokemon_bst` (`pokemon.base_stat_total`): ordenación por total de estadísticas base (asc/desc).
+  - `idx_species_generation` (`species.generation_id`): filtro por una o varias generaciones.
+  - `idx_pokemon_type_type` (`pokemon_type.type_id`): subconsulta `EXISTS` para filtrar por tipo sin perder los tipos secundarios.
 - `base_stat_total` es una **columna generada** por SQLite (suma de las 6 estadísticas), así
   que nunca se desincroniza.
 
@@ -461,7 +465,7 @@ requisitos obligatorios.
 
 ## 13. Limitaciones conocidas
 
-- Aún no existen el detalle, los favoritos, la búsqueda y los filtros ni la trivia
+- Aún no existen la pantalla de detalle completa, los favoritos ni la trivia
   (entrega final). Sus tablas ya están creadas.
 - No hay reintentos automáticos con *backoff*: tras un error, se vuelve a intentar al
   reconectar o manualmente. El estado `SyncWaitingRetry` está definido pero el coordinador

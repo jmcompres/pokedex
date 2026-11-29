@@ -340,7 +340,13 @@ class _SortMenuButton extends ConsumerWidget {
                       : const Color(0xFF7B8499),
                 ),
                 const SizedBox(width: 10),
-                Text(option.label, style: const TextStyle(fontSize: 13)),
+                Flexible(
+                  child: Text(
+                    option.label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13),
+                  ),
+                ),
               ],
             ),
           ),

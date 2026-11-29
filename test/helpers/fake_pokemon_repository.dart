@@ -24,17 +24,33 @@ class FakePokemonRepository implements PokemonRepository {
   Result<void, Failure> refreshResult = const Ok(null);
   Map<int, int> pokemonGenerations = const {};
 
+  List<Pokemon>? _latestCatalog;
+  List<PokemonType>? _latestTypes;
+  List<GenerationOption>? _latestGenerations;
+
   int refreshCalls = 0;
   int refreshDetailCalls = 0;
   CatalogQuery? lastQuery;
 
-  void emitCatalog(List<Pokemon> pokemon) => _catalog.add(pokemon);
+  void emitCatalog(List<Pokemon> pokemon) {
+    _latestCatalog = pokemon;
+    _catalog.add(pokemon);
+  }
+
   void emitSyncStatus(SyncStatus status) => _syncStatus.add(status);
   void emitLastSync(LastSync? lastSync) => _lastSync.add(lastSync);
   void emitDetail(PokemonDetail? detail) => _detail.add(detail);
-  void emitTypes(List<PokemonType> types) => _types.add(types);
-  void emitGenerations(List<GenerationOption> generations) =>
-      _generations.add(generations);
+
+  void emitTypes(List<PokemonType> types) {
+    _latestTypes = types;
+    _types.add(types);
+  }
+
+  void emitGenerations(List<GenerationOption> generations) {
+    _latestGenerations = generations;
+    _generations.add(generations);
+  }
+
   void emitCatalogSyncProgress(({int synced, int total})? progress) =>
       _catalogSyncProgress.add(progress);
 
@@ -43,7 +59,16 @@ class FakePokemonRepository implements PokemonRepository {
     CatalogQuery query = const CatalogQuery(),
   ]) {
     lastQuery = query;
-    return _catalog.stream.map((items) => _applyQuery(items, query));
+    return Stream.multi((controller) {
+      final current = _latestCatalog;
+      if (current != null) {
+        controller.add(_applyQuery(current, query));
+      }
+      final sub = _catalog.stream.listen(
+        (items) => controller.add(_applyQuery(items, query)),
+      );
+      controller.onCancel = sub.cancel;
+    });
   }
 
   List<Pokemon> _applyQuery(List<Pokemon> items, CatalogQuery query) {
@@ -98,11 +123,21 @@ class FakePokemonRepository implements PokemonRepository {
   Stream<LastSync?> watchLastSync() => _lastSync.stream;
 
   @override
-  Stream<List<PokemonType>> watchAvailableTypes() => _types.stream;
+  Stream<List<PokemonType>> watchAvailableTypes() => Stream.multi((controller) {
+    final current = _latestTypes;
+    if (current != null) controller.add(current);
+    final sub = _types.stream.listen(controller.add);
+    controller.onCancel = sub.cancel;
+  });
 
   @override
   Stream<List<GenerationOption>> watchAvailableGenerations() =>
-      _generations.stream;
+      Stream.multi((controller) {
+        final current = _latestGenerations;
+        if (current != null) controller.add(current);
+        final sub = _generations.stream.listen(controller.add);
+        controller.onCancel = sub.cancel;
+      });
 
   @override
   Stream<({int synced, int total})?> watchCatalogSyncProgress() =>
