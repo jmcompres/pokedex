@@ -38,9 +38,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
   @override
   Stream<List<Pokemon>> watchCatalog([
     CatalogQuery query = const CatalogQuery(),
-  ]) => pokemonDao.watchCatalog().map(
-    (rows) => List.unmodifiable(rows.map((row) => row.toEntity())),
-  );
+  ]) => pokemonDao
+      .watchCatalog(query)
+      .map((rows) => List.unmodifiable(rows.map((row) => row.toEntity())));
 
   @override
   Future<Result<void, Failure>> refreshCatalog() =>
@@ -61,12 +61,14 @@ class PokemonRepositoryImpl implements PokemonRepository {
       });
 
   @override
-  Stream<List<PokemonType>> watchAvailableTypes() =>
-      Stream<List<PokemonType>>.value(const []);
+  Stream<List<PokemonType>> watchAvailableTypes() => pokemonDao
+      .watchTypes()
+      .map((rows) => List.unmodifiable(rows.map((row) => row.toEntity())));
 
   @override
-  Stream<List<GenerationOption>> watchAvailableGenerations() =>
-      Stream<List<GenerationOption>>.value(const []);
+  Stream<List<GenerationOption>> watchAvailableGenerations() => pokemonDao
+      .watchGenerations()
+      .map((rows) => List.unmodifiable(rows.map((row) => row.toEntity())));
 
   @override
   Stream<({int synced, int total})?> watchCatalogSyncProgress() =>
