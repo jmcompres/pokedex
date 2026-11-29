@@ -1,0 +1,86 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/presentation/formatters.dart';
+
+class AbilitiesSection extends StatelessWidget {
+  const AbilitiesSection({super.key, required this.detail});
+
+  final PokemonDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!detail.isDownloaded) return const Text('Pendiente de descarga');
+    if (detail.abilities.isEmpty) return const Text('—');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final ability in detail.abilities) _AbilityTile(ability: ability),
+      ],
+    );
+  }
+}
+
+class _AbilityTile extends StatelessWidget {
+  const _AbilityTile({required this.ability});
+
+  final PokemonAbility ability;
+
+  @override
+  Widget build(BuildContext context) {
+    final nombre = ability.nameEs ?? displayName(ability.name);
+    final efecto = ability.effectEs ?? ability.effectEn;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  nombre,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (ability.isHidden) ...[
+                const SizedBox(width: 8),
+                const _HiddenBadge(),
+              ],
+            ],
+          ),
+          if (efecto != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              summarize(efecto),
+              style: const TextStyle(color: Color(0xFF555E6D)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HiddenBadge extends StatelessWidget {
+  const _HiddenBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFECECEE),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Text(
+        'Oculta',
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}

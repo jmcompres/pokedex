@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/images/image_retry_provider.dart';
 import 'package:pokedex/core/images/pokemon_image_cache.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
 class PokemonListTile extends StatelessWidget {
@@ -14,7 +15,7 @@ class PokemonListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = _displayName(pokemon.speciesName);
+    final name = displayName(pokemon.speciesName);
     final number = pokemon.nationalDexNumber;
     final types = [for (final t in pokemon.types) t.nameEs ?? t.name];
 
@@ -162,8 +163,3 @@ const _imageFallback = Icon(
   size: 42,
   color: Color(0xFF818A9A),
 );
-
-String _displayName(String raw) => raw
-    .split('-')
-    .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
-    .join(' ');
