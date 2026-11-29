@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:pokedex/core/database/tables/sync/sync_metadata_table.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/sync/domain/last_sync.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
@@ -11,8 +12,11 @@ import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_detail_d
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_mapper.dart';
 import 'package:pokedex/features/pokemon/data/sync/catalog_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
+import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
+import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/repositories/pokemon_repository.dart';
 
 class PokemonRepositoryImpl implements PokemonRepository {
@@ -32,7 +36,9 @@ class PokemonRepositoryImpl implements PokemonRepository {
   final _sessionStart = DateTime.now();
 
   @override
-  Stream<List<Pokemon>> watchCatalog() => pokemonDao.watchCatalog().map(
+  Stream<List<Pokemon>> watchCatalog([
+    CatalogQuery query = const CatalogQuery(),
+  ]) => pokemonDao.watchCatalog().map(
     (rows) => List.unmodifiable(rows.map((row) => row.toEntity())),
   );
 
@@ -52,6 +58,26 @@ class PokemonRepositoryImpl implements PokemonRepository {
             ? DataOrigin.local
             : DataOrigin.remote;
         return LastSync(at: at, origin: origin);
+      });
+
+  @override
+  Stream<List<PokemonType>> watchAvailableTypes() =>
+      Stream<List<PokemonType>>.value(const []);
+
+  @override
+  Stream<List<GenerationOption>> watchAvailableGenerations() =>
+      Stream<List<GenerationOption>>.value(const []);
+
+  @override
+  Stream<({int synced, int total})?> watchCatalogSyncProgress() =>
+      syncMetadataDao.watch(SyncResourceKeys.catalog).map((meta) {
+        if (meta == null) return null;
+        final total = meta.totalCount;
+        if (total == null || total <= 0) return null;
+        if (meta.status == SyncStatusDb.completed || meta.nextOffset >= total) {
+          return null;
+        }
+        return (synced: meta.nextOffset, total: total);
       });
 
   @override
