@@ -7,6 +7,7 @@ import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart'
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 
 abstract interface class PokemonRepository {
   Stream<List<Pokemon>> watchCatalog([
@@ -21,4 +22,6 @@ abstract interface class PokemonRepository {
 
   Stream<PokemonDetail?> watchPokemonDetail(int pokemonId);
   Future<Result<void, Failure>> refreshPokemonDetail(int pokemonId);
+
+  Stream<TypeChart> watchTypeChart();
 }

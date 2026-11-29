@@ -1,22 +1,429 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
+import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
+import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
-class PokemonDetailScreen extends StatelessWidget {
+class PokemonDetailScreen extends ConsumerWidget {
   const PokemonDetailScreen({super.key, required this.pokemonId});
 
   final int pokemonId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(pokemonDetailStateProvider(pokemonId));
+
+    final title = switch (state) {
+      DetailLoaded(:final detail) => _displayName(detail.pokemon.name),
+      _ => 'Pokémon #${pokemonId.toString().padLeft(4, '0')}',
+    };
+
     return PokedexScaffold(
-      title: 'Pokémon #${pokemonId.toString().padLeft(4, '0')}',
-      body: const PlaceholderView(
-        icon: Icons.catching_pokemon,
-        title: 'Detalle en construcción',
-        message:
-            'Aquí se verían las stats, los tipos y más detalles del pokémon',
+      title: title,
+      body: switch (state) {
+        DetailLoading() => const Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Cargando Pokémon'),
+        ),
+        DetailLoaded(:final detail, :final matchups) => _DetailContent(
+          detail: detail,
+          matchups: matchups,
+          onRefresh: () async => refreshPokemonDetail(ref, pokemonId),
+        ),
+        DetailUnavailable(offline: true) => const PlaceholderView(
+          icon: Icons.wifi_off_outlined,
+          title: 'Sin datos offline',
+          message: 'Este Pokémon todavía no está guardado en el dispositivo. Conéctate a internet para descargarlo.',
+        ),
+        DetailUnavailable() => const PlaceholderView(
+          icon: Icons.search_off_outlined,
+          title: 'Pokémon no disponible',
+          message: 'Este Pokémon todavía no está en el catálogo local.',
+        ),
+        DetailError() => const PlaceholderView(
+          icon: Icons.error_outline,
+          title: 'No se pudo cargar el detalle',
+          message: 'Ocurrió un error al leer los datos guardados.',
+        ),
+      },
+    );
+  }
+}
+
+class _DetailContent extends StatelessWidget {
+  const _DetailContent({
+    required this.detail,
+    required this.matchups,
+    required this.onRefresh,
+  });
+
+  final PokemonDetail detail;
+  final TypeMatchups? matchups;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final types = detail.pokemon.types;
+    final colors = typeColorsOf(types.isEmpty ? 'normal' : types.first.name);
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Container(
+            color: colors.background,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            child: _IdentifyHeader(detail: detail),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _StatsSection(
+                  stats: detail.pokemon.baseStats,
+                  color: const Color(0xFF1F2B42),
+                ),
+                _MatchupsSection(matchups: matchups),
+                _MetadataSection(detail: detail),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
+
+class _IdentifyHeader extends StatefulWidget {
+  const _IdentifyHeader({required this.detail});
+
+  final PokemonDetail detail;
+
+  @override
+  State<_IdentifyHeader> createState() => _IdentifyHeaderState();
+}
+
+class _IdentifyHeaderState extends State<_IdentifyHeader> {
+  bool _shiny = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final pokemon = widget.detail.pokemon;
+    final number = '#${pokemon.nationalDexNumber.toString().padLeft(4, '0')}';
+    final canShiny = pokemon.images.hasShiny;
+
+    return Column(
+      children: [
+        Stack(
+          children: [
+            Center(
+              child: PokemonArtwork(
+                images: pokemon.images,
+                shiny: _shiny && canShiny,
+              ),
+            ),
+            if (canShiny)
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButton(
+                  tooltip: _shiny
+                      ? 'Ver apariencia normal'
+                      : 'Ver apariencia shiny',
+                  isSelected: _shiny,
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  selectedIcon: const Icon(Icons.auto_awesome),
+                  onPressed: () => setState(() => _shiny = !_shiny),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          number,
+          style: const TextStyle(fontSize: 14, color: Color(0xFF555E6D)),
+        ),
+        Text(
+          _displayName(pokemon.name),
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          children: [for (final type in pokemon.types) TypeChip(type: type)],
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsSection extends StatelessWidget {
+  const _StatsSection({required this.stats, required this.color});
+
+  final BaseStats stats;
+  final Color color;
+
+  static const _max = 255;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [
+      ('PS', stats.hp),
+      ('Ataque', stats.attack),
+      ('Defensa', stats.defense),
+      ('At. Esp.', stats.specialAttack),
+      ('Def. Esp.', stats.specialDefense),
+      ('Velocidad', stats.speed),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Estadísticas base'),
+        for (final (label, value) in rows)
+          _StatRow(label: label, value: value, max: _max, color: color),
+        const SizedBox(height: 8),
+        Text(
+          'Total: ${stats.total}',
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  const _StatRow({
+    required this.label,
+    required this.value,
+    required this.max,
+    required this.color,
+  });
+
+  final String label;
+  final int value;
+  final int max;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = ((value / max) * 100);
+
+    return Semantics(
+      label: '$label: $value, $percent por ciento del máximo $max',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            SizedBox(width: 80, child: Text(label)),
+            SizedBox(
+              width: 36,
+              child: Text(
+                '$value',
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: (value / max).clamp(0, 1),
+                  minHeight: 8,
+                  color: color,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 40,
+              child: Text(
+                '${percent.toStringAsFixed(1)}%',
+                textAlign: TextAlign.end,
+                style: const TextStyle(fontSize: 12, color: Color(0xFF555E6D)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MatchupsSection extends StatelessWidget {
+  const _MatchupsSection({required this.matchups});
+
+  final TypeMatchups? matchups;
+
+  static final _labels = {
+    4.0: ('×4', 'Muy débil'),
+    2.0: ('×2', 'Débil'),
+    0.5: ('×½', 'Resiste'),
+    0.25: ('×¼', 'Resiste mucho'),
+    0.0: ('×0', 'Inmune'),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final matchups = this.matchups;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Debilidades y Resistencias'),
+        if (matchups == null)
+          const Text('Calculando...')
+        else
+          for (final multiplier in CalculateTypeMatchups.groups)
+            if (matchups.at(multiplier).isNotEmpty)
+              _MatchupGroup(
+                badge: _labels[multiplier]!.$1,
+                label: _labels[multiplier]!.$2,
+                types: matchups.at(multiplier),
+              ),
+      ],
+    );
+  }
+}
+
+class _MatchupGroup extends StatelessWidget {
+  const _MatchupGroup({
+    required this.badge,
+    required this.label,
+    required this.types,
+  });
+
+  final String badge;
+  final String label;
+  final List<PokemonType> types;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$badge $label',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [for (final type in types) TypeChip(type: type)],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetadataSection extends StatelessWidget {
+  const _MetadataSection({required this.detail});
+
+  final PokemonDetail detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final eggGroups = detail.eggGroups
+        .map((g) => _displayName(g.nameEs ?? g.name))
+        .join(', ');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionTitle('Datos'),
+        _MetadataRow(
+          label: 'Altura',
+          value: _formatHeight(detail.height),
+        ), //esto ya venía con el ctalog
+        _MetadataRow(label: 'Peso', value: _formatWeight(detail.weight)),
+        _MetadataRow(
+          label: 'Grupos huevo',
+          value: !detail.isDownloaded
+              ? 'Pendiente de descarga'
+              : (eggGroups.isEmpty ? '-' : eggGroups),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetadataRow extends StatelessWidget {
+  const _MetadataRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: const TextStyle(color: Color(0xFF555E6D)),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _displayName(String raw) => raw
+    .split('-')
+    .map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1)}')
+    .join(' ');
+
+String _formatHeight(int? decimeters) =>
+    decimeters == null ? '—' : '${_decimal(decimeters / 10)} m';
+
+String _formatWeight(int? hectograms) =>
+    hectograms == null ? '—' : '${_decimal(hectograms / 10)} kg';
+
+String _decimal(double value) => value.toStringAsFixed(1).replaceAll('.', ',');

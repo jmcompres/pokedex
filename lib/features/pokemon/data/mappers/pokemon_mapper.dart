@@ -1,3 +1,5 @@
+//BASE A DOMINIO
+
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/catalog_local_models.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
@@ -6,6 +8,7 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_images.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 
 extension TypeRowMapper on TypeRow {
   PokemonType toEntity() => PokemonType(id: id, name: name, nameEs: nameEs);
@@ -111,5 +114,15 @@ extension PokemonDetailLocalMapper on PokemonDetailLocal {
       for (final vg in versionGroups) VersionGroup(id: vg.id, name: vg.name),
     ]),
     lastSyncedAt: sync?.lastSuccessAt,
+  );
+}
+
+extension TypeChartLocalMapper on TypeChartLocal {
+  TypeChart toEntity() => TypeChart(
+    types: List.unmodifiable(types.map((t) => t.toEntity())),
+    factors: Map.unmodifiable({
+      for (final e in efficacy)
+        (e.attackingTypeId, e.defendingTypeId): e.damageFactor,
+    }),
   );
 }

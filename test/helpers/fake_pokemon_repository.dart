@@ -9,6 +9,7 @@ import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart'
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 import 'package:pokedex/features/pokemon/domain/repositories/pokemon_repository.dart';
 
 class FakePokemonRepository implements PokemonRepository {
@@ -20,6 +21,7 @@ class FakePokemonRepository implements PokemonRepository {
   final _generations = StreamController<List<GenerationOption>>.broadcast();
   final _catalogSyncProgress =
       StreamController<({int synced, int total})?>.broadcast();
+  final _typeChart = StreamController<TypeChart>.broadcast();
 
   Result<void, Failure> refreshResult = const Ok(null);
   Map<int, int> pokemonGenerations = const {};
@@ -40,6 +42,7 @@ class FakePokemonRepository implements PokemonRepository {
   void emitSyncStatus(SyncStatus status) => _syncStatus.add(status);
   void emitLastSync(LastSync? lastSync) => _lastSync.add(lastSync);
   void emitDetail(PokemonDetail? detail) => _detail.add(detail);
+  void emitTypeChart(TypeChart chart) => _typeChart.add(chart);
 
   void emitTypes(List<PokemonType> types) {
     _latestTypes = types;
@@ -152,6 +155,9 @@ class FakePokemonRepository implements PokemonRepository {
     return refreshResult;
   }
 
+  @override
+  Stream<TypeChart> watchTypeChart() => _typeChart.stream;
+
   Future<void> dispose() async {
     await _catalog.close();
     await _syncStatus.close();
@@ -160,5 +166,6 @@ class FakePokemonRepository implements PokemonRepository {
     await _types.close();
     await _generations.close();
     await _catalogSyncProgress.close();
+    await _typeChart.close();
   }
 }
