@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:pokedex/features/pokemon/domain/entities/evolution_tree.dart';
 
 import 'pokemon.dart';
 import 'pokemon_images.dart';
@@ -184,6 +185,9 @@ class PokemonDetail extends Equatable {
   final DateTime? lastSyncedAt;
 
   bool get isDownloaded => lastSyncedAt != null;
+  EvolutionNode? get evolutionTree =>
+      buildEvolutionTree(evolutionChain, evolutions);
+  bool get hasEvolution => (evolutionTree?.children.isNotEmpty) ?? false;
 
   @override
   List<Object?> get props => [
