@@ -7,7 +7,9 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/detail/evolution_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
@@ -21,7 +23,7 @@ class PokemonDetailScreen extends ConsumerWidget {
     final state = ref.watch(pokemonDetailStateProvider(pokemonId));
 
     final title = switch (state) {
-      DetailLoaded(:final detail) => _displayName(detail.pokemon.name),
+      DetailLoaded(:final detail) => displayName(detail.pokemon.name),
       _ => 'Pokémon #${pokemonId.toString().padLeft(4, '0')}',
     };
 
@@ -92,6 +94,8 @@ class _DetailContent extends StatelessWidget {
                   color: const Color(0xFF1F2B42),
                 ),
                 _MatchupsSection(matchups: matchups),
+                const _SectionTitle('Evoluciones'),
+                EvolutionSection(detail: detail),
                 _MetadataSection(detail: detail),
                 const SizedBox(height: 24),
               ],
@@ -153,7 +157,7 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
           style: const TextStyle(fontSize: 14, color: Color(0xFF555E6D)),
         ),
         Text(
-          _displayName(pokemon.name),
+          displayName(pokemon.name),
           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
@@ -360,7 +364,7 @@ class _MetadataSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final eggGroups = detail.eggGroups
-        .map((g) => _displayName(g.nameEs ?? g.name))
+        .map((g) => displayName(g.nameEs ?? g.name))
         .join(', ');
 
     return Column(
@@ -414,11 +418,6 @@ class _MetadataRow extends StatelessWidget {
     );
   }
 }
-
-String _displayName(String raw) => raw
-    .split('-')
-    .map((p) => p.isEmpty ? p : '${p[0].toUpperCase()}${p.substring(1)}')
-    .join(' ');
 
 String _formatHeight(int? decimeters) =>
     decimeters == null ? '—' : '${_decimal(decimeters / 10)} m';

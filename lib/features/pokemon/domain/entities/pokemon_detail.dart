@@ -187,7 +187,7 @@ class PokemonDetail extends Equatable {
   bool get isDownloaded => lastSyncedAt != null;
   EvolutionNode? get evolutionTree =>
       buildEvolutionTree(evolutionChain, evolutions);
-  bool get hasEvolution => (evolutionTree?.children.isNotEmpty) ?? false;
+  bool get hasEvolutions => (evolutionTree?.children.isNotEmpty) ?? false;
 
   @override
   List<Object?> get props => [
