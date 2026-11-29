@@ -3,6 +3,7 @@
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/catalog_local_models.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
+import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_images.dart';
@@ -11,6 +12,11 @@ import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 
 extension TypeRowMapper on TypeRow {
   PokemonType toEntity() => PokemonType(id: id, name: name, nameEs: nameEs);
+}
+
+extension GenerationRowMapper on GenerationRow {
+  GenerationOption toEntity() =>
+      GenerationOption(id: id, name: name, mainRegion: mainRegion);
 }
 
 extension PokemonRowImagesMapper on PokemonRow {

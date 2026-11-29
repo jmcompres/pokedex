@@ -11,6 +11,7 @@ import 'package:pokedex/core/database/tables/catalog/type_efficacy_table.dart';
 import 'package:pokedex/core/database/tables/catalog/types_table.dart';
 import 'package:pokedex/core/database/tables/catalog/version_groups_table.dart';
 import 'package:pokedex/core/database/tables/sync/sync_metadata_table.dart';
+import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
 
 import 'catalog_local_models.dart';
 
@@ -34,27 +35,80 @@ part 'pokemon_dao.g.dart';
 class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
   PokemonDao(super.db);
 
-  Stream<List<PokemonWithTypes>> watchCatalog() {
-    final query =
-        select(pokemonTable).join([
-            innerJoin(
-              speciesTable,
-              speciesTable.id.equalsExp(pokemonTable.speciesId),
+  Stream<List<PokemonWithTypes>> watchCatalog([
+    CatalogQuery filter = const CatalogQuery(),
+  ]) {
+    final query = select(pokemonTable).join([
+      innerJoin(
+        speciesTable,
+        speciesTable.id.equalsExp(pokemonTable.speciesId),
+      ),
+      leftOuterJoin(
+        pokemonTypesTable,
+        pokemonTypesTable.pokemonId.equalsExp(pokemonTable.id),
+      ),
+      leftOuterJoin(
+        typesTable,
+        typesTable.id.equalsExp(pokemonTypesTable.typeId),
+      ),
+    ]);
+
+    final conditions = <Expression<bool>>[pokemonTable.isDefault.equals(true)];
+
+    final normalizedSearch = filter.searchQuery.trim().toLowerCase();
+    if (normalizedSearch.isNotEmpty) {
+      final pattern = '%$normalizedSearch%';
+      conditions.add(
+        pokemonTable.name.lower().like(pattern) |
+            speciesTable.name.lower().like(pattern),
+      );
+    }
+
+    if (filter.generationIds.isNotEmpty) {
+      conditions.add(speciesTable.generationId.isIn(filter.generationIds));
+    }
+
+    // Subconsulta EXISTS con alias para filtrar por cualquiera de los tipos
+    // seleccionados (OR) sin perder los demás tipos del Pokémon en el join.
+    if (filter.typeIds.isNotEmpty) {
+      final ptFilter = alias(pokemonTypesTable, 'pt_filter');
+      conditions.add(
+        existsQuery(
+          selectOnly(ptFilter)
+            ..addColumns([ptFilter.pokemonId])
+            ..where(
+              ptFilter.pokemonId.equalsExp(pokemonTable.id) &
+                  ptFilter.typeId.isIn(filter.typeIds),
             ),
-            leftOuterJoin(
-              pokemonTypesTable,
-              pokemonTypesTable.pokemonId.equalsExp(pokemonTable.id),
-            ),
-            leftOuterJoin(
-              typesTable,
-              typesTable.id.equalsExp(pokemonTypesTable.typeId),
-            ),
-          ])
-          ..where(pokemonTable.isDefault.equals(true))
-          ..orderBy([
-            OrderingTerm.asc(pokemonTable.speciesId),
-            OrderingTerm.asc(pokemonTypesTable.slot),
-          ]);
+        ),
+      );
+    }
+
+    query.where(conditions.reduce((a, b) => a & b));
+
+    final mode = filter.sortDirection == SortDirection.asc
+        ? OrderingMode.asc
+        : OrderingMode.desc;
+    final primaryOrder = switch (filter.sortField) {
+      CatalogSortField.number => OrderingTerm(
+        expression: pokemonTable.speciesId,
+        mode: mode,
+      ),
+      CatalogSortField.name => OrderingTerm(
+        expression: pokemonTable.name.lower(),
+        mode: mode,
+      ),
+      CatalogSortField.baseStatTotal => OrderingTerm(
+        expression: pokemonTable.baseStatTotal,
+        mode: mode,
+      ),
+    };
+
+    query.orderBy([
+      primaryOrder,
+      OrderingTerm.asc(pokemonTable.speciesId),
+      OrderingTerm.asc(pokemonTypesTable.slot),
+    ]);
 
     return query.watch().map((rows) {
       final byId = <int, PokemonWithTypes>{};
@@ -70,6 +124,18 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       }
       return byId.values.toList();
     });
+  }
+
+  Stream<List<TypeRow>> watchTypes() {
+    return (select(
+      typesTable,
+    )..orderBy([(t) => OrderingTerm.asc(t.id)])).watch();
+  }
+
+  Stream<List<GenerationRow>> watchGenerations() {
+    return (select(
+      generationsTable,
+    )..orderBy([(g) => OrderingTerm.asc(g.id)])).watch();
   }
 
   Stream<TypeChartLocal> watchTypeChart() {

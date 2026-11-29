@@ -9,6 +9,8 @@ import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/catalog_filter_bar.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 const _navy = Color(0xFF1F2B42);
@@ -42,10 +44,46 @@ class PokemonCatalogScreen extends ConsumerWidget {
       appBar: _buildAppBar(),
       body: switch (state) {
         CatalogLoading() => const _SkeletonList(),
-        CatalogLoaded(:final pokemon, :final syncing) => _CatalogList(
-          pokemon: pokemon,
-          syncing: syncing,
-          onRefresh: () async => refreshCatalog(ref),
+        CatalogLoaded(:final pokemon, :final syncing, :final partialProgress) =>
+          _CatalogList(
+            pokemon: pokemon,
+            syncing: syncing,
+            partialProgress: partialProgress,
+            onRefresh: () async => refreshCatalog(ref),
+          ),
+        CatalogNoResults(:final partialProgress) => Column(
+          children: [
+            const CatalogFilterBar(),
+            if (partialProgress != null)
+              CatalogPartialBanner(progress: partialProgress),
+            Expanded(
+              child: _MessageView(
+                tone: _emptyTone,
+                icon: Icons.search_off,
+                label: 'Sin resultados',
+                title: 'No se encontraron Pokémon',
+                message:
+                    'Prueba ajustando el texto de búsqueda o quitando alguno de '
+                    'los filtros activos.',
+                action: FilledButton.icon(
+                  key: const Key('catalog_clear_filters_button'),
+                  onPressed: () =>
+                      ref.read(catalogQueryProvider.notifier).clearFilters(),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _buttonBlue,
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  icon: const Icon(Icons.filter_alt_off, size: 19),
+                  label: const Text('Limpiar filtros'),
+                ),
+              ),
+            ),
+          ],
         ),
         CatalogEmpty(offline: true) => _MessageView(
           tone: _emptyTone,
@@ -124,20 +162,26 @@ class _CatalogList extends StatelessWidget {
   const _CatalogList({
     required this.pokemon,
     required this.syncing,
+    required this.partialProgress,
     required this.onRefresh,
   });
 
   final List<Pokemon> pokemon;
   final SyncInProgress? syncing;
+  final ({int synced, int total})? partialProgress;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final syncing = this.syncing;
+    final partialProgress = this.partialProgress;
 
     return Column(
       children: [
         if (syncing != null) _SyncBanner(syncing: syncing),
+        const CatalogFilterBar(),
+        if (partialProgress != null)
+          CatalogPartialBanner(progress: partialProgress),
         Expanded(
           child: RefreshIndicator(
             onRefresh: onRefresh,

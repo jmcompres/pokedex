@@ -9,6 +9,7 @@ import 'package:pokedex/core/sync/sync_metadata_dao.dart';
 import 'package:pokedex/core/sync/sync_resource_keys.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/catalog_local_models.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_dao.dart';
+import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
 
 const normal = 1;
 const volador = 3;
@@ -484,5 +485,210 @@ void main() {
         'idx_evolution_to',
       });
     });
+  });
+
+  group('PFL-26: búsqueda, filtros y ordenación en SQL', () {
+    CatalogPage paginaVariada() => CatalogPage(
+      species: const [
+        SpeciesTableCompanion(
+          id: Value(4),
+          name: Value('charmander'),
+          generationId: Value(1),
+          evolutionChainId: Value(2),
+        ),
+        SpeciesTableCompanion(
+          id: Value(6),
+          name: Value('charizard'),
+          generationId: Value(1),
+          evolutionChainId: Value(2),
+        ),
+        SpeciesTableCompanion(
+          id: Value(7),
+          name: Value('squirtle'),
+          generationId: Value(1),
+          evolutionChainId: Value(3),
+        ),
+        SpeciesTableCompanion(
+          id: Value(390),
+          name: Value('chimchar'),
+          generationId: Value(4),
+          evolutionChainId: Value(204),
+        ),
+      ],
+      pokemon: [
+        pokemon(
+          id: 4,
+          speciesId: 4,
+          name: 'charmander',
+          stats: const [39, 52, 43, 60, 50, 65],
+        ),
+        pokemon(
+          id: 6,
+          speciesId: 6,
+          name: 'charizard',
+          stats: const [78, 84, 78, 109, 85, 100],
+        ),
+        pokemon(
+          id: 7,
+          speciesId: 7,
+          name: 'squirtle',
+          stats: const [44, 48, 65, 50, 64, 43],
+        ),
+        pokemon(
+          id: 390,
+          speciesId: 390,
+          name: 'chimchar',
+          stats: const [44, 58, 44, 58, 44, 61],
+        ),
+      ],
+      pokemonTypes: const [
+        PokemonTypesTableCompanion(
+          pokemonId: Value(4),
+          typeId: Value(fuego),
+          slot: Value(1),
+        ),
+        PokemonTypesTableCompanion(
+          pokemonId: Value(6),
+          typeId: Value(fuego),
+          slot: Value(1),
+        ),
+        PokemonTypesTableCompanion(
+          pokemonId: Value(6),
+          typeId: Value(volador),
+          slot: Value(2),
+        ),
+        PokemonTypesTableCompanion(
+          pokemonId: Value(7),
+          typeId: Value(agua),
+          slot: Value(1),
+        ),
+        PokemonTypesTableCompanion(
+          pokemonId: Value(390),
+          typeId: Value(fuego),
+          slot: Value(1),
+        ),
+      ],
+      forms: [
+        forma(id: 4, pokemonId: 4, name: 'charmander'),
+        forma(id: 6, pokemonId: 6, name: 'charizard'),
+        forma(id: 7, pokemonId: 7, name: 'squirtle'),
+        forma(id: 390, pokemonId: 390, name: 'chimchar'),
+      ],
+      formTypes: const [],
+    );
+
+    test(
+      'busca por nombre sin distinguir mayúsculas ni minúsculas (LIKE)',
+      () async {
+        await guardar(paginaVariada());
+
+        final result = await dao
+            .watchCatalog(const CatalogQuery(searchQuery: 'CHAR'))
+            .first;
+
+        expect(result.map((e) => e.pokemon.id), [4, 6, 390]);
+      },
+    );
+
+    test(
+      'filtra por tipo conservando todos los tipos del Pokémon en el resultado',
+      () async {
+        await guardar(paginaVariada());
+
+        final result = await dao
+            .watchCatalog(const CatalogQuery(typeIds: [fuego]))
+            .first;
+
+        expect(result.map((e) => e.pokemon.id), [4, 6, 390]);
+        final charizard = result.singleWhere((e) => e.pokemon.id == 6);
+        expect(charizard.types.map((t) => t.name), ['fire', 'flying']);
+      },
+    );
+
+    test('PA-05: combina búsqueda, tipo, generación y orden por total base descendente', () async {
+      await guardar(paginaVariada());
+
+      final result = await dao
+          .watchCatalog(
+            const CatalogQuery(
+              searchQuery: 'char',
+              typeIds: [fuego],
+              generationIds: [1],
+              sortField: CatalogSortField.baseStatTotal,
+              sortDirection: SortDirection.desc,
+            ),
+          )
+          .first;
+
+      expect(result.map((e) => e.pokemon.id), [6, 4]);
+    });
+
+    test(
+      'ordena por número, nombre y total base en ascendente y descendente',
+      () async {
+        await guardar(paginaVariada());
+
+        final byNumberDesc = await dao
+            .watchCatalog(
+              const CatalogQuery(
+                sortField: CatalogSortField.number,
+                sortDirection: SortDirection.desc,
+              ),
+            )
+            .first;
+        expect(byNumberDesc.map((e) => e.pokemon.id), [390, 7, 6, 4]);
+
+        final byNameAsc = await dao
+            .watchCatalog(
+              const CatalogQuery(
+                sortField: CatalogSortField.name,
+                sortDirection: SortDirection.asc,
+              ),
+            )
+            .first;
+        expect(byNameAsc.map((e) => e.pokemon.name), [
+          'charizard',
+          'charmander',
+          'chimchar',
+          'squirtle',
+        ]);
+
+        final byNameDesc = await dao
+            .watchCatalog(
+              const CatalogQuery(
+                sortField: CatalogSortField.name,
+                sortDirection: SortDirection.desc,
+              ),
+            )
+            .first;
+        expect(byNameDesc.map((e) => e.pokemon.name), [
+          'squirtle',
+          'chimchar',
+          'charmander',
+          'charizard',
+        ]);
+
+        final byBstAsc = await dao
+            .watchCatalog(
+              const CatalogQuery(
+                sortField: CatalogSortField.baseStatTotal,
+                sortDirection: SortDirection.asc,
+              ),
+            )
+            .first;
+        expect(byBstAsc.map((e) => e.pokemon.id), [4, 390, 7, 6]);
+      },
+    );
+
+    test(
+      'watchTypes y watchGenerations devuelven los catálogos ordenados por id',
+      () async {
+        final types = await dao.watchTypes().first;
+        final gens = await dao.watchGenerations().first;
+
+        expect(types.map((t) => t.id), [1, 3, 7, 10, 11, 13, 14]);
+        expect(gens.map((g) => g.id), [1, 4]);
+      },
+    );
   });
 }
