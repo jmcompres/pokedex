@@ -53,9 +53,11 @@ Future<void> _pumpScreen(WidgetTester tester, PokemonDetailState state) async {
     ProviderScope(
       overrides: [
         pokemonDetailStateProvider(1).overrideWithValue(state),
-        serviceAvailabilityProvider.overrideWithValue(ServiceAvailability.online),
+        serviceAvailabilityProvider.overrideWithValue(
+          ServiceAvailability.online,
+        ),
         typeChartProvider.overrideWith(
-              (ref) => Stream.value(const TypeChart(types: [], factors: {})),
+          (ref) => Stream.value(const TypeChart(types: [], factors: {})),
         ),
         preferredVersionGroupProvider.overrideWith((ref) => Stream.value(0)),
       ],

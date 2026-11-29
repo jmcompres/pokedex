@@ -167,6 +167,25 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                 ),
               ),
             ),
+            if (moves.isEmpty)
+              const _SliverMessage(
+                'Sin movimientos con este método en este juego.',
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: moves.length,
+                  itemBuilder: (context, index) {
+                    final move = moves[index];
+                    return MoveTile(
+                      move: move,
+                      type: typesById[move.typeId],
+                      showLevel: _method == MoveMethodFilter.levelUp,
+                    );
+                  },
+                ),
+              ),
           ],
 
           const SliverToBoxAdapter(child: SizedBox(height: 24)),
