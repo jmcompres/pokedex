@@ -127,7 +127,7 @@ class _SpeciesTile extends StatelessWidget {
     );
   }
 
-  _openDetail(BuildContext context, int speciesId) {
+  void _openDetail(BuildContext context, int speciesId) {
     final enFavoritos = GoRouterState.of(context).matchedLocation
         .startsWith(AppRoutes.favorites);
     final ruta = enFavoritos
