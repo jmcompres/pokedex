@@ -137,7 +137,7 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       generationsTable,
     )..orderBy([(g) => OrderingTerm.asc(g.id)])).watch();
   }
-  
+
   Stream<TypeChartLocal> watchTypeChart() {
     final cambios = customSelect(
       'SELECT 1',
