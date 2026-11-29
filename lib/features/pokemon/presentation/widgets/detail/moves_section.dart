@@ -97,8 +97,16 @@ class MoveTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final clase = switch (move.damageClass) {
+      'physical' => 'Físico',
+      'special' => 'Especial',
+      'status' => 'Estado',
+      _ => null,
+    };
+
     final nombre = move.nameEs ?? displayName(move.name);
     final detalles = [
+      ?clase,
       'Poder ${move.power ?? '—'}',
       'Precisión ${move.accuracy == null ? '—' : '${move.accuracy}%'}',
       'PP ${move.pp ?? '—'}',
