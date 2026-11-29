@@ -15,7 +15,7 @@ class AbilitiesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final ability in detail.abilities) _AbilityTile(ability: ability)
+        for (final ability in detail.abilities) _AbilityTile(ability: ability),
       ],
     );
   }
@@ -41,13 +41,16 @@ class _AbilityTile extends StatelessWidget {
               Flexible(
                 child: Text(
                   nombre,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (ability.isHidden) ...[
                 const SizedBox(width: 8),
                 const _HiddenBadge(),
-              ]
+              ],
             ],
           ),
           if (efecto != null) ...[
@@ -55,8 +58,8 @@ class _AbilityTile extends StatelessWidget {
             Text(
               summarize(efecto),
               style: const TextStyle(color: Color(0xFF555E6D)),
-            )
-          ]
+            ),
+          ],
         ],
       ),
     );

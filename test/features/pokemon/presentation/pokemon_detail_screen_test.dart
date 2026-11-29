@@ -93,7 +93,7 @@ void main() {
     expect(find.text('×¼ Resiste mucho'), findsOneWidget);
     expect(find.text('0,7 m'), findsOneWidget);
     expect(find.text('6,9 kg'), findsOneWidget);
-    expect(find.text('Pendiente de descarga'), findsOneWidget);
+    expect(find.text('Pendiente de descarga'), findsNWidgets(3));
     expect(find.byIcon(Icons.catching_pokemon), findsOneWidget);
   });
 
