@@ -9,6 +9,7 @@ import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 const _navy = Color(0xFF1F2B42);
@@ -46,6 +47,30 @@ class PokemonCatalogScreen extends ConsumerWidget {
           pokemon: pokemon,
           syncing: syncing,
           onRefresh: () async => refreshCatalog(ref),
+        ),
+        CatalogNoResults() => _MessageView(
+          tone: _emptyTone,
+          icon: Icons.search_off,
+          label: 'Sin resultados',
+          title: 'No se encontraron Pokémon',
+          message:
+              'Prueba ajustando el texto de búsqueda o quitando alguno de los '
+              'filtros activos.',
+          action: FilledButton.icon(
+            onPressed: () =>
+                ref.read(catalogQueryProvider.notifier).clearFilters(),
+            style: FilledButton.styleFrom(
+              backgroundColor: _buttonBlue,
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              textStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            icon: const Icon(Icons.filter_alt_off, size: 19),
+            label: const Text('Limpiar filtros'),
+          ),
         ),
         CatalogEmpty(offline: true) => _MessageView(
           tone: _emptyTone,
