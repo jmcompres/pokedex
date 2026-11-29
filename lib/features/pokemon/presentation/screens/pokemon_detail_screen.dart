@@ -17,18 +17,26 @@ import 'package:pokedex/features/pokemon/presentation/widgets/detail/moves_secti
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
-class PokemonDetailScreen extends ConsumerWidget {
+class PokemonDetailScreen extends ConsumerStatefulWidget {
   const PokemonDetailScreen({super.key, required this.pokemonId});
 
   final int pokemonId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(pokemonDetailStateProvider(pokemonId));
+  ConsumerState<PokemonDetailScreen> createState() =>
+      _PokemonDetailScreenState();
+}
+
+class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
+  late int _selecteId = widget.pokemonId;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(pokemonDetailStateProvider(_selecteId));
 
     final title = switch (state) {
       DetailLoaded(:final detail) => displayName(detail.pokemon.name),
-      _ => 'Pokémon #${pokemonId.toString().padLeft(4, '0')}',
+      _ => 'Pokémon #${_selecteId.toString().padLeft(4, '0')}',
     };
 
     return PokedexScaffold(
@@ -40,7 +48,8 @@ class PokemonDetailScreen extends ConsumerWidget {
         DetailLoaded(:final detail, :final matchups) => _DetailContent(
           detail: detail,
           matchups: matchups,
-          onRefresh: () async => refreshPokemonDetail(ref, pokemonId),
+          onRefresh: () async => refreshPokemonDetail(ref, _selecteId),
+          onVarietySelected: (id) => setState(() => _selecteId = id),
         ),
         DetailUnavailable(offline: true) => const PlaceholderView(
           icon: Icons.wifi_off_outlined,
@@ -67,11 +76,13 @@ class _DetailContent extends ConsumerStatefulWidget {
     required this.detail,
     required this.matchups,
     required this.onRefresh,
+    required this.onVarietySelected,
   });
 
   final PokemonDetail detail;
   final TypeMatchups? matchups;
   final Future<void> Function() onRefresh;
+  final ValueChanged<int> onVarietySelected;
 
   @override
   ConsumerState<_DetailContent> createState() => _DetailContentState();
@@ -128,6 +139,14 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (detail.varieties.length > 1) ...[
+                    const _SectionTitle('Formas'),
+                    _VarietiesSelector(
+                      varieties: detail.varieties,
+                      selectedId: detail.pokemon.id,
+                      onSelected: widget.onVarietySelected,
+                    ),
+                  ],
                   _StatsSection(
                     stats: detail.pokemon.baseStats,
                     color: colors.text,
@@ -138,6 +157,10 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                   const _SectionTitle('Evoluciones'),
                   EvolutionSection(detail: detail),
                   _MetadataSection(detail: detail),
+                  if (detail.versionGroups.isNotEmpty) ...[
+                    const _SectionTitle('Juegos'),
+                    _GamesSection(versionGroups: detail.versionGroups),
+                  ],
                   const _SectionTitle('Movimientos'),
                 ],
               ),
@@ -517,6 +540,58 @@ class _MetadataRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _VarietiesSelector extends StatelessWidget {
+  const _VarietiesSelector({
+    required this.varieties,
+    required this.selectedId,
+    required this.onSelected,
+  });
+
+  final List<PokemonVariety> varieties;
+  final int selectedId;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final v in varieties)
+          ChoiceChip(
+            label: Text(displayName(v.name)),
+            selected: v.id == selectedId,
+            onSelected: (_) => onSelected(v.id),
+          ),
+      ],
+    );
+  }
+}
+
+class _GamesSection extends StatelessWidget {
+  const _GamesSection({required this.versionGroups});
+
+  final List<VersionGroup> versionGroups;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final vg in versionGroups)
+          Chip(
+            label: Text(
+              displayName(vg.name),
+              style: const TextStyle(fontSize: 12),
+            ),
+            visualDensity: VisualDensity.compact,
+          ),
+      ],
     );
   }
 }
