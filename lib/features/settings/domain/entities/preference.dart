@@ -38,4 +38,10 @@ abstract final class Preferences {
     AppLanguage.values,
     AppLanguage.system,
   );
+  static final versionGroupId = Preference<int>(
+    key: 'version_group_id',
+    defaultValue: 0,
+    encode: (value) => '$value',
+    decode: int.tryParse,
+  );
 }

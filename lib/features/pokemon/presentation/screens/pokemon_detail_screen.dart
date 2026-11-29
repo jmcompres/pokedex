@@ -6,11 +6,14 @@ import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/moves_filter.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_moves_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/abilities_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/evolution_section.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/detail/moves_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
@@ -59,7 +62,7 @@ class PokemonDetailScreen extends ConsumerWidget {
   }
 }
 
-class _DetailContent extends StatelessWidget {
+class _DetailContent extends ConsumerStatefulWidget {
   const _DetailContent({
     required this.detail,
     required this.matchups,
@@ -71,41 +74,118 @@ class _DetailContent extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   @override
+  ConsumerState<_DetailContent> createState() => _DetailContentState();
+}
+
+class _DetailContentState extends ConsumerState<_DetailContent> {
+  MoveMethodFilter _method = MoveMethodFilter.levelUp;
+  MoveSort _sort = MoveSort.level;
+
+  @override
   Widget build(BuildContext context) {
+    final detail = widget.detail;
     final types = detail.pokemon.types;
     final colors = typeColorsOf(types.isEmpty ? 'normal' : types.first.name);
 
+    final preferido = switch (ref.watch(preferredVersionGroupProvider)) {
+      AsyncData(:final value) => value,
+      _ => null,
+    };
+    final versionGroup = defaultVersionGroup(
+      detail.versionGroups,
+      preferred: preferido,
+    );
+
+    final moves = versionGroup == null
+        ? const <PokemonMove>[]
+        : filterMoves(
+            detail.moves,
+            versionGroupId: versionGroup,
+            method: _method,
+            sort: _sort,
+          );
+
+    final typesById = switch (ref.watch(typeChartProvider)) {
+      AsyncData(:final value) => {for (final t in value.types) t.id: t},
+      _ => const <int, PokemonType>{},
+    };
+
     return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          Container(
-            color: colors.background,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            child: _IdentifyHeader(detail: detail),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _StatsSection(
-                  stats: detail.pokemon.baseStats,
-                  color: const Color(0xFF1F2B42),
-                ),
-                const _SectionTitle('Habilidades'),
-                AbilitiesSection(detail: detail),
-                _MatchupsSection(matchups: matchups),
-                const _SectionTitle('Evoluciones'),
-                EvolutionSection(detail: detail),
-                _MetadataSection(detail: detail),
-                const SizedBox(height: 24),
-              ],
+      onRefresh: widget.onRefresh,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Container(
+              color: colors.background,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: _IdentifyHeader(detail: detail),
             ),
           ),
+
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _StatsSection(
+                    stats: detail.pokemon.baseStats,
+                    color: colors.text,
+                  ),
+                  const _SectionTitle('Habilidades'),
+                  AbilitiesSection(detail: detail),
+                  _MatchupsSection(matchups: widget.matchups),
+                  const _SectionTitle('Evoluciones'),
+                  EvolutionSection(detail: detail),
+                  _MetadataSection(detail: detail),
+                  const _SectionTitle('Movimientos'),
+                ],
+              ),
+            ),
+          ),
+
+          if (!detail.isDownloaded)
+            const _SliverMessage('Pendiente de descarga')
+          else if (versionGroup == null)
+            const _SliverMessage(
+              'Este Pokémon no tiene movimientos registrados.',
+            )
+          else
+            ...[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(
+                  child: MovesHeader(
+                    versionGroups: detail.versionGroups,
+                    selectedVersionGroup: versionGroup,
+                    onVersionGroupChanged: (id) => setPreferredVersionGroup(ref, id),
+                    method: _method,
+                    onMethodChanged: (m) => setState(() => _method = m),
+                    sort: _sort,
+                    onSortChanged: (s) => setState(() => _sort = s),
+                    count: moves.length,
+                  ),
+                ),
+              )
+            ],
+
+          const SliverToBoxAdapter(child: SizedBox(height: 24)),
         ],
       ),
+    );
+  }
+}
+
+class _SliverMessage extends StatelessWidget {
+  const _SliverMessage(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: SliverToBoxAdapter(child: Text(text)),
     );
   }
 }
