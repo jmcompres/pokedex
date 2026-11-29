@@ -9,6 +9,7 @@ import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/detail/abilities_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/evolution_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
@@ -93,6 +94,8 @@ class _DetailContent extends StatelessWidget {
                   stats: detail.pokemon.baseStats,
                   color: const Color(0xFF1F2B42),
                 ),
+                const _SectionTitle('Habilidades'),
+                AbilitiesSection(detail: detail),
                 _MatchupsSection(matchups: matchups),
                 const _SectionTitle('Evoluciones'),
                 EvolutionSection(detail: detail),
