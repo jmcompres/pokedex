@@ -9,8 +9,10 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_images.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_moves_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/screens/pokemon_detail_screen.dart';
 
 const _grass = PokemonType(id: 12, name: 'grass', nameEs: 'Planta');
@@ -51,9 +53,11 @@ Future<void> _pumpScreen(WidgetTester tester, PokemonDetailState state) async {
     ProviderScope(
       overrides: [
         pokemonDetailStateProvider(1).overrideWithValue(state),
-        serviceAvailabilityProvider.overrideWithValue(
-          ServiceAvailability.online,
+        serviceAvailabilityProvider.overrideWithValue(ServiceAvailability.online),
+        typeChartProvider.overrideWith(
+              (ref) => Stream.value(const TypeChart(types: [], factors: {})),
         ),
+        preferredVersionGroupProvider.overrideWith((ref) => Stream.value(0)),
       ],
       child: const MaterialApp(home: PokemonDetailScreen(pokemonId: 1)),
     ),
@@ -93,7 +97,7 @@ void main() {
     expect(find.text('×¼ Resiste mucho'), findsOneWidget);
     expect(find.text('0,7 m'), findsOneWidget);
     expect(find.text('6,9 kg'), findsOneWidget);
-    expect(find.text('Pendiente de descarga'), findsNWidgets(3));
+    expect(find.text('Pendiente de descarga'), findsNWidgets(4));
     expect(find.byIcon(Icons.catching_pokemon), findsOneWidget);
   });
 
