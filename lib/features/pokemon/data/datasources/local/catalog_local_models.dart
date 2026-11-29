@@ -96,3 +96,9 @@ class PokemonDetailLocal {
   final List<VersionGroupRow> versionGroups;
   final SyncMetadataRow? sync;
 }
+
+//lect
+typedef TypeChartLocal = ({
+  List<TypeRow> types,
+  List<TypeEfficacyRow> efficacy,
+});
