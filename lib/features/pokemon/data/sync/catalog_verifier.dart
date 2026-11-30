@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -56,19 +55,33 @@ class CatalogVerifier {
     await detailCoordinator.syncDetail(pokemonId, force: true);
   }
 
-  Future<bool> _verifyPage(int offset, {SyncMetadataTableCompanion? progress}) {
-    return _guard('los Pokémon desde la posición ${offset + 1}', () async {
-      final dtos = await remote.fetchPokemonPage(
-        limit: pageSize,
-        offset: offset,
-      );
-      if (dtos.isEmpty) {
-        if (progress != null) await syncMetadataDao.save(progress);
-        return;
-      }
-      await _overwrite(await dtos.toCatalogPageAsync(), progress: progress);
-    });
+  Future<int?> _verifyPage(int offset, {int? cursorTotal}) async {
+    int fetched = 0;
+
+    final ok = await _guard(
+      'los Pokémon desde la posición ${offset + 1}',
+      () async {
+        final dtos = await remote.fetchPokemonPage(
+          limit: pageSize,
+          offset: offset,
+        );
+        fetched = dtos.length;
+
+        final progress = cursorTotal == null
+            ? null
+            : _cursor(_nextOffset(offset + fetched, cursorTotal), cursorTotal);
+
+        if (dtos.isEmpty) {
+          if (progress != null) await syncMetadataDao.save(progress);
+          return;
+        }
+        await _overwrite(await dtos.toCatalogPageAsync(), progress: progress);
+      },
+    );
+    return ok ? fetched : null;
   }
+
+  int _nextOffset(int end, int total) => end >= total ? 0 : end;
 
   Future<void> verifyCatalog() async {
     final busy = _running;
@@ -105,10 +118,12 @@ class CatalogVerifier {
       await pokemonDao.upsertReferenceData(await data.toLocalAsync());
     });
 
-    for (var offset = 0; offset < total; offset += pageSize) {
+    int offset = 0;
+    while (offset < total) {
       if (_disposed || !isServiceAvailable()) return;
-      final ok = await _verifyPage(offset);
-      if (!ok) return;
+      final fetched = await _verifyPage(offset);
+      if (fetched == null || fetched == 0) return; //al final se resetea a 0
+      offset += fetched;
     }
   }
 
@@ -173,13 +188,13 @@ class CatalogVerifier {
     final cursor = await syncMetadataDao.get(SyncResourceKeys.verification);
     var offset = cursor?.nextOffset ?? 0;
     if (offset >= total) offset = 0;
-    final next = offset + pageSize >= total ? 0 : offset + pageSize;
 
     debugPrint(
-      '[Verificación] comprobando los Pokémon ${offset + 1}–${min(offset + pageSize, total)} de $total',
+      '[Verificación] comprobando hasta $pageSize Pokémon desde la posición ${offset + 1} de $total',
     );
-    final ok = await _verifyPage(offset, progress: _cursor(next, total));
-    if (ok) {
+    final fetched = await _verifyPage(offset, cursorTotal: total);
+    if (fetched != null) {
+      final next = _nextOffset(offset + fetched, total);
       debugPrint(
         '[Verificación] próximo turno será desde la posición ${next + 1}',
       );
