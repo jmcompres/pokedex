@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
@@ -41,6 +42,10 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
 
     return PokedexScaffold(
       title: title,
+      actions: [
+        if (state is DetailLoaded)
+          FavoriteButton(pokemonId: _selecteId, inactiveColor: Colors.white),
+      ],
       body: switch (state) {
         DetailLoading() => const Center(
           child: CircularProgressIndicator(semanticsLabel: 'Cargando Pokémon'),
