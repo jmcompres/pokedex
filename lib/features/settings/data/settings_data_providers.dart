@@ -8,6 +8,6 @@ final userSettingDaoProvider = Provider<UserSettingDao>((ref) {
   return UserSettingDao(ref.watch(appDatabaseProvider));
 });
 
-final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
+final settingsRepositoryImplProvider = Provider<SettingsRepository>((ref) {
   return SettingsRepositoryImpl(ref.watch(userSettingDaoProvider));
 });

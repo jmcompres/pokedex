@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
-import 'package:pokedex/features/settings/data/settings_data_providers.dart';
+import 'package:pokedex/features/settings/presentation/providers/settings_repository_provider.dart';
 
 final catalogSearchDebounceProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 400),
