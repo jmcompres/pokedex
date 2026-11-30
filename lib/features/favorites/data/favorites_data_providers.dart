@@ -14,10 +14,11 @@ final favoritesDaoProvider = Provider<FavoritesDao>(
 
 final favoritesRepositoryImplProvider = Provider<FavoritesRepository>((ref) {
   final monitor = ref.watch(serviceAvailabilityMonitorProvider);
+  final detailCoordinator = ref.watch(detailSyncCoordinatorProvider);
   return FavoritesRepositoryImpl(
     dao: ref.watch(favoritesDaoProvider),
-    detailCoordinator: ref.watch(detailSyncCoordinatorProvider),
-    imageCache: PokemonImageCache.instance,
+    downloadDetail: (id) => detailCoordinator.syncDetail(id),
+    precacheImage: (url) => PokemonImageCache.instance.getSingleFile(url),
     isServiceAvailable: () =>
         monitor.currentStatus == ServiceAvailability.online,
   );

@@ -6,10 +6,12 @@ import 'package:pokedex/app/router/app_router.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner.dart';
+import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 
 import '../helpers/fake_pokemon_repository.dart';
+import '../helpers/in_memory_favorites_repository.dart';
 import '../helpers/in_memory_settings_repository.dart';
 
 Future<FakePokemonRepository> _pumpApp(WidgetTester tester) async {
@@ -29,6 +31,9 @@ Future<FakePokemonRepository> _pumpApp(WidgetTester tester) async {
         (ref) => fakeRepo.watchLastSync(),
       ),
       serviceAvailabilityProvider.overrideWithValue(ServiceAvailability.online),
+      favoritesRepositoryImplProvider.overrideWithValue(
+        InMemoryFavoritesRepository(),
+      ),
     ],
   );
   addTearDown(container.dispose);

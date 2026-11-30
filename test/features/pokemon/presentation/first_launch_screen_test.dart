@@ -8,6 +8,7 @@ import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner_state.dart';
 import 'package:pokedex/core/sync/domain/last_sync.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
+import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
@@ -17,6 +18,7 @@ import 'package:pokedex/features/pokemon/presentation/screens/pokemon_catalog_sc
 import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 
 import '../../../helpers/fake_pokemon_repository.dart';
+import '../../../helpers/in_memory_favorites_repository.dart';
 import '../../../helpers/in_memory_settings_repository.dart';
 
 Pokemon _samplePokemon(int id, String name) => Pokemon(
@@ -59,6 +61,9 @@ void main() {
           ),
           serviceAvailabilityProvider.overrideWithValue(
             ServiceAvailability.online,
+          ),
+          favoritesRepositoryImplProvider.overrideWithValue(
+            InMemoryFavoritesRepository(),
           ),
         ],
       );
@@ -141,6 +146,9 @@ void main() {
           ),
           serviceAvailabilityProvider.overrideWithValue(
             ServiceAvailability.offline,
+          ),
+          favoritesRepositoryImplProvider.overrideWithValue(
+            InMemoryFavoritesRepository(),
           ),
         ],
       );

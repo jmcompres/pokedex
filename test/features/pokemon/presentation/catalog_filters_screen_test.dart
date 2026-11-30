@@ -17,8 +17,10 @@ import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.
 import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 import 'package:pokedex/features/settings/domain/entities/preference.dart';
 import 'package:pokedex/features/settings/domain/repositories/settings_repository.dart';
+import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
 
 import '../../../helpers/fake_pokemon_repository.dart';
+import '../../../helpers/in_memory_favorites_repository.dart';
 
 class _FakeSettingsRepository implements SettingsRepository {
   final Map<String, String> _values = {};
@@ -151,6 +153,9 @@ Future<({FakePokemonRepository repo, ProviderContainer container})> _pumpScreen(
       ),
       serviceAvailabilityProvider.overrideWithValue(
         ServiceAvailability.offline,
+      ),
+      favoritesRepositoryImplProvider.overrideWithValue(
+        InMemoryFavoritesRepository(),
       ),
     ],
   );

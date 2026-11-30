@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
+import 'package:pokedex/features/favorites/presentation/providers/favorites_repository_provider.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
@@ -14,6 +15,8 @@ import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_moves_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/screens/pokemon_detail_screen.dart';
+
+import '../../../helpers/in_memory_favorites_repository.dart';
 
 const _grass = PokemonType(id: 12, name: 'grass', nameEs: 'Planta');
 const _poison = PokemonType(id: 4, name: 'poison', nameEs: 'Veneno');
@@ -60,6 +63,9 @@ Future<void> _pumpScreen(WidgetTester tester, PokemonDetailState state) async {
           (ref) => Stream.value(const TypeChart(types: [], factors: {})),
         ),
         preferredVersionGroupProvider.overrideWith((ref) => Stream.value(0)),
+        favoritesRepositoryProvider.overrideWithValue(
+          InMemoryFavoritesRepository(),
+        ),
       ],
       child: const MaterialApp(home: PokemonDetailScreen(pokemonId: 1)),
     ),

@@ -11,14 +11,14 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 class FavoritesRepositoryImpl implements FavoritesRepository {
   FavoritesRepositoryImpl({
     required this.dao,
-    required this.detailCoordinator,
-    required this.imageCache,
+    required this.downloadDetail,
+    required this.precacheImage,
     required this.isServiceAvailable,
   });
 
   final FavoritesDao dao;
-  final DetailSyncCoordinator detailCoordinator;
-  final BaseCacheManager imageCache;
+  final Future<void> Function(int pokemonId) downloadDetail;
+  final Future<void> Function(String url) precacheImage;
   final bool Function() isServiceAvailable;
 
   @override
@@ -52,11 +52,11 @@ class FavoritesRepositoryImpl implements FavoritesRepository {
   Future<void> _prepareOffline(int pokemonId) async {
     if (!isServiceAvailable()) return;
     try {
-      await detailCoordinator.syncDetail(pokemonId);
+      await downloadDetail(pokemonId);
 
       final images = (await dao.getPokemon(pokemonId))?.toImages();
       for (final url in [images?.preferredUrl, images?.preferredShinyUrl]) {
-        if (url != null) await imageCache.getSingleFile(url);
+        if (url != null) await precacheImage(url);
       }
     } on Exception catch (error) {
       debugPrint('[Favoritos] no se pudo preparar #$pokemonId offline: $error');
