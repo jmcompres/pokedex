@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/database/database_providers.dart';
 import 'package:pokedex/core/network/network_providers.dart';
+import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/domain/last_sync.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/core/sync/sync_providers.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_detail_dao.dart';
+import 'package:pokedex/features/pokemon/data/sync/catalog_verifier.dart';
 import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/domain/repositories/pokemon_repository.dart';
 
@@ -44,6 +46,24 @@ final detailSyncCoordinatorProvider = Provider<DetailSyncCoordinator>(
   ),
 );
 
+final catalogVerifierProvider = Provider<CatalogVerifier>((ref) {
+  final monitor = ref.watch(serviceAvailabilityMonitorProvider);
+  final coordinator = ref.watch(catalogSyncCoordinatorProvider);
+
+  final verifier = CatalogVerifier(
+    remote: ref.watch(pokemonRemoteDataSourceProvider),
+    pokemonDao: ref.watch(pokemonDaoProvider),
+    syncMetadataDao: ref.watch(syncMetadataDaoProvider),
+    detailCoordinator: ref.watch(detailSyncCoordinatorProvider),
+    isServiceAvailable: () =>
+        monitor.currentStatus == ServiceAvailability.online,
+    isCatalogSyncRunning: () => coordinator.isRunning,
+    onFailed: () => monitor.recheck(),
+  );
+  ref.onDispose(verifier.dispose);
+  return verifier;
+});
+
 final pokemonRepositoryImplProvider = Provider<PokemonRepository>(
   (ref) => PokemonRepositoryImpl(
     pokemonDao: ref.watch(pokemonDaoProvider),
@@ -51,6 +71,7 @@ final pokemonRepositoryImplProvider = Provider<PokemonRepository>(
     coordinator: ref.watch(catalogSyncCoordinatorProvider),
     detailDao: ref.watch(pokemonDetailDaoProvider),
     detailCoordinator: ref.watch(detailSyncCoordinatorProvider),
+    verifier: ref.watch(catalogVerifierProvider),
   ),
 );
 

@@ -51,6 +51,8 @@ Implementado en el avance:
   la hora de la última sincronización.
 - **Actualización manual** deslizando la lista hacia abajo. También restaura los datos del
   catálogo que se hayan alterado en la base local.
+- **Detección y restauración automática** de datos del catálogo alterados en la base local:
+al abrir un detalle, al iniciar, al reconectar y cada 2 minutos (PS-12).
 - **Caché de imágenes** en memoria y en disco: las imágenes ya vistas se muestran sin
   conexión.
 
@@ -297,11 +299,35 @@ flowchart TD
 | **PS-07 Interrupciones** | Cada página se guarda en una transacción junto con el `nextOffset`. Si la app se cierra o falla la red a mitad, la página en curso no se guarda a medias, y la próxima sincronización **continúa desde `nextOffset`**. |
 | **PS-09 Última sincronización** | `sync_metadata` guarda, por recurso (`reference`, `catalog`), el estado, `lastSuccessAt`, `lastAttemptAt`, `nextOffset`, `totalCount` y `lastError`. El indicador muestra la hora de `lastSuccessAt`. |
 | **PS-10 Fallos** | Cada error queda registrado en `sync_metadata` (`failed`, mensaje, hora). La política de reintentos (`RetryPolicy`) usa *backoff* exponencial con espera inicial de **2 s**, factor **2**, tope de **60 s**, *jitter* de **±20 %** y un máximo de **5 intentos totales** (1 inicial + hasta 4 reintentos). Se reintentan `NetworkFailure`, `TimeoutFailure`, `ServerFailure` 5xx (o fallo de transporte sin código) y `RateLimitFailure` (esperando al menos su `Retry-After`); no se reintentan `ValidationFailure`, `GraphQLFailure`, `CacheFailure` ni `ServerFailure` 4xx. Si se pierde la red se cancela la espera y el contador se reinicia al reconectar o refrescar manualmente. El esquema está en la versión 1, con su estrategia de migración ya declarada en `AppDatabase`. |
-| **PS-11 Datos del usuario** | La sincronización nunca escribe en `favorite`, `trivia_*` ni `achievement_unlocked`. La clave foránea de `favorite` **no tiene borrado en cascada**: la base impide borrar un Pokémon que esté en favoritos. Hay pruebas para ambas cosas. |
-| **PS-12 Alteraciones** | Cada actualización **sobrescribe** los datos del catálogo con los de PokeAPI. Si alguien altera la base local, una actualización manual restaura los valores. La detección automática (al abrir el detalle y de forma periódica) es de la entrega final. Ver [docs/demo-restauracion.md](docs/demo-restauracion.md). |
+| **PS-11 Datos del usuario** | La sincronización y la verificación de alteraciones nunca escriben en `favorite`, `trivia_*`, `achievement_unlocked` ni `user_setting`. La clave foránea de `favorite` **no tiene borrado en cascada**: la base impide borrar un Pokémon que esté en favoritos. Hay pruebas para ambas cosas. |
+| **PS-12 Alteraciones** | **Sobrescritura en cada comprobación**: el `CatalogVerifier` vuelve a descargar los datos del catálogo y los escribe con el mismo *upsert* de la sincronización, que actualiza todas las columnas y reinserta las relaciones. Antes de escribir compara lo local con lo remoto y registra en consola cada diferencia (`[Verificación] bulbasaur (#1): name <<alterado>> -> <<bulbasaur>>`). Frecuencia: al abrir un detalle (ese Pokémon y su detalle), al iniciar y al reconectar (todo el catálogo) y cada **2 min** (una página de 200, rotando). Ver la sección siguiente y [docs/demo-restauracion.md](docs/demo-restauracion.md). |
 
 **Concurrencia.** Si se piden varias sincronizaciones a la vez (por ejemplo, al iniciar y al
 reconectar), todas reciben el mismo `Future` y solo se ejecuta una.
+
+### Verificación de datos del catálogo (PS-12, OF-19, OF-20)
+
+`CatalogVerifier` (`lib/features/pokemon/data/sync/catalog_verifier.dart`) es independiente
+de `CatalogSyncCoordinator`. El coordinador se encarga de **tener** el catálogo (vigencia,
+reanudación, reintentos, indicador). El verificador comprueba que **siga igual** a PokeAPI.
+
+| Cuándo | Qué descarga y sobrescribe | Llamadas |
+|---|---|---|
+| Al abrir un detalle | El catálogo de ese Pokémon (`GetPokemonById`) y su detalle, forzado | 2 |
+| Al iniciar y al reconectar | Datos de referencia y todas las páginas, aunque estén vigentes. Se omite si el coordinador acaba de descargar el catálogo (hace menos de 5 min) | ~8 |
+| Cada 2 min, con servicio | Una página de 200. El avance se guarda en `sync_metadata` con la clave `catalog_verification`, en la misma transacción que la página | 1 |
+
+- **Sin servicio se pausa.** Si no hay servicio, la comprobación periódica se salta y abrir
+  un detalle hace lo mismo que antes (descargarlo solo si falta o venció).
+- **No toca la vigencia.** El verificador nunca escribe las claves `catalog` ni
+  `reference`: la vigencia de 24 h y el indicador siguen dependiendo solo del coordinador.
+- **Sin reintentos propios.** Una página que falla no mueve el avance y se repite en el
+  siguiente turno. No se usa `RetryPolicy`, para no multiplicar las llamadas justo cuando
+  la API falla, por el límite de PokeAPI de **100 llamadas por hora por IP**. Si falla
+  teniendo servicio, pide un `recheck()` al monitor, como el coordinador.
+- **Sin reconstrucciones innecesarias.** Drift avisa a las consultas observadas aunque los
+  valores no cambien, así que `watchCatalog` usa `distinct` con `listEquals`: si la lista es
+  igual, la pantalla no se entera.
 
 ## 10. Persistencia local
 
@@ -478,8 +504,15 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
   todavía no lo emite.
 - La actualización manual vuelve a descargar **todo** el catálogo (unas 28 páginas). Tarda
   unos segundos con buena conexión, pero el catálogo sigue visible mientras tanto.
-- La restauración de datos alterados solo ocurre cuando se actualiza (manualmente, al
-  reconectar o cuando los datos vencen). La detección automática es de la entrega final.
+- Los datos del **detalle** (habilidades, movimientos, evoluciones) se verifican solo al
+  abrir el detalle de cada Pokémon: verificarlos todos de forma periódica serían unas 1.300
+  consultas. Como solo se ven en esa pantalla, abrirla basta para restaurarlos.
+- La verificación restaura los datos que existen en PokeAPI (modificados o borrados), pero
+  **no elimina** filas inventadas que PokeAPI no tiene: podrían tener favoritos del usuario
+  (OF-21) y la clave foránea de `favorite` lo impide.
+- La comprobación de salud del monitor sigue cada 30 s también en *Online*. Sumada a la
+  verificación, se acerca al límite de 100 llamadas por hora de PokeAPI. Una mejora
+  pendiente es espaciarla cuando todo va bien.
 - La caché de imágenes está en el directorio de caché del sistema: si el usuario o Android
   la vacían, las imágenes se vuelven a descargar cuando hay conexión. Sin conexión, se
   muestra un icono de reemplazo.

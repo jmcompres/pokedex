@@ -64,6 +64,8 @@ class CatalogSyncCoordinator {
     controller.onCancel = sub.cancel;
   });
 
+  bool get isRunning => _running != null;
+
   Future<Result<void, Failure>> syncCatalog({bool force = false}) {
     final activeWait = _activeWait;
     if (force &&

@@ -21,6 +21,8 @@ abstract class PokemonRemoteDataSource {
   Future<int> fetchPokemonCount();
 
   Future<PokemonDetailDto> fetchPokemonDetail(int pokemonId);
+
+  Future<PokemonDto> fetchPokemonById(int pokemonId);
 }
 
 class PokemonRemoteDataSourceImpl implements PokemonRemoteDataSource {
@@ -117,6 +119,30 @@ class PokemonRemoteDataSourceImpl implements PokemonRemoteDataSource {
 
     final raw = rawList.first as Map<String, dynamic>;
     return Isolate.run(() => _parsePokemonDetail(raw));
+  }
+
+  @override
+  Future<PokemonDto> fetchPokemonById(int pokemonId) async {
+    final result = await _graphQLService.performQuery(
+      PokemonQueries.getPokemonById,
+      operationName: PokemonQueries.getPokemonByIdOp,
+      variables: <String, dynamic>{'id': pokemonId},
+    );
+
+    final rawList = result.data?['pokemon'];
+    if (rawList is! List<dynamic>) {
+      throw const ValidationFailure(
+        debugMessage: 'Respuesta inválida: nodo pokemon ausente',
+      );
+    }
+    if (rawList.isEmpty) {
+      throw ValidationFailure(
+        debugMessage: 'PokeAPI no tiene un Pokémon con id $pokemonId',
+      );
+    }
+
+    // es solo un pokemon así que no vale la pena mandarlo a un isolate
+    return _parsePokemonPage(rawList).first;
   }
 }
 

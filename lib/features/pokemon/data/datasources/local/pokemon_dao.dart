@@ -38,20 +38,7 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
   Stream<List<PokemonWithTypes>> watchCatalog([
     CatalogQuery filter = const CatalogQuery(),
   ]) {
-    final query = select(pokemonTable).join([
-      innerJoin(
-        speciesTable,
-        speciesTable.id.equalsExp(pokemonTable.speciesId),
-      ),
-      leftOuterJoin(
-        pokemonTypesTable,
-        pokemonTypesTable.pokemonId.equalsExp(pokemonTable.id),
-      ),
-      leftOuterJoin(
-        typesTable,
-        typesTable.id.equalsExp(pokemonTypesTable.typeId),
-      ),
-    ]);
+    final query = _catalogJoin();
 
     final conditions = <Expression<bool>>[pokemonTable.isDefault.equals(true)];
 
@@ -110,20 +97,20 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       OrderingTerm.asc(pokemonTypesTable.slot),
     ]);
 
-    return query.watch().map((rows) {
-      final byId = <int, PokemonWithTypes>{};
-      for (final row in rows) {
-        final pokemon = row.readTable(pokemonTable);
-        final species = row.readTable(speciesTable);
-        final type = row.readTableOrNull(typesTable);
-        final entry = byId.putIfAbsent(
-          pokemon.id,
-          () => PokemonWithTypes(pokemon, species, []),
-        );
-        if (type != null) entry.types.add(type);
-      }
-      return byId.values.toList();
-    });
+    return query.watch().map(_groupByPokemon);
+  }
+
+  Future<List<PokemonWithTypes>> getCatalogRows(List<int> pokemonIds) async {
+    if (pokemonIds.isEmpty) return const [];
+
+    final query = _catalogJoin()
+      ..where(pokemonTable.id.isIn(pokemonIds))
+      ..orderBy([
+        OrderingTerm.asc(pokemonTable.id),
+        OrderingTerm.asc(pokemonTypesTable.slot),
+      ]);
+
+    return _groupByPokemon(await query.get()); //.get es solo una vez
   }
 
   Stream<List<TypeRow>> watchTypes() {
@@ -156,7 +143,7 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
 
   Future<void> upsertReferenceData(
     ReferenceData data, {
-    required SyncMetadataTableCompanion progress,
+    SyncMetadataTableCompanion? progress,
   }) {
     return batch((b) {
       b.insertAllOnConflictUpdate(generationsTable, data.generations);
@@ -164,13 +151,15 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       b.insertAllOnConflictUpdate(versionGroupsTable, data.versionGroups);
       b.insertAllOnConflictUpdate(eggGroupsTable, data.eggGroups);
       b.insertAllOnConflictUpdate(typeEfficacyTable, data.typeEfficacy);
-      b.insertAllOnConflictUpdate(syncMetadataTable, [progress]);
+      if (progress != null) {
+        b.insertAllOnConflictUpdate(syncMetadataTable, [progress]);
+      }
     });
   }
 
   Future<void> upsertCatalogPage(
     CatalogPage page, {
-    required SyncMetadataTableCompanion progress,
+    SyncMetadataTableCompanion? progress,
   }) {
     final ids = page.pokemon.map((p) => p.id.value).toList();
     final formIds = page.forms.map((f) => f.id.value).toList();
@@ -185,7 +174,9 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       b.deleteWhere(pokemonFormTypesTable, (t) => t.formId.isIn(formIds));
       b.insertAll(pokemonFormTypesTable, page.formTypes);
 
-      b.insertAllOnConflictUpdate(syncMetadataTable, [progress]);
+      if (progress != null) {
+        b.insertAllOnConflictUpdate(syncMetadataTable, [progress]);
+      }
     });
   }
 
@@ -206,5 +197,42 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       for (final table in tables)
         table.actualTableName: await table.count().getSingle(),
     };
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _catalogJoin() {
+    return select(pokemonTable).join([
+      innerJoin(
+        speciesTable,
+        speciesTable.id.equalsExp(pokemonTable.speciesId),
+      ),
+      leftOuterJoin(
+        pokemonTypesTable,
+        pokemonTypesTable.pokemonId.equalsExp(pokemonTable.id),
+      ),
+      leftOuterJoin(
+        typesTable,
+        typesTable.id.equalsExp(pokemonTypesTable.typeId),
+      ),
+    ]);
+  }
+
+  List<PokemonWithTypes> _groupByPokemon(List<TypedResult> rows) {
+    final byId = <int, PokemonWithTypes>{};
+    for (final row in rows) {
+      final pokemon = row.readTable(pokemonTable);
+      final species = row.readTable(speciesTable);
+      final type = row.readTableOrNull(typesTable);
+      final entry = byId.putIfAbsent(
+        pokemon.id,
+        () => PokemonWithTypes(pokemon, species, []),
+      );
+      if (type != null) entry.types.add(type);
+    }
+    return byId.values.toList();
+  }
+
+  Future<Map<int, String>> getTypeNames() async {
+    final rows = await select(typesTable).get();
+    return {for (final t in rows) t.id: t.name};
   }
 }
