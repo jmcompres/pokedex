@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:pokedex/features/favorites/data/datasources/local/favorites_dao.dart';
 import 'package:pokedex/features/favorites/domain/repositories/favorites_repository.dart';
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_mapper.dart';
-import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 
 class FavoritesRepositoryImpl implements FavoritesRepository {

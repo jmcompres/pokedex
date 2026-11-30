@@ -12,7 +12,7 @@ class FavoriteButton extends ConsumerWidget {
   });
 
   final int pokemonId;
-  final inactiveColor;
+  final Color inactiveColor;
   static const _activeColor = Color(0xFFE5484D);
 
   @override

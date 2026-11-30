@@ -5,6 +5,7 @@ import 'package:pokedex/app/bootstrap/bootstrap.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
+import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
@@ -17,7 +18,6 @@ import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.
 import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 import 'package:pokedex/features/settings/domain/entities/preference.dart';
 import 'package:pokedex/features/settings/domain/repositories/settings_repository.dart';
-import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
 
 import '../../../helpers/fake_pokemon_repository.dart';
 import '../../../helpers/in_memory_favorites_repository.dart';

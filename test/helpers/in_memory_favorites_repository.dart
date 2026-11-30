@@ -4,8 +4,7 @@ import 'package:pokedex/features/favorites/domain/repositories/favorites_reposit
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 
 class InMemoryFavoritesRepository implements FavoritesRepository {
-  InMemoryFavoritesRepository({Map<int, Pokemon> catalog = const {}})
-    : _catalog = catalog;
+  InMemoryFavoritesRepository({this._catalog = const {}});
 
   final Map<int, Pokemon> _catalog;
 
