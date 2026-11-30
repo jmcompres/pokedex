@@ -7,6 +7,8 @@ import 'package:pokedex/core/images/pokemon_image_cache.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/sync_providers.dart';
+import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
+import 'package:pokedex/features/favorites/presentation/providers/favorites_repository_provider.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 import 'package:pokedex/features/pokemon/presentation/providers/pokemon_repository_provider.dart';
 import 'package:pokedex/features/settings/data/settings_data_providers.dart';
@@ -34,6 +36,9 @@ ProviderContainer createBootstrapContainer({
       ),
       settingsRepositoryProvider.overrideWith(
         (ref) => ref.watch(settingsRepositoryImplProvider),
+      ),
+      favoritesRepositoryProvider.overrideWith(
+        (ref) => ref.watch(favoritesRepositoryImplProvider),
       ),
 
       ...additionalOverrides,
