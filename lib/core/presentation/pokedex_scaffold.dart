@@ -6,11 +6,13 @@ class PokedexScaffold extends StatelessWidget {
     super.key,
     this.title,
     this.appBar,
+    this.actions,
     required this.body,
   }) : assert(title != null || appBar != null);
 
   final String? title;
   final PreferredSizeWidget? appBar;
+  final List<Widget>? actions;
   final Widget body;
 
   @override
@@ -23,6 +25,7 @@ class PokedexScaffold extends StatelessWidget {
             backgroundColor: const Color(0xFF1F2B42),
             foregroundColor: Colors.white,
             title: Text(title!),
+            actions: actions,
           ),
       body: Column(
         children: [

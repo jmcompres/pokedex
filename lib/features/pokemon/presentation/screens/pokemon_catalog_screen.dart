@@ -7,6 +7,7 @@ import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
+import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
@@ -199,6 +200,9 @@ class _CatalogList extends StatelessWidget {
                         pokemon: pokemon[index - 1],
                         onTap: () => context.go(
                           AppRoutes.catalogDetail(pokemon[index - 1].id),
+                        ),
+                        trailing: FavoriteButton(
+                          pokemonId: pokemon[index - 1].id,
                         ),
                       ),
                     ),

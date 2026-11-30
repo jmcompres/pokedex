@@ -39,3 +39,23 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
 - Al pasar de `serviceUnavailable` a `online`, `ServiceAvailabilityMonitor` invoca `onReconnected` para reanudar cualquier sincronización pendiente.
 
 > **Nota sobre caídas reales:** si PokeAPI falla temporalmente en producción (sin usar el interruptor de debug), `CatalogSyncCoordinator` llama a `onSyncFailed` para ejecutar `recheck()` al fallar la sincronización, y `ServiceAvailabilityMonitor` vuelve a comprobar el servicio automáticamente cada **30 segundos** (`periodicCheckInterval`) mientras haya red activa hasta detectar la recuperación.
+
+---
+
+## 3. Favoritos sin conexión (PA-06, RF-FAV-03)
+
+1. Con conexión, marcar como favoritos dos o tres Pokémon desde el catálogo (corazón de
+   la tarjeta) y uno desde su detalle (corazón de la barra superior).
+2. Activar el modo avión. El indicador pasa a **Offline**.
+3. Ir a la pestaña **Favoritos**: aparecen los marcados, del más reciente al más antiguo.
+4. Desmarcar uno desde esa pantalla y marcar otro desde el catálogo.
+5. Abrir el detalle de un favorito marcado con conexión.
+6. Cerrar la aplicación por completo y volver a abrirla, todavía sin conexión.
+
+### Resultado esperado
+
+- Cada cambio se refleja al instante en el catálogo, el detalle y la pestaña Favoritos.
+- En modo debug, la consola muestra el tiempo de cada escritura
+  (`[Favoritos] #25 agregado en … ms`), por debajo de 150 ms (RF-FAV-04).
+- El detalle y la imagen del favorito marcado con conexión se ven sin conexión.
+- Después de reiniciar, los favoritos siguen tal como se dejaron.

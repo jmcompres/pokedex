@@ -55,6 +55,8 @@ Implementado en el avance:
 al abrir un detalle, al iniciar, al reconectar y cada 2 minutos (PS-12).
 - **Caché de imágenes** en memoria y en disco: las imágenes ya vistas se muestran sin
   conexión.
+- **Favoritos** que funcionan sin conexión: se marcan desde el catálogo o el detalle, se
+  ven en su propia pestaña y el cambio aparece al instante en todas las vistas.
 
 ## 2. Requisitos de ejecución
 
@@ -443,6 +445,29 @@ un Pokémon y un favorito y verifica que siguen ahí después de migrar. Se ejec
 **Datos del usuario (PS-11):** las tablas de `tables/user/` (favoritos, trivia, logros y
 preferencias) solo las escriben sus repositorios. La sincronización del catálogo nunca las toca.
 
+### Favoritos (RF-FAV-01 a 04, OF-07)
+
+`FavoritesRepository` (contrato en `features/favorites/domain`, implementación en
+`features/favorites/data`) trabaja solo sobre la base local, así que marcar, desmarcar y
+ver la lista funcionan igual con o sin conexión (OF-07, PA-06).
+
+- **Alta y baja:** `toggle(id)` en una transacción: intenta borrar y, si no había nada
+  que borrar, inserta. Devuelve si quedó como favorito.
+- **Reactividad (RF-FAV-04):** los corazones observan `watchFavoriteIds()` a través de un
+  solo `StreamProvider`, y cada botón usa `select` para reconstruirse solo cuando cambia
+  su propio Pokémon. La pantalla observa `watchFavorites()`, un *join* con el catálogo, de
+  modo que también refleja cambios de la sincronización o de la verificación (PS-12).
+- **Orden:** del más reciente al más antiguo. `created_at` se guarda en segundos, así que
+  los marcados en el mismo segundo se ordenan por número.
+- **Tiempo de escritura (RF-FAV-04):** medido con `Stopwatch` en el repositorio, en modo
+  debug, en un Samsung Galaxy A32: **30 ms** típico y **50 ms** el máximo, por debajo de
+  los 150 ms exigidos. La primera escritura de la sesión es la más lenta.
+- **Datos asociados offline (RF-FAV-03):** al marcar un favorito con servicio, en segundo
+  plano se descarga su detalle (si falta o venció) y se precargan su imagen normal y la
+  *shiny* en la caché de imágenes. Si la descarga falla, el favorito queda guardado igual.
+- **Separación (PS-11):** `PokemonDao` (la sincronización) no declara la tabla `favorite`,
+  así que no puede escribirla. La clave foránea no tiene borrado en cascada.
+
 ## 11. Gestión de conectividad
 
 `ServiceAvailabilityMonitor` combina dos señales, porque **tener red no significa que la API
@@ -497,8 +522,6 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
 
 ## 13. Limitaciones conocidas
 
-- Aún no existen la pantalla de detalle completa, los favoritos ni la trivia
-  (entrega final). Sus tablas ya están creadas.
 - No hay reintentos automáticos con *backoff*: tras un error, se vuelve a intentar al
   reconectar o manualmente. El estado `SyncWaitingRetry` está definido pero el coordinador
   todavía no lo emite.
@@ -520,6 +543,13 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
   pantallas, se moverá al nivel de la aplicación para que esté en todas (IND-01).
 - Los textos están en español y escritos en el código; la internacionalización es de la
   entrega final.
+- Un favorito marcado **sin conexión** no descarga su detalle ni sus imágenes después,
+  cuando vuelve la red. Se descargan la próxima vez que se abre su detalle con conexión.
+- Las imágenes precargadas de los favoritos comparten la caché general
+  (`PokemonImageCache`: hasta 400 imágenes y 30 días sin uso). Si el usuario recorre
+  muchas imágenes, la caché puede expulsar las de un favorito antiguo; sin conexión se
+  mostraría el icono de reemplazo. Una mejora sería una caché aparte, sin límite, para
+  los favoritos.
 
 ## 14. Decisiones de arquitectura (ADR)
 

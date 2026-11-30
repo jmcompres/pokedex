@@ -216,20 +216,8 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     ]);
   }
 
-  List<PokemonWithTypes> _groupByPokemon(List<TypedResult> rows) {
-    final byId = <int, PokemonWithTypes>{};
-    for (final row in rows) {
-      final pokemon = row.readTable(pokemonTable);
-      final species = row.readTable(speciesTable);
-      final type = row.readTableOrNull(typesTable);
-      final entry = byId.putIfAbsent(
-        pokemon.id,
-        () => PokemonWithTypes(pokemon, species, []),
-      );
-      if (type != null) entry.types.add(type);
-    }
-    return byId.values.toList();
-  }
+  List<PokemonWithTypes> _groupByPokemon(List<TypedResult> rows) =>
+      groupPokemonWithTypes(attachedDatabase, rows);
 
   Future<Map<int, String>> getTypeNames() async {
     final rows = await select(typesTable).get();

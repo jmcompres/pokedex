@@ -1,0 +1,47 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/features/favorites/presentation/controllers/favorites_controller.dart';
+
+class FavoriteButton extends ConsumerWidget {
+  const FavoriteButton({
+    super.key,
+    required this.pokemonId,
+    this.inactiveColor = const Color(0xFF818A9A),
+  });
+
+  final int pokemonId;
+  final Color inactiveColor;
+  static const _activeColor = Color(0xFFE5484D);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isFavorite = ref.watch(isFavoriteProvider(pokemonId));
+    final label = isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    void onToggle() => unawaited(toggleFavorite(ref, pokemonId));
+
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onToggle,
+      excludeSemantics: true,
+      child: IconButton(
+        tooltip: label,
+        onPressed: onToggle,
+        constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          switchInCurve: Curves.easeOutBack,
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(
+            isFavorite ? Icons.favorite : Icons.favorite_border,
+            key: ValueKey(isFavorite),
+            color: isFavorite ? _activeColor : inactiveColor,
+          ),
+        ),
+      ),
+    );
+  }
+}
