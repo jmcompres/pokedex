@@ -14,8 +14,10 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_images.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/presentation/screens/pokemon_catalog_screen.dart';
+import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 
 import '../../../helpers/fake_pokemon_repository.dart';
+import '../../../helpers/in_memory_settings_repository.dart';
 
 Pokemon _samplePokemon(int id, String name) => Pokemon(
   id: id,
@@ -46,6 +48,9 @@ void main() {
       final container = createBootstrapContainer(
         additionalOverrides: [
           pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
+          settingsRepositoryImplProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
           catalogSyncStatusStreamProvider.overrideWith(
             (ref) => fakeRepo.watchSyncStatus(),
           ),
@@ -125,6 +130,9 @@ void main() {
       final container = createBootstrapContainer(
         additionalOverrides: [
           pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
+          settingsRepositoryImplProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
           catalogSyncStatusStreamProvider.overrideWith(
             (ref) => fakeRepo.watchSyncStatus(),
           ),
