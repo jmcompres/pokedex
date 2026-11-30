@@ -138,8 +138,8 @@ Future<({FakePokemonRepository repo, ProviderContainer container})> _pumpScreen(
 
   final container = createBootstrapContainer(
     additionalOverrides: [
-      pokemonRepositoryProvider.overrideWithValue(fakeRepo),
-      settingsRepositoryProvider.overrideWithValue(fakeSettings),
+      pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
+      settingsRepositoryImplProvider.overrideWithValue(fakeSettings),
       catalogSearchDebounceProvider.overrideWithValue(
         const Duration(milliseconds: 20),
       ),

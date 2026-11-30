@@ -15,9 +15,9 @@ import 'package:pokedex/features/pokemon/presentation/controllers/catalog_contro
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/settings/data/datasources/local/user_setting_dao.dart';
 import 'package:pokedex/features/settings/data/repositories/settings_repository_impl.dart';
-import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 import 'package:pokedex/features/settings/domain/entities/preference.dart';
 import 'package:pokedex/features/settings/domain/repositories/settings_repository.dart';
+import 'package:pokedex/features/settings/presentation/providers/settings_repository_provider.dart';
 
 class _InMemorySettingsRepository implements SettingsRepository {
   final Map<String, String> _values = {};
@@ -163,7 +163,9 @@ void main() {
       final settingsRepo = SettingsRepositoryImpl(UserSettingDao(db));
 
       final container1 = ProviderContainer(
-        overrides: [settingsRepositoryProvider.overrideWithValue(settingsRepo)],
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        ],
       );
       final notifier1 = container1.read(catalogQueryProvider.notifier);
       notifier1.setSearchImmediate('char');
@@ -174,7 +176,9 @@ void main() {
       container1.dispose();
 
       final container2 = ProviderContainer(
-        overrides: [settingsRepositoryProvider.overrideWithValue(settingsRepo)],
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(settingsRepo),
+        ],
       );
       addTearDown(container2.dispose);
       final sub = container2.listen(

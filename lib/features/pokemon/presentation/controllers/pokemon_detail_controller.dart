@@ -4,10 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
-import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/type_chart.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
+import 'package:pokedex/features/pokemon/presentation/providers/pokemon_repository_provider.dart';
 
 sealed class PokemonDetailState {
   const PokemonDetailState();

@@ -45,7 +45,7 @@ void main() {
 
       final container = createBootstrapContainer(
         additionalOverrides: [
-          pokemonRepositoryProvider.overrideWithValue(fakeRepo),
+          pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
           catalogSyncStatusStreamProvider.overrideWith(
             (ref) => fakeRepo.watchSyncStatus(),
           ),
@@ -124,7 +124,7 @@ void main() {
 
       final container = createBootstrapContainer(
         additionalOverrides: [
-          pokemonRepositoryProvider.overrideWithValue(fakeRepo),
+          pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
           catalogSyncStatusStreamProvider.overrideWith(
             (ref) => fakeRepo.watchSyncStatus(),
           ),

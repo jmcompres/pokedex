@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 import 'package:pokedex/features/settings/domain/entities/preference.dart';
+import 'package:pokedex/features/settings/presentation/providers/settings_repository_provider.dart';
 
 final preferredVersionGroupProvider = StreamProvider<int>(
   (ref) =>

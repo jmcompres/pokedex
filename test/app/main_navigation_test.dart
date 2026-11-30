@@ -16,7 +16,7 @@ Future<FakePokemonRepository> _pumpApp(WidgetTester tester) async {
 
   final container = createBootstrapContainer(
     additionalOverrides: [
-      pokemonRepositoryProvider.overrideWithValue(fakeRepo),
+      pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
       catalogSyncStatusStreamProvider.overrideWith(
         (ref) => fakeRepo.watchSyncStatus(),
       ),
