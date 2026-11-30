@@ -196,8 +196,8 @@ lib/
     │   │   └── sync/               # CatalogSyncCoordinator
     │   └── presentation/           # controllers/, screens/, widgets/
     ├── favorites/                  # (entrega final)
-    ├── trivia/                     # (entrega final)
-    └── settings/                   # (entrega final)
+    ├── trivia/                     # Trivia offline: GenerateTriviaQuestion, TriviaDao, TriviaController y TriviaScreen
+    └── settings/                   # Preferencias persistentes (user_setting) y herramientas debug (PA-08)
 test/                               # Misma estructura que lib/
 docs/
 ├── modelo-datos.md                 # Diagrama entidad-relación completo e índices
@@ -458,10 +458,16 @@ stateDiagram-v2
   *Online*. Siempre muestra que los datos son locales y la hora de la última
   sincronización (IND-04).
 
-## 12. Funcionalidades adicionales
+## 12. Trivia «¿Quién es este Pokémon?» (PFL-27)
 
-*Pendiente (entrega final).* En el avance no se implementaron funcionalidades fuera de los
-requisitos obligatorios.
+Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rules/trivia_scoring.dart`:
+
+- **Duración de partida:** **10 preguntas** por partida sin repetir el Pokémon objetivo (`GenerateTriviaQuestion`), con **4 opciones** distintas (1 correcta + 3 distractores).
+- **Tiempo límite:** **15 segundos** por pregunta; el temporizador vive en `TriviaController` (`NotifierProvider`) para no reiniciarse al rotar el dispositivo.
+- **Puntuación:** **100 puntos base + 10 puntos por cada segundo restante** al acertar (`100` a `250 pts` por pregunta; máximo `2 500 pts`). Respuesta incorrecta o tiempo agotado suman `0` puntos.
+- **Silueta y revelado:** `TriviaSilhouetteImage` aplica un `ColorFiltered` negro (`BlendMode.srcIn`) y revela la imagen original con `AnimatedCrossFade` (`450 ms`) al responder.
+- **Modo offline y umbral mínimo (`OF-09`, `PA-11`, `PA-15`):** solo se eligen Pokémon cuya imagen ya esté en `PokemonImageCache`, exigiendo un mínimo de **20 Pokémon** con imagen disponible. Si hay red, se precargan las imágenes de las siguientes preguntas en segundo plano.
+- **Persistencia histórica:** al finalizar se guardan el resumen en `trivia_result` y las 10 respuestas en `trivia_answer` dentro de una transacción (`trivia_answer.pokemon_id` no tiene FK a `pokemon` para preservar el historial).
 
 ## 13. Limitaciones conocidas
 

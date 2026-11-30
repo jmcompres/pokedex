@@ -1,19 +1,439 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:pokedex/core/presentation/placeholder_view.dart';
-import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'dart:async';
 
-class TriviaScreen extends StatelessWidget {
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/core/router/app_routes.dart';
+import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
+import 'package:pokedex/features/trivia/domain/rules/trivia_scoring.dart';
+import 'package:pokedex/features/trivia/presentation/controllers/trivia_controller.dart';
+import 'package:pokedex/features/trivia/presentation/widgets/trivia_insufficient_data_view.dart';
+import 'package:pokedex/features/trivia/presentation/widgets/trivia_result_view.dart';
+import 'package:pokedex/features/trivia/presentation/widgets/trivia_silhouette_image.dart';
+
+const _navy = Color(0xFF1F2B42);
+const _buttonBlue = Color(0xFF344E7D);
+
+class TriviaScreen extends ConsumerStatefulWidget {
   const TriviaScreen({super.key});
 
   @override
+  ConsumerState<TriviaScreen> createState() => _TriviaScreenState();
+}
+
+class _TriviaScreenState extends ConsumerState<TriviaScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        ref.read(triviaControllerProvider.notifier).refreshPoolIfIdle(),
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const PokedexScaffold(
+    final state = ref.watch(triviaControllerProvider);
+
+    return PokedexScaffold(
       title: 'Trivia',
-      body: PlaceholderView(
-        icon: Icons.quiz_outlined,
-        title: 'Trivia en implementación',
-        message: 'La trivia aparecerá aquí.',
+      body: switch (state) {
+        TriviaLoading() => const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 12),
+              Text(
+                'Preparando trivia...',
+                style: TextStyle(color: Color(0xFF51647F), fontSize: 13.5),
+              ),
+            ],
+          ),
+        ),
+        TriviaInsufficientData(
+          :final availableCount,
+          :final requiredCount,
+          :final isOffline,
+        ) =>
+          TriviaInsufficientDataView(
+            availableCount: availableCount,
+            requiredCount: requiredCount,
+            isOffline: isOffline,
+            onGoToCatalog: () => context.go(AppRoutes.catalog),
+            onRetry: () => ref.read(triviaControllerProvider.notifier).load(),
+          ),
+        TriviaReady(:final availableCount) => _TriviaReadyView(
+          availableCount: availableCount,
+          onStart: () =>
+              ref.read(triviaControllerProvider.notifier).startGame(),
+        ),
+        TriviaPlaying() => _TriviaPlayingView(
+          state: state,
+          onSelectOption: (id) =>
+              ref.read(triviaControllerProvider.notifier).selectOption(id),
+        ),
+        TriviaFinished(:final result, :final isSaving, :final saveError) =>
+          TriviaResultView(
+            result: result,
+            isSaving: isSaving,
+            saveError: saveError,
+            onPlayAgain: () =>
+                ref.read(triviaControllerProvider.notifier).startGame(),
+          ),
+      },
+    );
+  }
+}
+
+class _TriviaReadyView extends StatelessWidget {
+  const _TriviaReadyView({required this.availableCount, required this.onStart});
+
+  final int availableCount;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 78,
+                height: 78,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE7EFFA),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.quiz_outlined,
+                  size: 40,
+                  color: _buttonBlue,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                '¿Quién es este Pokémon?',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: _navy,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '$availableCount Pokémon disponibles en caché para jugar sin conexión.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: Color(0xFF475569),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _RuleLine(
+                      icon: Icons.format_list_numbered,
+                      text:
+                          '${TriviaRules.questionsPerGame} preguntas sin repetir Pokémon',
+                    ),
+                    SizedBox(height: 8),
+                    _RuleLine(
+                      icon: Icons.timer_outlined,
+                      text:
+                          '${TriviaRules.secondsPerQuestion} segundos por pregunta',
+                    ),
+                    SizedBox(height: 8),
+                    _RuleLine(
+                      icon: Icons.stars_outlined,
+                      text:
+                          '${TriviaRules.basePoints} pts por acierto + ${TriviaRules.bonusPerSecond} pts por segundo restante',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 22),
+              FilledButton.icon(
+                key: const Key('trivia_start_button'),
+                onPressed: onStart,
+                style: FilledButton.styleFrom(
+                  backgroundColor: _buttonBlue,
+                  minimumSize: const Size(220, 48),
+                ),
+                icon: const Icon(Icons.play_arrow, size: 22),
+                label: const Text('Comenzar partida'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
+  }
+}
+
+class _RuleLine extends StatelessWidget {
+  const _RuleLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: _buttonBlue),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF334155),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TriviaPlayingView extends StatelessWidget {
+  const _TriviaPlayingView({required this.state, required this.onSelectOption});
+
+  final TriviaPlaying state;
+  final ValueChanged<int> onSelectOption;
+
+  @override
+  Widget build(BuildContext context) {
+    final isUrgent = state.remainingSeconds <= 5;
+    final timerColor = isUrgent ? const Color(0xFFDC2626) : _buttonBlue;
+    final timerProgress =
+        (state.remainingSeconds / TriviaRules.secondsPerQuestion).clamp(
+          0.0,
+          1.0,
+        );
+
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Pregunta ${state.questionIndex + 1} / ${state.totalQuestions}',
+              key: const Key('trivia_question_counter'),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: _navy,
+              ),
+            ),
+            Text(
+              '${state.score} pts',
+              key: const Key('trivia_score_text'),
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: _buttonBlue,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isUrgent
+                    ? const Color(0xFFFEE2E2)
+                    : const Color(0xFFE7EFFA),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.timer_outlined, size: 15, color: timerColor),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${state.remainingSeconds} s',
+                    key: const Key('trivia_timer_text'),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: timerColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: LinearProgressIndicator(
+            value: timerProgress,
+            minHeight: 6,
+            backgroundColor: const Color(0xFFE2E8F0),
+            valueColor: AlwaysStoppedAnimation<Color>(timerColor),
+          ),
+        ),
+      ],
+    );
+
+    final optionsColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final option in state.question.options) ...[
+          _OptionButton(
+            option: option,
+            isTarget: option.pokemonId == state.question.target.pokemonId,
+            isSelected: option.pokemonId == state.selectedOptionId,
+            isRevealed: state.isRevealed,
+            onPressed: state.isRevealed
+                ? null
+                : () => onSelectOption(option.pokemonId),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              const SizedBox(height: 18),
+              if (isLandscape)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    TriviaSilhouetteImage(
+                      imageUrl: state.question.target.imageUrl,
+                      isRevealed: state.isRevealed,
+                      size: 160,
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(child: optionsColumn),
+                  ],
+                )
+              else ...[
+                Center(
+                  child: TriviaSilhouetteImage(
+                    imageUrl: state.question.target.imageUrl,
+                    isRevealed: state.isRevealed,
+                    size: 190,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                optionsColumn,
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OptionButton extends StatelessWidget {
+  const _OptionButton({
+    required this.option,
+    required this.isTarget,
+    required this.isSelected,
+    required this.isRevealed,
+    required this.onPressed,
+  });
+
+  final TriviaCandidate option;
+  final bool isTarget;
+  final bool isSelected;
+  final bool isRevealed;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    Color background = Colors.white;
+    Color border = const Color(0xFFCBD5E1);
+    Color foreground = _navy;
+    IconData? trailingIcon;
+
+    if (isRevealed) {
+      if (isTarget) {
+        background = const Color(0xFFDCFCE7);
+        border = const Color(0xFF16A34A);
+        foreground = const Color(0xFF14532D);
+        trailingIcon = Icons.check_circle;
+      } else if (isSelected) {
+        background = const Color(0xFFFEE2E2);
+        border = const Color(0xFFDC2626);
+        foreground = const Color(0xFF7F1D1D);
+        trailingIcon = Icons.cancel;
+      }
+    }
+
+    return OutlinedButton(
+      key: Key('trivia_option_${option.pokemonId}'),
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        disabledBackgroundColor: background,
+        disabledForegroundColor: foreground,
+        side: BorderSide(
+          color: border,
+          width: isRevealed && (isTarget || isSelected) ? 2 : 1,
+        ),
+        minimumSize: const Size(double.infinity, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              _formatPokemonName(option.name),
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          if (trailingIcon != null) Icon(trailingIcon, size: 20),
+        ],
+      ),
+    );
+  }
+
+  String _formatPokemonName(String raw) {
+    if (raw.isEmpty) return raw;
+    return raw
+        .split('-')
+        .map(
+          (part) => part.isEmpty
+              ? part
+              : '${part[0].toUpperCase()}${part.substring(1)}',
+        )
+        .join(' ');
   }
 }
