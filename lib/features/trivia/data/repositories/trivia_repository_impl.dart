@@ -44,6 +44,7 @@ class TriviaRepositoryImpl implements TriviaRepository {
     if (isOnline &&
         eligible.length < TriviaRules.minEligiblePokemon &&
         pending.isNotEmpty) {
+      pending.shuffle();
       const targetCount = TriviaRules.minEligiblePokemon + _warmupBuffer;
       final toWarmup = pending.take(targetCount - eligible.length).toList();
 

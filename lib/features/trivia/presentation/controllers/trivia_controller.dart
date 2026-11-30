@@ -169,6 +169,34 @@ class TriviaController extends Notifier<TriviaState> {
     }
   }
 
+  Future<void> refreshPoolIfIdle() async {
+    if (_disposed) return;
+    if (state is! TriviaReady && state is! TriviaInsufficientData) return;
+
+    final generation = ++_loadGeneration;
+    final isOnline = _isOnline();
+    try {
+      final candidates = await ref
+          .read(triviaRepositoryProvider)
+          .loadEligibleCandidates(isOnline: isOnline);
+      if (_disposed || generation != _loadGeneration) return;
+      if (state is! TriviaReady && state is! TriviaInsufficientData) return;
+
+      _pool = candidates;
+      if (candidates.length < TriviaRules.minEligiblePokemon) {
+        state = TriviaInsufficientData(
+          availableCount: candidates.length,
+          requiredCount: TriviaRules.minEligiblePokemon,
+          isOffline: !isOnline,
+        );
+      } else {
+        state = TriviaReady(availableCount: candidates.length);
+      }
+    } catch (_) {
+      // Mantener el estado previo si falla la actualización silenciosa.
+    }
+  }
+
   void startGame() {
     if (_pool.length < TriviaRules.minEligiblePokemon) {
       unawaited(load());
@@ -247,11 +275,8 @@ class TriviaController extends Notifier<TriviaState> {
       correct: isCorrect,
       remainingSeconds: current.remainingSeconds,
     );
-    final elapsed =
-        (TriviaRules.secondsPerQuestion - current.remainingSeconds).clamp(
-          0,
-          TriviaRules.secondsPerQuestion,
-        );
+    final elapsed = (TriviaRules.secondsPerQuestion - current.remainingSeconds)
+        .clamp(0, TriviaRules.secondsPerQuestion);
 
     _totalElapsedSeconds += elapsed;
     _answers.add(
@@ -323,6 +348,7 @@ class TriviaController extends Notifier<TriviaState> {
       await ref.read(triviaRepositoryProvider).saveGameResult(result);
       if (_disposed) return;
       state = TriviaFinished(result: result, isSaving: false);
+      unawaited(_refreshPoolSilently());
     } catch (error) {
       if (_disposed) return;
       state = TriviaFinished(
@@ -331,6 +357,18 @@ class TriviaController extends Notifier<TriviaState> {
         saveError: '$error',
       );
     }
+  }
+
+  Future<void> _refreshPoolSilently() async {
+    try {
+      final candidates = await ref
+          .read(triviaRepositoryProvider)
+          .loadEligibleCandidates(isOnline: _isOnline());
+      if (_disposed) return;
+      if (candidates.isNotEmpty) {
+        _pool = candidates;
+      }
+    } catch (_) {}
   }
 
   void _preloadUpcoming({required int fromIndex}) {
