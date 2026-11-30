@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "appTitle": "Offline-First Pokédex",
+  "navCatalog": "Catalog",
+  "navFavorites": "Favorites",
+  "navTrivia": "Trivia",
+  "navSettings": "Settings",
+  "settingsLanguageSection": "Language",
+  "settingsLanguageSystem": "System",
+  "settingsLanguageSpanish": "Spanish",
+  "settingsLanguageEnglish": "English"
+}
