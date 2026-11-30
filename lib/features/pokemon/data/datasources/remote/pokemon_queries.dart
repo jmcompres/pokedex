@@ -5,6 +5,43 @@ abstract class PokemonQueries {
   static const String getPokemonPageOp = 'GetPokemonPage';
   static const String getPokemonCountOp = 'GetPokemonCount';
   static const String getPokemonDetailOp = 'GetPokemonDetail';
+  static const String getPokemonByIdOp = 'GetPokemonById';
+
+  static const String _catalogFields = '''
+        id
+        name
+        is_default
+        height
+        weight
+        pokemonspecy {
+          id
+          name
+          generation_id
+          evolution_chain_id
+        }
+        pokemonforms(order_by: {form_order: asc}) {
+          id
+          name
+          form_name
+          is_default
+          is_mega
+          is_battle_only
+          form_order
+        }
+        pokemontypes(order_by: {slot: asc}) {
+          slot
+          type_id
+        }
+        pokemonstats {
+          base_stat
+          stat{
+            name
+          }
+        }
+        pokemonsprites {
+          sprites
+        }
+  ''';
 
   static const String getReferenceData = r''' 
     query GetReferenceData {
@@ -43,42 +80,14 @@ abstract class PokemonQueries {
     }
   ''';
 
-  static const String getPokemonPage = r'''
+  static const String getPokemonPage =
+      r'''
     query GetPokemonPage($limit: Int!, $offset: Int!) {
       pokemon(limit: $limit, offset: $offset, order_by: {id: asc}){
-        id
-        name
-        is_default
-        height
-        weight
-        pokemonspecy {
-          id
-          name
-          generation_id
-          evolution_chain_id
-        }
-        pokemonforms(order_by: {form_order: asc}) {
-          id
-          name
-          form_name
-          is_default
-          is_mega
-          is_battle_only
-          form_order
-        }
-        pokemontypes(order_by: {slot: asc}) {
-          slot
-          type_id
-        }
-        pokemonstats {
-          base_stat
-          stat{
-            name
-          }
-        }
-        pokemonsprites {
-          sprites
-        }
+''' +
+      // ignore: prefer_interpolation_to_compose_strings
+      _catalogFields +
+      '''
       }
     }
   ''';
@@ -151,4 +160,16 @@ abstract class PokemonQueries {
       }
     }
   ''';
+
+  static const String getPokemonById =
+      r'''
+      query GetPokemonById($id: Int!) {
+        pokemon(where: {id: {_eq: $id}}) {
+''' +
+      // ignore: prefer_interpolation_to_compose_strings
+      _catalogFields +
+      '''
+  }
+ }
+ ''';
 }

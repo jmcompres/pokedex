@@ -96,6 +96,10 @@ class _PokeApiFalsa implements PokemonRemoteDataSource {
   @override
   Future<PokemonDetailDto> fetchPokemonDetail(int pokemonId) =>
       throw UnimplementedError('El catálogo no usa el detalle');
+
+  @override
+  Future<PokemonDto> fetchPokemonById(int pokemonId) =>
+      throw UnimplementedError();
 }
 
 void main() {
