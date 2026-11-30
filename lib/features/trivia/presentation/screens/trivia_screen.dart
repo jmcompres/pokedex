@@ -8,12 +8,16 @@ import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
 import 'package:pokedex/features/trivia/domain/rules/trivia_scoring.dart';
 import 'package:pokedex/features/trivia/presentation/controllers/trivia_controller.dart';
+import 'package:pokedex/features/trivia/presentation/widgets/trivia_achievements_view.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/trivia_insufficient_data_view.dart';
+import 'package:pokedex/features/trivia/presentation/widgets/trivia_ranking_view.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/trivia_result_view.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/trivia_silhouette_image.dart';
 
 const _navy = Color(0xFF1F2B42);
 const _buttonBlue = Color(0xFF344E7D);
+
+enum _TriviaSection { play, ranking, achievements }
 
 class TriviaScreen extends ConsumerStatefulWidget {
   const TriviaScreen({super.key});
@@ -23,6 +27,8 @@ class TriviaScreen extends ConsumerStatefulWidget {
 }
 
 class _TriviaScreenState extends ConsumerState<TriviaScreen> {
+  _TriviaSection _section = _TriviaSection.play;
+
   @override
   void initState() {
     super.initState();
@@ -37,10 +43,13 @@ class _TriviaScreenState extends ConsumerState<TriviaScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(triviaControllerProvider);
+    final isPlaying = state is TriviaPlaying;
+    final activeSection = isPlaying ? _TriviaSection.play : _section;
 
-    return PokedexScaffold(
-      title: 'Trivia',
-      body: switch (state) {
+    final Widget content = switch (activeSection) {
+      _TriviaSection.ranking => const TriviaRankingView(),
+      _TriviaSection.achievements => const TriviaAchievementsView(),
+      _TriviaSection.play => switch (state) {
         TriviaLoading() => const Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -76,15 +85,142 @@ class _TriviaScreenState extends ConsumerState<TriviaScreen> {
           onSelectOption: (id) =>
               ref.read(triviaControllerProvider.notifier).selectOption(id),
         ),
-        TriviaFinished(:final result, :final isSaving, :final saveError) =>
+        TriviaFinished(
+          :final result,
+          :final isSaving,
+          :final saveError,
+          :final newlyUnlockedAchievements,
+        ) =>
           TriviaResultView(
             result: result,
             isSaving: isSaving,
             saveError: saveError,
+            newlyUnlockedAchievements: newlyUnlockedAchievements,
             onPlayAgain: () =>
                 ref.read(triviaControllerProvider.notifier).startGame(),
+            onViewRanking: () =>
+                setState(() => _section = _TriviaSection.ranking),
+            onViewAchievements: () =>
+                setState(() => _section = _TriviaSection.achievements),
           ),
       },
+    };
+
+    return PokedexScaffold(
+      title: 'Trivia',
+      body: Column(
+        children: [
+          if (!isPlaying)
+            _TriviaSectionBar(
+              selected: activeSection,
+              onChanged: (next) => setState(() => _section = next),
+            ),
+          Expanded(child: content),
+        ],
+      ),
+    );
+  }
+}
+
+class _TriviaSectionBar extends StatelessWidget {
+  const _TriviaSectionBar({required this.selected, required this.onChanged});
+
+  final _TriviaSection selected;
+  final ValueChanged<_TriviaSection> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(bottom: BorderSide(color: Color(0xFFE2E6EE))),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _SectionTabButton(
+              key: const Key('trivia_tab_play'),
+              icon: Icons.quiz_outlined,
+              label: 'Jugar',
+              selected: selected == _TriviaSection.play,
+              onTap: () => onChanged(_TriviaSection.play),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _SectionTabButton(
+              key: const Key('trivia_tab_ranking'),
+              icon: Icons.leaderboard_outlined,
+              label: 'Ranking',
+              selected: selected == _TriviaSection.ranking,
+              onTap: () => onChanged(_TriviaSection.ranking),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _SectionTabButton(
+              key: const Key('trivia_tab_achievements'),
+              icon: Icons.emoji_events_outlined,
+              label: 'Logros',
+              selected: selected == _TriviaSection.achievements,
+              onTap: () => onChanged(_TriviaSection.achievements),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTabButton extends StatelessWidget {
+  const _SectionTabButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected ? _buttonBlue : const Color(0xFFF3F6FA);
+    final fg = selected ? Colors.white : const Color(0xFF3A4458);
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 16, color: fg),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: fg,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

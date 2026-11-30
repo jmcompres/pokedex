@@ -4,8 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
+import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
+import 'package:pokedex/features/trivia/domain/entities/trivia_ranking_entry.dart';
+import 'package:pokedex/features/trivia/domain/entities/trivia_stats_snapshot.dart';
 import 'package:pokedex/features/trivia/domain/repositories/trivia_repository.dart';
 import 'package:pokedex/features/trivia/domain/rules/trivia_scoring.dart';
 import 'package:pokedex/features/trivia/domain/usecases/generate_trivia_question.dart';
@@ -19,6 +22,7 @@ class _FakeTriviaRepository implements TriviaRepository {
   bool? lastIsOnline;
   final List<String> preloadedUrls = [];
   final List<TriviaGameResult> savedResults = [];
+  final Map<Achievement, DateTime> unlockedAchievements = {};
 
   @override
   Future<List<TriviaCandidate>> loadEligibleCandidates({
@@ -37,6 +41,31 @@ class _FakeTriviaRepository implements TriviaRepository {
   Future<int> saveGameResult(TriviaGameResult result) async {
     savedResults.add(result);
     return savedResults.length;
+  }
+
+  @override
+  Stream<List<TriviaRankingEntry>> watchTopRanking({int limit = 10}) =>
+      Stream.value(const []);
+
+  @override
+  Stream<Map<Achievement, DateTime>> watchUnlockedAchievements() =>
+      Stream.value(Map.unmodifiable(unlockedAchievements));
+
+  @override
+  Future<TriviaStatsSnapshot> getStatsSnapshot() async => TriviaStatsSnapshot(
+    totalGamesPlayed: savedResults.length,
+    cumulativeScore: savedResults.fold<int>(0, (sum, r) => sum + r.score),
+    alreadyUnlocked: unlockedAchievements.keys.toSet(),
+  );
+
+  @override
+  Future<void> unlockAchievements(
+    List<Achievement> achievements,
+    DateTime unlockedAt,
+  ) async {
+    for (final achievement in achievements) {
+      unlockedAchievements.putIfAbsent(achievement, () => unlockedAt);
+    }
   }
 }
 

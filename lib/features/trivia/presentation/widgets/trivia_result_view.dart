@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
+import 'package:pokedex/features/trivia/presentation/widgets/achievement_unlock_banner.dart';
 
 const _buttonBlue = Color(0xFF344E7D);
 
@@ -9,13 +11,19 @@ class TriviaResultView extends StatelessWidget {
     required this.result,
     required this.isSaving,
     this.saveError,
+    this.newlyUnlockedAchievements = const [],
     required this.onPlayAgain,
+    this.onViewRanking,
+    this.onViewAchievements,
   });
 
   final TriviaGameResult result;
   final bool isSaving;
   final String? saveError;
+  final List<Achievement> newlyUnlockedAchievements;
   final VoidCallback onPlayAgain;
+  final VoidCallback? onViewRanking;
+  final VoidCallback? onViewAchievements;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +39,12 @@ class TriviaResultView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (newlyUnlockedAchievements.isNotEmpty) ...[
+                AchievementUnlockBanner(
+                  achievements: newlyUnlockedAchievements,
+                ),
+                const SizedBox(height: 18),
+              ],
               Container(
                 width: 76,
                 height: 76,
@@ -149,6 +163,30 @@ class TriviaResultView extends StatelessWidget {
                 icon: const Icon(Icons.replay, size: 19),
                 label: const Text('Jugar de nuevo'),
               ),
+              if (onViewRanking != null || onViewAchievements != null) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    if (onViewRanking != null)
+                      OutlinedButton.icon(
+                        key: const Key('trivia_result_ranking_button'),
+                        onPressed: onViewRanking,
+                        icon: const Icon(Icons.leaderboard_outlined, size: 18),
+                        label: const Text('Ver ranking'),
+                      ),
+                    if (onViewAchievements != null)
+                      OutlinedButton.icon(
+                        key: const Key('trivia_result_achievements_button'),
+                        onPressed: onViewAchievements,
+                        icon: const Icon(Icons.emoji_events_outlined, size: 18),
+                        label: const Text('Ver logros'),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
