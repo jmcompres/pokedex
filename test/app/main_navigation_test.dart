@@ -7,8 +7,10 @@ import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
+import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 
 import '../helpers/fake_pokemon_repository.dart';
+import '../helpers/in_memory_settings_repository.dart';
 
 Future<FakePokemonRepository> _pumpApp(WidgetTester tester) async {
   final fakeRepo = FakePokemonRepository();
@@ -16,7 +18,10 @@ Future<FakePokemonRepository> _pumpApp(WidgetTester tester) async {
 
   final container = createBootstrapContainer(
     additionalOverrides: [
-      pokemonRepositoryProvider.overrideWithValue(fakeRepo),
+      pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
+      settingsRepositoryImplProvider.overrideWithValue(
+        InMemorySettingsRepository(),
+      ),
       catalogSyncStatusStreamProvider.overrideWith(
         (ref) => fakeRepo.watchSyncStatus(),
       ),

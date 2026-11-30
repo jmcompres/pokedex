@@ -44,7 +44,7 @@ final detailSyncCoordinatorProvider = Provider<DetailSyncCoordinator>(
   ),
 );
 
-final pokemonRepositoryProvider = Provider<PokemonRepository>(
+final pokemonRepositoryImplProvider = Provider<PokemonRepository>(
   (ref) => PokemonRepositoryImpl(
     pokemonDao: ref.watch(pokemonDaoProvider),
     syncMetadataDao: ref.watch(syncMetadataDaoProvider),
@@ -65,7 +65,7 @@ final catalogSyncStatusProvider = Provider<SyncStatus>((ref) {
 });
 
 final catalogLastSyncStreamProvider = StreamProvider<LastSync?>((ref) {
-  final repository = ref.watch(pokemonRepositoryProvider);
+  final repository = ref.watch(pokemonRepositoryImplProvider);
   return repository.watchLastSync();
 });
 

@@ -50,6 +50,7 @@ void main() {
       'package:graphql',
       'package:ferry',
       'app_database',
+      '/data/',
       '/datasources/',
       '/mappers/',
       '_dto',

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,29 +13,9 @@ import 'package:pokedex/features/pokemon/presentation/controllers/catalog_contro
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/settings/data/datasources/local/user_setting_dao.dart';
 import 'package:pokedex/features/settings/data/repositories/settings_repository_impl.dart';
-import 'package:pokedex/features/settings/data/settings_data_providers.dart';
-import 'package:pokedex/features/settings/domain/entities/preference.dart';
-import 'package:pokedex/features/settings/domain/repositories/settings_repository.dart';
+import 'package:pokedex/features/settings/presentation/providers/settings_repository_provider.dart';
 
-class _InMemorySettingsRepository implements SettingsRepository {
-  final Map<String, String> _values = {};
-  int setCalls = 0;
-
-  @override
-  Stream<T> watch<T>(Preference<T> preference) {
-    final raw = _values[preference.key];
-    final decoded = raw == null
-        ? preference.defaultValue
-        : (preference.decode(raw) ?? preference.defaultValue);
-    return Stream<T>.value(decoded);
-  }
-
-  @override
-  Future<void> set<T>(Preference<T> preference, T value) async {
-    setCalls++;
-    _values[preference.key] = preference.encode(value);
-  }
-}
+import '../../../helpers/in_memory_settings_repository.dart';
 
 const pikachu = Pokemon(
   id: 25,
@@ -134,7 +112,7 @@ void main() {
     });
 
     test('setSearchQuery aplica debounce de 400 ms y evita múltiples consultas al escribir rápido', () async {
-      final settings = _InMemorySettingsRepository();
+      final settings = InMemorySettingsRepository();
       final container = ProviderContainer(
         overrides: [settingsRepositoryProvider.overrideWithValue(settings)],
       );
