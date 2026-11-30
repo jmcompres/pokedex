@@ -104,11 +104,11 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     if (pokemonIds.isEmpty) return const [];
 
     final query = _catalogJoin()
-    ..where(pokemonTable.id.isIn(pokemonIds))
-    ..orderBy([
-      OrderingTerm.asc(pokemonTable.id),
-      OrderingTerm.asc(pokemonTypesTable.slot)
-    ]);
+      ..where(pokemonTable.id.isIn(pokemonIds))
+      ..orderBy([
+        OrderingTerm.asc(pokemonTable.id),
+        OrderingTerm.asc(pokemonTypesTable.slot),
+      ]);
 
     return _groupByPokemon(await query.get()); //.get es solo una vez
   }
@@ -224,7 +224,7 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
       final type = row.readTableOrNull(typesTable);
       final entry = byId.putIfAbsent(
         pokemon.id,
-          () => PokemonWithTypes(pokemon, species, [])
+        () => PokemonWithTypes(pokemon, species, []),
       );
       if (type != null) entry.types.add(type);
     }
