@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:pokedex/core/database/tables/sync/sync_metadata_table.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/sync/domain/last_sync.dart';
@@ -11,6 +12,7 @@ import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_dao.dart
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_detail_dao.dart';
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_mapper.dart';
 import 'package:pokedex/features/pokemon/data/sync/catalog_sync_coordinator.dart';
+import 'package:pokedex/features/pokemon/data/sync/catalog_verifier.dart';
 import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
 import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
@@ -27,6 +29,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
     required this.coordinator,
     required this.detailDao,
     required this.detailCoordinator,
+    required this.verifier,
   });
 
   final PokemonDao pokemonDao;
@@ -34,6 +37,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
   final CatalogSyncCoordinator coordinator;
   final PokemonDetailDao detailDao;
   final DetailSyncCoordinator detailCoordinator;
+  final CatalogVerifier verifier;
   final _sessionStart = DateTime.now();
 
   @override
@@ -41,7 +45,10 @@ class PokemonRepositoryImpl implements PokemonRepository {
     CatalogQuery query = const CatalogQuery(),
   ]) => pokemonDao
       .watchCatalog(query)
-      .map((rows) => List.unmodifiable(rows.map((row) => row.toEntity())));
+      .map(
+        (rows) => List<Pokemon>.unmodifiable(rows.map((row) => row.toEntity())),
+      )
+      .distinct((previous, next) => listEquals(previous, next));
 
   @override
   Future<Result<void, Failure>> refreshCatalog() =>
@@ -86,7 +93,7 @@ class PokemonRepositoryImpl implements PokemonRepository {
   @override
   Stream<PokemonDetail?> watchPokemonDetail(int pokemonId) {
     //en este caso llamanos al sync porque no se había hecho antes (es ineficiente sincronizar todos los detalles, así que cuando se toque el pokemon lo hacemos por primera vez)
-    unawaited(detailCoordinator.syncDetail(pokemonId));
+    unawaited(verifier.verifyPokemon(pokemonId));
     return detailDao
         .watchDetail(pokemonId)
         .map((local) => local?.toEntity())

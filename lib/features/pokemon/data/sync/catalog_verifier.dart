@@ -22,6 +22,7 @@ class CatalogVerifier {
     required this.detailCoordinator,
     required this.isServiceAvailable,
     required this.isCatalogSyncRunning,
+    this.onFailed,
     this.pageSize = 200,
     this.interval = const Duration(minutes: 2),
   });
@@ -32,6 +33,7 @@ class CatalogVerifier {
   final DetailSyncCoordinator detailCoordinator;
   final bool Function() isServiceAvailable;
   final bool Function() isCatalogSyncRunning;
+  final Future<void> Function()? onFailed;
   final int pageSize;
   final Duration interval;
 
@@ -152,6 +154,7 @@ class CatalogVerifier {
       debugPrint(
         '[Verifiación] no se pudo verificar $what (${failure.runtimeType})',
       );
+      if (isServiceAvailable()) unawaited(onFailed?.call());
       return false;
     } on Exception catch (error) {
       debugPrint('[Verificación] no se pudo verificar $what: $error');
@@ -168,10 +171,13 @@ class CatalogVerifier {
     );
   }
 
-  void _onTick() {
-    if (_disposed || _running != null) return;
-    if (!isServiceAvailable() || isCatalogSyncRunning()) return;
-    _running = _verifyNextPage().whenComplete(() {
+  void _onTick() => unawaited(runTurn());
+
+  @visibleForTesting
+  Future<void> runTurn() {
+    if (_disposed || _running != null) return Future.value();
+    if (!isServiceAvailable() || isCatalogSyncRunning()) return Future.value();
+    return _running = _verifyNextPage().whenComplete(() {
       _running = null;
     });
   }
