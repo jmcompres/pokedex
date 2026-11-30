@@ -36,10 +36,11 @@ class GenerateTriviaQuestion {
     final rng = random ?? Random();
     final target = availableTargets[rng.nextInt(availableTargets.length)];
 
-    final distractors = uniquePool
-        .where((candidate) => candidate.pokemonId != target.pokemonId)
-        .toList()
-      ..shuffle(rng);
+    final distractors =
+        uniquePool
+            .where((candidate) => candidate.pokemonId != target.pokemonId)
+            .toList()
+          ..shuffle(rng);
 
     final options = <TriviaCandidate>[
       target,
