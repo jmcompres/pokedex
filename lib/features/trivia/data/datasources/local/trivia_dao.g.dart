@@ -12,6 +12,8 @@ mixin _$TriviaDaoMixin on DatabaseAccessor<AppDatabase> {
       attachedDatabase.triviaResultsTable;
   $TriviaAnswersTableTable get triviaAnswersTable =>
       attachedDatabase.triviaAnswersTable;
+  $AchievementsTableTable get achievementsTable =>
+      attachedDatabase.achievementsTable;
   TriviaDaoManager get managers => TriviaDaoManager(this);
 }
 
@@ -36,5 +38,10 @@ class TriviaDaoManager {
       $$TriviaAnswersTableTableTableManager(
         _db.attachedDatabase,
         _db.triviaAnswersTable,
+      );
+  $$AchievementsTableTableTableManager get achievementsTable =>
+      $$AchievementsTableTableTableManager(
+        _db.attachedDatabase,
+        _db.achievementsTable,
       );
 }

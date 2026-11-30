@@ -4,6 +4,7 @@ import 'package:pokedex/features/trivia/data/datasources/local/trivia_dao.dart';
 import 'package:pokedex/features/trivia/data/repositories/trivia_repository_impl.dart';
 import 'package:pokedex/features/trivia/data/services/trivia_image_cache_service.dart';
 import 'package:pokedex/features/trivia/domain/repositories/trivia_repository.dart';
+import 'package:pokedex/features/trivia/domain/usecases/evaluate_achievements.dart';
 import 'package:pokedex/features/trivia/domain/usecases/generate_trivia_question.dart';
 
 final triviaDaoProvider = Provider<TriviaDao>(
@@ -23,4 +24,8 @@ final triviaRepositoryProvider = Provider<TriviaRepository>(
 
 final generateTriviaQuestionProvider = Provider<GenerateTriviaQuestion>(
   (ref) => const GenerateTriviaQuestion(),
+);
+
+final evaluateAchievementsProvider = Provider<EvaluateAchievements>(
+  (ref) => const EvaluateAchievements(),
 );
