@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:pokedex/core/database/app_database.dart';
 
 class PokemonWithTypes {
@@ -102,3 +103,22 @@ typedef TypeChartLocal = ({
   List<TypeRow> types,
   List<TypeEfficacyRow> efficacy,
 });
+
+//utilidad tanto para catálogo/detalles en feature/pokemon y featrues/favorites
+List<PokemonWithTypes> groupPokemonWithTypes(
+  AppDatabase db,
+  Iterable<TypedResult> rows,
+) {
+  final byId = <int, PokemonWithTypes>{};
+  for (final row in rows) {
+    final pokemon = row.readTable(db.pokemonTable);
+    final species = row.readTable(db.speciesTable);
+    final type = row.readTableOrNull(db.typesTable);
+    final entry = byId.putIfAbsent(
+      pokemon.id,
+      () => PokemonWithTypes(pokemon, species, []),
+    );
+    if (type != null) entry.types.add(type);
+  }
+  return byId.values.toList();
+}
