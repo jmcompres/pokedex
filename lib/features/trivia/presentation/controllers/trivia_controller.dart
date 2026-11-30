@@ -4,12 +4,12 @@ import 'dart:math' show min;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
-import 'package:pokedex/features/trivia/data/trivia_data_providers.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_answer_record.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_question.dart';
 import 'package:pokedex/features/trivia/domain/rules/trivia_scoring.dart';
+import 'package:pokedex/features/trivia/trivia_providers.dart';
 
 sealed class TriviaState {
   const TriviaState();

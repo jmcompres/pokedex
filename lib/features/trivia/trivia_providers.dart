@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/database/database_providers.dart';
+import 'package:pokedex/features/trivia/data/datasources/local/trivia_dao.dart';
+import 'package:pokedex/features/trivia/data/repositories/trivia_repository_impl.dart';
+import 'package:pokedex/features/trivia/data/services/trivia_image_cache_service.dart';
 import 'package:pokedex/features/trivia/domain/repositories/trivia_repository.dart';
 import 'package:pokedex/features/trivia/domain/usecases/generate_trivia_question.dart';
-
-import 'datasources/local/trivia_dao.dart';
-import 'repositories/trivia_repository_impl.dart';
-import 'services/trivia_image_cache_service.dart';
 
 final triviaDaoProvider = Provider<TriviaDao>(
   (ref) => TriviaDao(ref.watch(appDatabaseProvider)),

@@ -7,12 +7,12 @@ import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/core/sync/sync_providers.dart';
-import 'package:pokedex/features/trivia/data/trivia_data_providers.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
 import 'package:pokedex/features/trivia/domain/repositories/trivia_repository.dart';
 import 'package:pokedex/features/trivia/domain/usecases/generate_trivia_question.dart';
 import 'package:pokedex/features/trivia/presentation/screens/trivia_screen.dart';
+import 'package:pokedex/features/trivia/trivia_providers.dart';
 
 class _FakeTriviaRepository implements TriviaRepository {
   _FakeTriviaRepository(this.candidates);

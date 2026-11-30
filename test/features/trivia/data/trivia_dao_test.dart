@@ -35,6 +35,7 @@ void main() {
               id: Value(25),
               name: Value('pikachu'),
               generationId: Value(1),
+              evolutionChainId: Value(10),
             ),
           );
       await db
@@ -44,6 +45,7 @@ void main() {
               id: Value(26),
               name: Value('raichu'),
               generationId: Value(1),
+              evolutionChainId: Value(10),
             ),
           );
 
