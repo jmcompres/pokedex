@@ -1,12 +1,20 @@
 import 'package:drift/drift.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/database/tables/catalog/pokemon_table.dart';
+import 'package:pokedex/core/database/tables/user/achievements_table.dart';
 import 'package:pokedex/core/database/tables/user/trivia_answers_table.dart';
 import 'package:pokedex/core/database/tables/user/trivia_results_table.dart';
 
 part 'trivia_dao.g.dart';
 
-@DriftAccessor(tables: [PokemonTable, TriviaResultsTable, TriviaAnswersTable])
+@DriftAccessor(
+  tables: [
+    PokemonTable,
+    TriviaResultsTable,
+    TriviaAnswersTable,
+    AchievementsTable,
+  ],
+)
 class TriviaDao extends DatabaseAccessor<AppDatabase> with _$TriviaDaoMixin {
   TriviaDao(super.db);
 
@@ -34,5 +42,42 @@ class TriviaDao extends DatabaseAccessor<AppDatabase> with _$TriviaDaoMixin {
       }
       return resultId;
     });
+  }
+
+  Stream<List<TriviaResultRow>> watchTopResults({int limit = 10}) {
+    return (select(triviaResultsTable)
+          ..orderBy([
+            (r) => OrderingTerm.desc(r.score),
+            (r) => OrderingTerm.desc(r.playedAt),
+          ])
+          ..limit(limit))
+        .watch();
+  }
+
+  Stream<List<AchievementRow>> watchUnlockedAchievements() {
+    return (select(
+      achievementsTable,
+    )..orderBy([(a) => OrderingTerm.desc(a.unlockedAt)])).watch();
+  }
+
+  Future<List<TriviaResultRow>> getAllResults() {
+    return select(triviaResultsTable).get();
+  }
+
+  Future<List<AchievementRow>> getUnlockedAchievements() {
+    return select(achievementsTable).get();
+  }
+
+  Future<void> insertUnlockedAchievements(
+    List<AchievementsTableCompanion> entries,
+  ) async {
+    if (entries.isEmpty) return;
+    await batch(
+      (b) => b.insertAll(
+        achievementsTable,
+        entries,
+        mode: InsertMode.insertOrIgnore,
+      ),
+    );
   }
 }

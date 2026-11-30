@@ -4,10 +4,12 @@ import 'dart:math' show min;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
+import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_answer_record.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_question.dart';
+import 'package:pokedex/features/trivia/domain/entities/trivia_ranking_entry.dart';
 import 'package:pokedex/features/trivia/domain/rules/trivia_scoring.dart';
 import 'package:pokedex/features/trivia/trivia_providers.dart';
 
@@ -89,11 +91,13 @@ final class TriviaFinished extends TriviaState {
     required this.result,
     required this.isSaving,
     this.saveError,
+    this.newlyUnlockedAchievements = const [],
   });
 
   final TriviaGameResult result;
   final bool isSaving;
   final String? saveError;
+  final List<Achievement> newlyUnlockedAchievements;
 }
 
 final triviaTickIntervalProvider = Provider<Duration>(
@@ -345,9 +349,27 @@ class TriviaController extends Notifier<TriviaState> {
 
     state = TriviaFinished(result: result, isSaving: true);
     try {
-      await ref.read(triviaRepositoryProvider).saveGameResult(result);
+      final repo = ref.read(triviaRepositoryProvider);
+      await repo.saveGameResult(result);
       if (_disposed) return;
-      state = TriviaFinished(result: result, isSaving: false);
+
+      final snapshot = await repo.getStatsSnapshot();
+      if (_disposed) return;
+
+      final newlyUnlocked = ref.read(evaluateAchievementsProvider)(
+        latestResult: result,
+        stats: snapshot,
+      );
+      if (newlyUnlocked.isNotEmpty) {
+        await repo.unlockAchievements(newlyUnlocked, result.playedAt);
+        if (_disposed) return;
+      }
+
+      state = TriviaFinished(
+        result: result,
+        isSaving: false,
+        newlyUnlockedAchievements: newlyUnlocked,
+      );
       unawaited(_refreshPoolSilently());
     } catch (error) {
       if (_disposed) return;
@@ -393,3 +415,11 @@ class TriviaController extends Notifier<TriviaState> {
 
 final triviaControllerProvider =
     NotifierProvider<TriviaController, TriviaState>(TriviaController.new);
+
+final triviaRankingProvider = StreamProvider<List<TriviaRankingEntry>>(
+  (ref) => ref.watch(triviaRepositoryProvider).watchTopRanking(),
+);
+
+final unlockedAchievementsProvider = StreamProvider<Map<Achievement, DateTime>>(
+  (ref) => ref.watch(triviaRepositoryProvider).watchUnlockedAchievements(),
+);

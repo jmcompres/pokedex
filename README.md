@@ -519,6 +519,17 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
 - **Silueta y revelado:** `TriviaSilhouetteImage` aplica un `ColorFiltered` negro (`BlendMode.srcIn`) y revela la imagen original con `AnimatedCrossFade` (`450 ms`) al responder.
 - **Modo offline y umbral mínimo (`OF-09`, `PA-11`, `PA-15`):** solo se eligen Pokémon cuya imagen ya esté en `PokemonImageCache`, exigiendo un mínimo de **20 Pokémon** con imagen disponible. Si hay red, se precargan las imágenes de las siguientes preguntas en segundo plano.
 - **Persistencia histórica:** al finalizar se guardan el resumen en `trivia_result` y las 10 respuestas en `trivia_answer` dentro de una transacción (`trivia_answer.pokemon_id` no tiene FK a `pokemon` para preservar el historial).
+- **Ranking local Top 10 (`RF-TRV-03`, `PFL-28`):** muestra las 10 mejores partidas guardadas en `trivia_result` ordenadas por puntuación descendente (con fecha y aciertos), 100 % sin conexión.
+- **Logros desbloqueables (`RF-TRV-04`, `PFL-28`):** definidos en código mediante `enum Achievement` y evaluados al terminar cada partida con `EvaluateAchievements`. La tabla `achievement_unlocked` solo guarda `achievement_key` y `unlocked_at`. Los logros bloqueados se muestran en gris con icono de candado y su requisito escrito. Ni el ranking ni los logros son tocados por la sincronización ni la restauración del catálogo (`PS-11`).
+
+| Clave (`achievement_key`) | Título | Umbral / Requisito |
+|---|---|---|
+| `first_game` | Primera partida | Completa 1 partida de trivia |
+| `perfect_score` | Maestro Pokédex | Consigue 10/10 aciertos en una partida |
+| `five_games` | Entrenador constante | Juega 5 partidas completas |
+| `streak_five` | Racha imparable | Acierta 5 preguntas seguidas en una partida |
+| `score_1000` | Mil puntos | Acumula 1 000 puntos en total |
+| `score_5000` | Leyenda de la trivia | Acumula 5 000 puntos en total |
 
 ## 13. Limitaciones conocidas
 
