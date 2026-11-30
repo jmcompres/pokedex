@@ -6,14 +6,17 @@ class PlaceholderView extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.action,
   });
 
   final IconData icon;
   final String title;
   final String message;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
+    final action = this.action;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -29,6 +32,7 @@ class PlaceholderView extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(message, textAlign: TextAlign.center),
+            if (action != null) ...[const SizedBox(height: 20), action],
           ],
         ),
       ),
