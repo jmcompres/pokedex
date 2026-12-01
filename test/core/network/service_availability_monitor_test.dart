@@ -310,6 +310,7 @@ void main() {
         healthCheck: fakeHealthCheck,
         offlineDebounceDuration: testDebounce,
         periodicCheckInterval: const Duration(milliseconds: 40),
+        onlineCheckInterval: const Duration(milliseconds: 40),
       );
 
       await monitor.initialize();
@@ -336,6 +337,51 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 90));
       expect(fakeHealthCheck.callCount, 0);
     });
+
+    test(
+      'estando online, la verificación periódica respeta onlineCheckInterval',
+      () async {
+        monitor = ServiceAvailabilityMonitor(
+          connectivitySource: fakeConnectivity,
+          healthCheck: fakeHealthCheck,
+          offlineDebounceDuration: testDebounce,
+          periodicCheckInterval: const Duration(milliseconds: 20),
+          onlineCheckInterval: const Duration(minutes: 3),
+        );
+
+        await monitor.initialize();
+        expect(monitor.currentStatus, ServiceAvailability.online);
+        final callsAfterInit = fakeHealthCheck.callCount;
+
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+
+        expect(fakeHealthCheck.callCount, callsAfterInit);
+      },
+    );
+
+    test(
+      'la verificación periódica estando online no pasa por verifying (IND-06)',
+      () async {
+        monitor = ServiceAvailabilityMonitor(
+          connectivitySource: fakeConnectivity,
+          healthCheck: fakeHealthCheck,
+          offlineDebounceDuration: testDebounce,
+          periodicCheckInterval: const Duration(milliseconds: 20),
+          onlineCheckInterval: const Duration(milliseconds: 20),
+        );
+
+        await monitor.initialize();
+        final callsAfterInit = fakeHealthCheck.callCount;
+        final emitted = <ServiceAvailability>[];
+        final sub = monitor.statusStream.listen(emitted.add);
+        addTearDown(sub.cancel);
+
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+
+        expect(fakeHealthCheck.callCount, greaterThan(callsAfterInit));
+        expect(emitted, isEmpty);
+      },
+    );
   });
 
   group('Riverpod network_providers', () {

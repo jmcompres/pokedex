@@ -13,6 +13,7 @@ import 'package:pokedex/core/utils/result.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/remote/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_remote_mappers.dart';
+import 'package:pokedex/features/pokemon/data/sync/catalog_page_writer.dart';
 
 const _ok = Ok<void, Failure>(null);
 
@@ -46,6 +47,8 @@ class CatalogSyncCoordinator {
   final Duration tickInterval;
   final Future<void> Function(Duration)? delayFn;
   final Future<void> Function()? onSyncFailed;
+
+  late final _writer = CatalogPageWriter(pokemonDao);
 
   static const _catalogMaxAge = Duration(hours: 24);
   static const _referenceMaxAge = Duration(days: 30);
@@ -141,7 +144,7 @@ class CatalogSyncCoordinator {
             if (page.isEmpty) break;
             final localPage = await page.toCatalogPageAsync();
             offset += page.length;
-            await pokemonDao.upsertCatalogPage(
+            await _writer.write(
               localPage,
               progress: _meta(
                 SyncResourceKeys.catalog,

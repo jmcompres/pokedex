@@ -12,6 +12,7 @@ class ServiceAvailabilityMonitor {
     this.offlineDebounceDuration = const Duration(milliseconds: 1500),
     this.onReconnected,
     this.periodicCheckInterval = const Duration(seconds: 30),
+    this.onlineCheckInterval = const Duration(minutes: 3),
   });
 
   final NetworkConnectivitySource connectivitySource;
@@ -19,6 +20,7 @@ class ServiceAvailabilityMonitor {
   final Duration offlineDebounceDuration;
   final OnServiceReconnected? onReconnected;
   final Duration? periodicCheckInterval;
+  final Duration onlineCheckInterval;
 
   final StreamController<ServiceAvailability> _controller =
       StreamController<ServiceAvailability>.broadcast();
@@ -32,6 +34,7 @@ class ServiceAvailabilityMonitor {
   bool _wasOffline = false;
   int _checkGeneration = 0;
   Timer? _periodicCheckTimer;
+  DateTime? _lastHealthCheckAt;
 
   ServiceAvailability get currentStatus => _currentStatus;
 
@@ -130,9 +133,10 @@ class ServiceAvailabilityMonitor {
     unawaited(_verifyEndpointHealth());
   }
 
-  Future<void> _verifyEndpointHealth() async {
+  Future<void> _verifyEndpointHealth({bool announce = true}) async {
     final generation = ++_checkGeneration;
-    _emitStatus(ServiceAvailability.verifying);
+    _lastHealthCheckAt = DateTime.now();
+    if (announce) _emitStatus(ServiceAvailability.verifying);
 
     bool isHealthy;
     try {
@@ -215,6 +219,28 @@ class ServiceAvailabilityMonitor {
       return;
     }
 
-    unawaited(recheck());
+    if (_currentStatus == ServiceAvailability.online) {
+      final last = _lastHealthCheckAt;
+      if (last != null &&
+          DateTime.now().difference(last) < onlineCheckInterval) {
+        return;
+      }
+    }
+
+    unawaited(_periodicCheck());
+  }
+
+  //como recheck pero sn pasar por verificando si nada cambió (ind-06)
+  Future<void> _periodicCheck() async {
+    final hasNetwork = await _safeCheckNetworkConnection();
+    if (_isDisposed) return;
+
+    if (!hasNetwork) {
+      _checkGeneration++;
+      _emitStatus(ServiceAvailability.offline);
+      return;
+    }
+
+    await _verifyEndpointHealth(announce: false);
   }
 }

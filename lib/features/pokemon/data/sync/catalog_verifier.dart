@@ -7,12 +7,11 @@ import 'package:pokedex/core/database/tables/sync/sync_metadata_table.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/sync/sync_metadata_dao.dart';
 import 'package:pokedex/core/sync/sync_resource_keys.dart';
-import 'package:pokedex/features/pokemon/data/datasources/local/catalog_local_models.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/remote/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_remote_mappers.dart';
-import 'package:pokedex/features/pokemon/data/sync/catalog_diff.dart';
 import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
+import 'package:pokedex/features/pokemon/data/sync/catalog_page_writer.dart';
 
 class CatalogVerifier {
   CatalogVerifier({
@@ -36,6 +35,7 @@ class CatalogVerifier {
   final Future<void> Function()? onFailed;
   final int pageSize;
   final Duration interval;
+  late final _writer = CatalogPageWriter(pokemonDao);
 
   //criterio para la pasado completa solamente
   static const _recentSyncWindow = Duration(minutes: 5);
@@ -52,7 +52,7 @@ class CatalogVerifier {
 
     await _guard('el Pokémon #$pokemonId', () async {
       final dto = await remote.fetchPokemonById(pokemonId);
-      await _overwrite([dto].toCatalogPage());
+      await _writer.write([dto].toCatalogPage());
     });
     await detailCoordinator.syncDetail(pokemonId, force: true);
   }
@@ -77,7 +77,10 @@ class CatalogVerifier {
           if (progress != null) await syncMetadataDao.save(progress);
           return;
         }
-        await _overwrite(await dtos.toCatalogPageAsync(), progress: progress);
+        await _writer.write(
+          await dtos.toCatalogPageAsync(),
+          progress: progress,
+        );
       },
     );
     return ok ? fetched : null;
@@ -127,23 +130,6 @@ class CatalogVerifier {
       if (fetched == null || fetched == 0) return; //al final se resetea a 0
       offset += fetched;
     }
-  }
-
-  Future<void> _overwrite(
-    CatalogPage page, {
-    SyncMetadataTableCompanion? progress,
-  }) async {
-    final ids = page.pokemon.map((p) => p.id.value).toList();
-    final local = await pokemonDao.getCatalogRows(ids);
-    final typeNames = await pokemonDao.getTypeNames();
-
-    describeCatalogDiffs(
-      local: local,
-      remote: page,
-      typeNames: typeNames,
-    ).forEach(debugPrint);
-
-    await pokemonDao.upsertCatalogPage(page, progress: progress);
   }
 
   Future<bool> _guard(String what, Future<void> Function() action) async {
