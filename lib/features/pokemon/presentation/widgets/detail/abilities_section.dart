@@ -28,8 +28,16 @@ class _AbilityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final nombre = ability.nameEs ?? displayName(ability.name);
-    final efecto = ability.effectEs ?? ability.effectEn;
+    final nombre = localizedName(
+      context,
+      fallbackEn: ability.name,
+      spanish: ability.nameEs,
+    );
+    final efecto = localizedEffect(
+      context,
+      spanish: ability.effectEs,
+      english: ability.effectEn,
+    );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

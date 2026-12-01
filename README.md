@@ -108,6 +108,8 @@ flutter test
 | `share_plus` | Hoja de compartir del sistema | Compartir es una función del sistema operativo (en Android, un `Intent.ACTION_SEND` con un `FileProvider` para que otra app lea el archivo), y Flutter no la trae. Es el *plugin* de Flutter Community Plus, mantenido y el más usado, y funciona en Android, iOS, web y escritorio. Permite compartir bytes en memoria (`XFile.fromData`) sin escribir el archivo a mano, con nombre y texto. No requirió cambios en la configuración de Android. |
 | `equatable` | Igualdad por valor | Las entidades y estados se comparan por contenido, sin escribir `==` y `hashCode` a mano. |
 | `material_ui` | Widgets de Material Design 3 | Desde Flutter 3.50, los widgets de Material están en este paquete en lugar de `package:flutter/material.dart`, que quedó obsoleto. |
+| `flutter_localizations` | Internacionalización oficial (español / inglés) | Provee los delegados de localización de Material/Cupertino y permite generar `AppLocalizations` con `gen-l10n` desde `app_es.arb` y `app_en.arb` (`PFL-29`). |
+| `intl` | Formato localizado de fechas y números | Formatea horas de sincronización, fechas de ranking/logros y puntuaciones según el idioma activo (`DateFormat`, `NumberFormat`). |
 | `flutter_lints` + `riverpod_lint` *(dev)* | Análisis estático | Reglas de estilo y errores comunes de Riverpod. La CI falla ante cualquier aviso. |
 
 ## 5. Arquitectura
@@ -575,8 +577,7 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
   muestra un icono de reemplazo.
 - El indicador está en la pantalla del catálogo, que por ahora es la única. Cuando haya más
   pantallas, se moverá al nivel de la aplicación para que esté en todas (IND-01).
-- Los textos están en español y escritos en el código; la internacionalización es de la
-  entrega final.
+- La trivia, la barra de navegación, los ajustes, el indicador global y los datos localizados de PokeAPI (tipos, habilidades, efectos y movimientos) ya soportan español e inglés con selector persistente en Ajustes (`PFL-29`); algunos textos secundarios heredados del catálogo aún pueden ampliarse a `.arb`.
 - Un favorito marcado **sin conexión** no descarga su detalle ni sus imágenes después,
   cuando vuelve la red. Se descargan la próxima vez que se abre su detalle con conexión.
 - Las imágenes precargadas de los favoritos comparten la caché general

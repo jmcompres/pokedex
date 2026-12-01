@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
+import 'package:pokedex/features/trivia/presentation/l10n/achievement_l10n.dart';
 
 class AchievementUnlockBanner extends StatelessWidget {
   const AchievementUnlockBanner({super.key, required this.achievements});
@@ -10,9 +12,10 @@ class AchievementUnlockBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     if (achievements.isEmpty) return const SizedBox.shrink();
 
+    final l10n = context.l10n;
     final heading = achievements.length == 1
-        ? '¡Logro desbloqueado!'
-        : '¡${achievements.length} logros desbloqueados!';
+        ? l10n.triviaAchievementUnlockedSingle
+        : l10n.triviaAchievementUnlockedMultiple(achievements.length);
 
     return TweenAnimationBuilder<double>(
       key: const Key('achievement_unlock_banner'),
@@ -78,7 +81,7 @@ class AchievementUnlockBanner extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          achievements[i].title,
+                          achievements[i].titleFor(l10n),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -86,7 +89,7 @@ class AchievementUnlockBanner extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          achievements[i].description,
+                          achievements[i].descriptionFor(l10n),
                           style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFF92400E),

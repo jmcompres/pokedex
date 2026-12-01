@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
@@ -92,7 +93,12 @@ void main() {
               globalSyncStatusProvider.overrideWithValue(const SyncIdle()),
               globalLastSyncProvider.overrideWithValue(null),
             ],
-            child: const MaterialApp(home: TriviaScreen()),
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TriviaScreen(),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -132,7 +138,12 @@ void main() {
               globalSyncStatusProvider.overrideWithValue(const SyncIdle()),
               globalLastSyncProvider.overrideWithValue(null),
             ],
-            child: const MaterialApp(home: TriviaScreen()),
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TriviaScreen(),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -174,6 +185,9 @@ void main() {
 
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('es'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: TriviaResultView(
                 result: result,
@@ -238,7 +252,12 @@ void main() {
                 (ref) => Stream.value(repo.unlockedAchievements),
               ),
             ],
-            child: const MaterialApp(home: TriviaScreen()),
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: TriviaScreen(),
+            ),
           ),
         );
         await tester.pumpAndSettle();
@@ -248,8 +267,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('trivia_ranking_list')), findsOneWidget);
-        expect(find.text('2100 pts'), findsOneWidget);
-        expect(find.text('1450 pts'), findsOneWidget);
+        expect(find.text('2.100 pts'), findsOneWidget);
+        expect(find.text('1.450 pts'), findsOneWidget);
 
         // Pestaña Logros: verifica desbloqueado + bloqueado con requisito escrito y candado.
         await tester.tap(find.byKey(const Key('trivia_tab_achievements')));

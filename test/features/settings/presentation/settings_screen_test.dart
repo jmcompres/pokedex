@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/network/api_outage_simulator.dart';
 import 'package:pokedex/core/network/graphql_service.dart';
 import 'package:pokedex/core/network/network_contracts.dart';
@@ -11,7 +12,12 @@ import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/core/sync/sync_providers.dart';
+import 'package:pokedex/features/settings/domain/entities/app_settings.dart';
+import 'package:pokedex/features/settings/domain/entities/preference.dart';
+import 'package:pokedex/features/settings/presentation/providers/settings_repository_provider.dart';
 import 'package:pokedex/features/settings/presentation/screens/settings_screen.dart';
+
+import '../../../helpers/in_memory_settings_repository.dart';
 
 class _FakeConnectivitySource implements NetworkConnectivitySource {
   final _controller = StreamController<bool>.broadcast();
@@ -52,6 +58,9 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              settingsRepositoryProvider.overrideWithValue(
+                InMemorySettingsRepository(),
+              ),
               serviceAvailabilityProvider.overrideWithValue(
                 ServiceAvailability.online,
               ),
@@ -59,6 +68,9 @@ void main() {
               globalLastSyncProvider.overrideWithValue(null),
             ],
             child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: SettingsScreen(debugModeOverride: false),
             ),
           ),
@@ -69,7 +81,10 @@ void main() {
           findsNothing,
         );
         expect(find.text('Simular API caída'), findsNothing);
-        expect(find.text('Los ajustes aparecerán aquí.'), findsOneWidget);
+        expect(
+          find.byKey(const Key('settings_language_selector')),
+          findsOneWidget,
+        );
       },
     );
 
@@ -81,6 +96,9 @@ void main() {
 
         final container = ProviderContainer(
           overrides: [
+            settingsRepositoryProvider.overrideWithValue(
+              InMemorySettingsRepository(),
+            ),
             networkConnectivitySourceProvider.overrideWithValue(
               fakeConnectivity,
             ),
@@ -98,6 +116,9 @@ void main() {
           UncontrolledProviderScope(
             container: container,
             child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
               home: SettingsScreen(debugModeOverride: true),
             ),
           ),
@@ -131,6 +152,39 @@ void main() {
           ServiceAvailability.online,
         );
         expect(find.text('Online'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'cambiar el selector de idioma guarda la preferencia en SettingsRepository (PFL-29)',
+      (tester) async {
+        final settingsRepo = InMemorySettingsRepository();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              settingsRepositoryProvider.overrideWithValue(settingsRepo),
+              serviceAvailabilityProvider.overrideWithValue(
+                ServiceAvailability.online,
+              ),
+              globalSyncStatusProvider.overrideWithValue(const SyncIdle()),
+              globalLastSyncProvider.overrideWithValue(null),
+            ],
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(debugModeOverride: false),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Inglés'));
+        await tester.pumpAndSettle();
+
+        final saved = await settingsRepo.watch(Preferences.language).first;
+        expect(saved, AppLanguage.en);
       },
     );
   });
