@@ -151,6 +151,402 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Inglés'**
   String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsDebugSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Herramientas de depuración'**
+  String get settingsDebugSection;
+
+  /// No description provided for @settingsSimulateOutageTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Simular API caída'**
+  String get settingsSimulateOutageTitle;
+
+  /// No description provided for @settingsSimulateOutageSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantiene la red activa, pero bloquea consultas GraphQL y health checks'**
+  String get settingsSimulateOutageSubtitle;
+
+  /// No description provided for @triviaPreparing.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando trivia...'**
+  String get triviaPreparing;
+
+  /// No description provided for @triviaTabPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugar'**
+  String get triviaTabPlay;
+
+  /// No description provided for @triviaTabRanking.
+  ///
+  /// In es, this message translates to:
+  /// **'Ranking'**
+  String get triviaTabRanking;
+
+  /// No description provided for @triviaTabAchievements.
+  ///
+  /// In es, this message translates to:
+  /// **'Logros'**
+  String get triviaTabAchievements;
+
+  /// No description provided for @triviaReadyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién es este Pokémon?'**
+  String get triviaReadyTitle;
+
+  /// No description provided for @triviaReadyAvailableCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} Pokémon disponibles en caché para jugar sin conexión.'**
+  String triviaReadyAvailableCount(int count);
+
+  /// No description provided for @triviaRuleQuestions.
+  ///
+  /// In es, this message translates to:
+  /// **'{questions} preguntas sin repetir Pokémon'**
+  String triviaRuleQuestions(int questions);
+
+  /// No description provided for @triviaRuleSeconds.
+  ///
+  /// In es, this message translates to:
+  /// **'{seconds} segundos por pregunta'**
+  String triviaRuleSeconds(int seconds);
+
+  /// No description provided for @triviaRuleScoring.
+  ///
+  /// In es, this message translates to:
+  /// **'{basePoints} pts por acierto + {bonusPoints} pts por segundo restante'**
+  String triviaRuleScoring(int basePoints, int bonusPoints);
+
+  /// No description provided for @triviaStartGame.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar partida'**
+  String get triviaStartGame;
+
+  /// No description provided for @triviaQuestionCounter.
+  ///
+  /// In es, this message translates to:
+  /// **'Pregunta {current} / {total}'**
+  String triviaQuestionCounter(int current, int total);
+
+  /// No description provided for @triviaPointsValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{score} pts'**
+  String triviaPointsValue(String score);
+
+  /// No description provided for @triviaSecondsShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{seconds} s'**
+  String triviaSecondsShort(int seconds);
+
+  /// No description provided for @triviaInsufficientTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos insuficientes para la trivia'**
+  String get triviaInsufficientTitle;
+
+  /// No description provided for @triviaInsufficientOfflineMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás sin conexión y solo hay {available} de {required} Pokémon con imagen guardada en caché. Conéctate a Internet y explora el catálogo para guardar más imágenes antes de jugar offline.'**
+  String triviaInsufficientOfflineMessage(int available, int required);
+
+  /// No description provided for @triviaInsufficientOnlineMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se necesitan al menos {required} Pokémon con imagen disponible en caché para iniciar la trivia (actualmente hay {available}). Abre el catálogo para sincronizar más Pokémon o vuelve a intentarlo.'**
+  String triviaInsufficientOnlineMessage(int available, int required);
+
+  /// No description provided for @triviaInsufficientProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{available} / {required} Pokémon disponibles en caché'**
+  String triviaInsufficientProgress(int available, int required);
+
+  /// No description provided for @triviaGoToCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir al catálogo'**
+  String get triviaGoToCatalog;
+
+  /// No description provided for @triviaRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get triviaRetry;
+
+  /// No description provided for @triviaResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Partida finalizada!'**
+  String get triviaResultTitle;
+
+  /// No description provided for @triviaResultAccuracy.
+  ///
+  /// In es, this message translates to:
+  /// **'Precisión del {percent} %'**
+  String triviaResultAccuracy(int percent);
+
+  /// No description provided for @triviaResultScoreLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Puntuación'**
+  String get triviaResultScoreLabel;
+
+  /// No description provided for @triviaResultCorrectLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Aciertos'**
+  String get triviaResultCorrectLabel;
+
+  /// No description provided for @triviaResultTimeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo'**
+  String get triviaResultTimeLabel;
+
+  /// No description provided for @triviaResultSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando resultado...'**
+  String get triviaResultSaving;
+
+  /// No description provided for @triviaResultSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el resultado en la base local.'**
+  String get triviaResultSaveError;
+
+  /// No description provided for @triviaResultSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado guardado localmente'**
+  String get triviaResultSaved;
+
+  /// No description provided for @triviaPlayAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugar de nuevo'**
+  String get triviaPlayAgain;
+
+  /// No description provided for @triviaViewRanking.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver ranking'**
+  String get triviaViewRanking;
+
+  /// No description provided for @triviaViewAchievements.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver logros'**
+  String get triviaViewAchievements;
+
+  /// No description provided for @triviaElapsedSeconds.
+  ///
+  /// In es, this message translates to:
+  /// **'{seconds}s'**
+  String triviaElapsedSeconds(int seconds);
+
+  /// No description provided for @triviaElapsedMinutesSeconds.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes}m {seconds}s'**
+  String triviaElapsedMinutesSeconds(int minutes, String seconds);
+
+  /// No description provided for @triviaAchievementUnlockedSingle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Logro desbloqueado!'**
+  String get triviaAchievementUnlockedSingle;
+
+  /// No description provided for @triviaAchievementUnlockedMultiple.
+  ///
+  /// In es, this message translates to:
+  /// **'¡{count} logros desbloqueados!'**
+  String triviaAchievementUnlockedMultiple(int count);
+
+  /// No description provided for @triviaRankingError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el ranking local.'**
+  String get triviaRankingError;
+
+  /// No description provided for @triviaRankingEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay partidas registradas'**
+  String get triviaRankingEmptyTitle;
+
+  /// No description provided for @triviaRankingEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa una partida de trivia para aparecer en el ranking local Top 10.'**
+  String get triviaRankingEmptyMessage;
+
+  /// No description provided for @triviaRankingHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Top 10 mejores partidas (local)'**
+  String get triviaRankingHeader;
+
+  /// No description provided for @triviaRankingCorrectCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{correct}/{total} aciertos'**
+  String triviaRankingCorrectCount(int correct, int total);
+
+  /// No description provided for @triviaAchievementsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los logros locales.'**
+  String get triviaAchievementsError;
+
+  /// No description provided for @triviaAchievementsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{unlocked} de {total} logros desbloqueados'**
+  String triviaAchievementsSummary(int unlocked, int total);
+
+  /// No description provided for @triviaAchievementUnlockedBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloqueado'**
+  String get triviaAchievementUnlockedBadge;
+
+  /// No description provided for @triviaAchievementLockedBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado'**
+  String get triviaAchievementLockedBadge;
+
+  /// No description provided for @triviaAchievementRequirementLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Requisito: {requirement}'**
+  String triviaAchievementRequirementLabel(String requirement);
+
+  /// No description provided for @triviaAchievementUnlockedOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Obtenido el {date}'**
+  String triviaAchievementUnlockedOn(String date);
+
+  /// No description provided for @achievementFirstGameTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Primera partida'**
+  String get achievementFirstGameTitle;
+
+  /// No description provided for @achievementFirstGameDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Completaste tu primera partida de trivia.'**
+  String get achievementFirstGameDescription;
+
+  /// No description provided for @achievementFirstGameRequirement.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa 1 partida de trivia'**
+  String get achievementFirstGameRequirement;
+
+  /// No description provided for @achievementPerfectScoreTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Maestro Pokédex'**
+  String get achievementPerfectScoreTitle;
+
+  /// No description provided for @achievementPerfectScoreDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Acertaste todas las preguntas de una partida.'**
+  String get achievementPerfectScoreDescription;
+
+  /// No description provided for @achievementPerfectScoreRequirement.
+  ///
+  /// In es, this message translates to:
+  /// **'Consigue 10/10 aciertos en una partida'**
+  String get achievementPerfectScoreRequirement;
+
+  /// No description provided for @achievementFiveGamesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenador constante'**
+  String get achievementFiveGamesTitle;
+
+  /// No description provided for @achievementFiveGamesDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Has completado 5 partidas de trivia.'**
+  String get achievementFiveGamesDescription;
+
+  /// No description provided for @achievementFiveGamesRequirement.
+  ///
+  /// In es, this message translates to:
+  /// **'Juega 5 partidas completas'**
+  String get achievementFiveGamesRequirement;
+
+  /// No description provided for @achievementStreakFiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Racha imparable'**
+  String get achievementStreakFiveTitle;
+
+  /// No description provided for @achievementStreakFiveDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Encadenaste 5 aciertos consecutivos.'**
+  String get achievementStreakFiveDescription;
+
+  /// No description provided for @achievementStreakFiveRequirement.
+  ///
+  /// In es, this message translates to:
+  /// **'Acierta 5 preguntas seguidas en una partida'**
+  String get achievementStreakFiveRequirement;
+
+  /// No description provided for @achievementScore1000Title.
+  ///
+  /// In es, this message translates to:
+  /// **'Mil puntos'**
+  String get achievementScore1000Title;
+
+  /// No description provided for @achievementScore1000Description.
+  ///
+  /// In es, this message translates to:
+  /// **'Superaste los 1 000 puntos acumulados.'**
+  String get achievementScore1000Description;
+
+  /// No description provided for @achievementScore1000Requirement.
+  ///
+  /// In es, this message translates to:
+  /// **'Acumula 1 000 puntos en total'**
+  String get achievementScore1000Requirement;
+
+  /// No description provided for @achievementScore5000Title.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyenda de la trivia'**
+  String get achievementScore5000Title;
+
+  /// No description provided for @achievementScore5000Description.
+  ///
+  /// In es, this message translates to:
+  /// **'Superaste los 5 000 puntos acumulados.'**
+  String get achievementScore5000Description;
+
+  /// No description provided for @achievementScore5000Requirement.
+  ///
+  /// In es, this message translates to:
+  /// **'Acumula 5 000 puntos en total'**
+  String get achievementScore5000Requirement;
 }
 
 class _AppLocalizationsDelegate

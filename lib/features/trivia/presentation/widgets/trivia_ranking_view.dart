@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_ranking_entry.dart';
 import 'package:pokedex/features/trivia/presentation/controllers/trivia_controller.dart';
 
@@ -11,49 +13,53 @@ class TriviaRankingView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final rankingAsync = ref.watch(triviaRankingProvider);
 
     return rankingAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => const Center(
+      error: (_, _) => Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'No se pudo cargar el ranking local.',
+            l10n.triviaRankingError,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF64748B)),
+            style: const TextStyle(color: Color(0xFF64748B)),
           ),
         ),
       ),
       data: (entries) {
         if (entries.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.leaderboard_outlined,
                     size: 48,
                     color: Color(0xFF94A3B8),
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Text(
-                    'Todavía no hay partidas registradas',
-                    key: Key('trivia_ranking_empty'),
+                    l10n.triviaRankingEmptyTitle,
+                    key: const Key('trivia_ranking_empty'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: _navy,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
-                    'Completa una partida de trivia para aparecer en el ranking local Top 10.',
+                    l10n.triviaRankingEmptyMessage,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF64748B),
+                    ),
                   ),
                 ],
               ),
@@ -68,11 +74,11 @@ class TriviaRankingView extends ConsumerWidget {
           separatorBuilder: (_, _) => const SizedBox(height: 10),
           itemBuilder: (context, index) {
             if (index == 0) {
-              return const Padding(
-                padding: EdgeInsets.only(bottom: 2),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
-                  'Top 10 mejores partidas (local)',
-                  style: TextStyle(
+                  l10n.triviaRankingHeader,
+                  style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: _navy,
@@ -98,6 +104,14 @@ class _RankingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localeName = Localizations.localeOf(context).toLanguageTag();
+    final formattedScore = NumberFormat.decimalPattern(localeName)
+        .format(entry.score);
+    final formattedDate = DateFormat.yMd(localeName)
+        .add_Hm()
+        .format(entry.playedAt);
+
     final badgeColors = switch (position) {
       1 => (bg: const Color(0xFFFEF3C7), fg: const Color(0xFFB45309)),
       2 => (bg: const Color(0xFFE2E8F0), fg: const Color(0xFF475569)),
@@ -138,7 +152,10 @@ class _RankingTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${entry.correctAnswers}/${entry.totalQuestions} aciertos',
+                  l10n.triviaRankingCorrectCount(
+                    entry.correctAnswers,
+                    entry.totalQuestions,
+                  ),
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -147,7 +164,7 @@ class _RankingTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  _formatDate(entry.playedAt),
+                  formattedDate,
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF64748B),
@@ -157,7 +174,7 @@ class _RankingTile extends StatelessWidget {
             ),
           ),
           Text(
-            '${entry.score} pts',
+            l10n.triviaPointsValue(formattedScore),
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
@@ -167,13 +184,5 @@ class _RankingTile extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    final dd = date.day.toString().padLeft(2, '0');
-    final mm = date.month.toString().padLeft(2, '0');
-    final hh = date.hour.toString().padLeft(2, '0');
-    final min = date.minute.toString().padLeft(2, '0');
-    return '$dd/$mm/${date.year} · $hh:$min';
   }
 }

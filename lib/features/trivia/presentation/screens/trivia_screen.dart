@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
@@ -42,6 +44,7 @@ class _TriviaScreenState extends ConsumerState<TriviaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final state = ref.watch(triviaControllerProvider);
     final isPlaying = state is TriviaPlaying;
     final activeSection = isPlaying ? _TriviaSection.play : _section;
@@ -50,15 +53,18 @@ class _TriviaScreenState extends ConsumerState<TriviaScreen> {
       _TriviaSection.ranking => const TriviaRankingView(),
       _TriviaSection.achievements => const TriviaAchievementsView(),
       _TriviaSection.play => switch (state) {
-        TriviaLoading() => const Center(
+        TriviaLoading() => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 12),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
               Text(
-                'Preparando trivia...',
-                style: TextStyle(color: Color(0xFF51647F), fontSize: 13.5),
+                l10n.triviaPreparing,
+                style: const TextStyle(
+                  color: Color(0xFF51647F),
+                  fontSize: 13.5,
+                ),
               ),
             ],
           ),
@@ -107,7 +113,7 @@ class _TriviaScreenState extends ConsumerState<TriviaScreen> {
     };
 
     return PokedexScaffold(
-      title: 'Trivia',
+      title: l10n.navTrivia,
       body: Column(
         children: [
           if (!isPlaying)
@@ -130,6 +136,7 @@ class _TriviaSectionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -143,7 +150,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_play'),
               icon: Icons.quiz_outlined,
-              label: 'Jugar',
+              label: l10n.triviaTabPlay,
               selected: selected == _TriviaSection.play,
               onTap: () => onChanged(_TriviaSection.play),
             ),
@@ -153,7 +160,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_ranking'),
               icon: Icons.leaderboard_outlined,
-              label: 'Ranking',
+              label: l10n.triviaTabRanking,
               selected: selected == _TriviaSection.ranking,
               onTap: () => onChanged(_TriviaSection.ranking),
             ),
@@ -163,7 +170,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_achievements'),
               icon: Icons.emoji_events_outlined,
-              label: 'Logros',
+              label: l10n.triviaTabAchievements,
               selected: selected == _TriviaSection.achievements,
               onTap: () => onChanged(_TriviaSection.achievements),
             ),
@@ -233,6 +240,7 @@ class _TriviaReadyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -255,10 +263,10 @@ class _TriviaReadyView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                '¿Quién es este Pokémon?',
+              Text(
+                l10n.triviaReadyTitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: _navy,
@@ -266,7 +274,7 @@ class _TriviaReadyView extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '$availableCount Pokémon disponibles en caché para jugar sin conexión.',
+                l10n.triviaReadyAvailableCount(availableCount),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 13.5,
@@ -282,25 +290,29 @@ class _TriviaReadyView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFFE2E8F0)),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _RuleLine(
                       icon: Icons.format_list_numbered,
-                      text:
-                          '${TriviaRules.questionsPerGame} preguntas sin repetir Pokémon',
+                      text: l10n.triviaRuleQuestions(
+                        TriviaRules.questionsPerGame,
+                      ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     _RuleLine(
                       icon: Icons.timer_outlined,
-                      text:
-                          '${TriviaRules.secondsPerQuestion} segundos por pregunta',
+                      text: l10n.triviaRuleSeconds(
+                        TriviaRules.secondsPerQuestion,
+                      ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     _RuleLine(
                       icon: Icons.stars_outlined,
-                      text:
-                          '${TriviaRules.basePoints} pts por acierto + ${TriviaRules.bonusPerSecond} pts por segundo restante',
+                      text: l10n.triviaRuleScoring(
+                        TriviaRules.basePoints,
+                        TriviaRules.bonusPerSecond,
+                      ),
                     ),
                   ],
                 ),
@@ -314,7 +326,7 @@ class _TriviaReadyView extends StatelessWidget {
                   minimumSize: const Size(220, 48),
                 ),
                 icon: const Icon(Icons.play_arrow, size: 22),
-                label: const Text('Comenzar partida'),
+                label: Text(l10n.triviaStartGame),
               ),
             ],
           ),
@@ -359,6 +371,10 @@ class _TriviaPlayingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localeName = Localizations.localeOf(context).toLanguageTag();
+    final formattedScore = NumberFormat.decimalPattern(localeName)
+        .format(state.score);
     final isUrgent = state.remainingSeconds <= 5;
     final timerColor = isUrgent ? const Color(0xFFDC2626) : _buttonBlue;
     final timerProgress =
@@ -374,7 +390,10 @@ class _TriviaPlayingView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Pregunta ${state.questionIndex + 1} / ${state.totalQuestions}',
+              l10n.triviaQuestionCounter(
+                state.questionIndex + 1,
+                state.totalQuestions,
+              ),
               key: const Key('trivia_question_counter'),
               style: const TextStyle(
                 fontSize: 14,
@@ -383,7 +402,7 @@ class _TriviaPlayingView extends StatelessWidget {
               ),
             ),
             Text(
-              '${state.score} pts',
+              l10n.triviaPointsValue(formattedScore),
               key: const Key('trivia_score_text'),
               style: const TextStyle(
                 fontSize: 14,
@@ -405,7 +424,7 @@ class _TriviaPlayingView extends StatelessWidget {
                   Icon(Icons.timer_outlined, size: 15, color: timerColor),
                   const SizedBox(width: 4),
                   Text(
-                    '${state.remainingSeconds} s',
+                    l10n.triviaSecondsShort(state.remainingSeconds),
                     key: const Key('trivia_timer_text'),
                     style: TextStyle(
                       fontSize: 13,

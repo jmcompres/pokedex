@@ -8,5 +8,176 @@
   "settingsLanguageSection": "Idioma",
   "settingsLanguageSystem": "Sistema",
   "settingsLanguageSpanish": "Español",
-  "settingsLanguageEnglish": "Inglés"
+  "settingsLanguageEnglish": "Inglés",
+  "settingsDebugSection": "Herramientas de depuración",
+  "settingsSimulateOutageTitle": "Simular API caída",
+  "settingsSimulateOutageSubtitle": "Mantiene la red activa, pero bloquea consultas GraphQL y health checks",
+
+  "triviaPreparing": "Preparando trivia...",
+  "triviaTabPlay": "Jugar",
+  "triviaTabRanking": "Ranking",
+  "triviaTabAchievements": "Logros",
+  "triviaReadyTitle": "¿Quién es este Pokémon?",
+  "triviaReadyAvailableCount": "{count} Pokémon disponibles en caché para jugar sin conexión.",
+  "@triviaReadyAvailableCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "triviaRuleQuestions": "{questions} preguntas sin repetir Pokémon",
+  "@triviaRuleQuestions": {
+    "placeholders": {
+      "questions": { "type": "int" }
+    }
+  },
+  "triviaRuleSeconds": "{seconds} segundos por pregunta",
+  "@triviaRuleSeconds": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "triviaRuleScoring": "{basePoints} pts por acierto + {bonusPoints} pts por segundo restante",
+  "@triviaRuleScoring": {
+    "placeholders": {
+      "basePoints": { "type": "int" },
+      "bonusPoints": { "type": "int" }
+    }
+  },
+  "triviaStartGame": "Comenzar partida",
+  "triviaQuestionCounter": "Pregunta {current} / {total}",
+  "@triviaQuestionCounter": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "triviaPointsValue": "{score} pts",
+  "@triviaPointsValue": {
+    "placeholders": {
+      "score": { "type": "String" }
+    }
+  },
+  "triviaSecondsShort": "{seconds} s",
+  "@triviaSecondsShort": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+
+  "triviaInsufficientTitle": "Datos insuficientes para la trivia",
+  "triviaInsufficientOfflineMessage": "Estás sin conexión y solo hay {available} de {required} Pokémon con imagen guardada en caché. Conéctate a Internet y explora el catálogo para guardar más imágenes antes de jugar offline.",
+  "@triviaInsufficientOfflineMessage": {
+    "placeholders": {
+      "available": { "type": "int" },
+      "required": { "type": "int" }
+    }
+  },
+  "triviaInsufficientOnlineMessage": "Se necesitan al menos {required} Pokémon con imagen disponible en caché para iniciar la trivia (actualmente hay {available}). Abre el catálogo para sincronizar más Pokémon o vuelve a intentarlo.",
+  "@triviaInsufficientOnlineMessage": {
+    "placeholders": {
+      "available": { "type": "int" },
+      "required": { "type": "int" }
+    }
+  },
+  "triviaInsufficientProgress": "{available} / {required} Pokémon disponibles en caché",
+  "@triviaInsufficientProgress": {
+    "placeholders": {
+      "available": { "type": "int" },
+      "required": { "type": "int" }
+    }
+  },
+  "triviaGoToCatalog": "Ir al catálogo",
+  "triviaRetry": "Reintentar",
+
+  "triviaResultTitle": "¡Partida finalizada!",
+  "triviaResultAccuracy": "Precisión del {percent} %",
+  "@triviaResultAccuracy": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "triviaResultScoreLabel": "Puntuación",
+  "triviaResultCorrectLabel": "Aciertos",
+  "triviaResultTimeLabel": "Tiempo",
+  "triviaResultSaving": "Guardando resultado...",
+  "triviaResultSaveError": "No se pudo guardar el resultado en la base local.",
+  "triviaResultSaved": "Resultado guardado localmente",
+  "triviaPlayAgain": "Jugar de nuevo",
+  "triviaViewRanking": "Ver ranking",
+  "triviaViewAchievements": "Ver logros",
+  "triviaElapsedSeconds": "{seconds}s",
+  "@triviaElapsedSeconds": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "triviaElapsedMinutesSeconds": "{minutes}m {seconds}s",
+  "@triviaElapsedMinutesSeconds": {
+    "placeholders": {
+      "minutes": { "type": "int" },
+      "seconds": { "type": "String" }
+    }
+  },
+
+  "triviaAchievementUnlockedSingle": "¡Logro desbloqueado!",
+  "triviaAchievementUnlockedMultiple": "¡{count} logros desbloqueados!",
+  "@triviaAchievementUnlockedMultiple": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "triviaRankingError": "No se pudo cargar el ranking local.",
+  "triviaRankingEmptyTitle": "Todavía no hay partidas registradas",
+  "triviaRankingEmptyMessage": "Completa una partida de trivia para aparecer en el ranking local Top 10.",
+  "triviaRankingHeader": "Top 10 mejores partidas (local)",
+  "triviaRankingCorrectCount": "{correct}/{total} aciertos",
+  "@triviaRankingCorrectCount": {
+    "placeholders": {
+      "correct": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+
+  "triviaAchievementsError": "No se pudieron cargar los logros locales.",
+  "triviaAchievementsSummary": "{unlocked} de {total} logros desbloqueados",
+  "@triviaAchievementsSummary": {
+    "placeholders": {
+      "unlocked": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "triviaAchievementUnlockedBadge": "Desbloqueado",
+  "triviaAchievementLockedBadge": "Bloqueado",
+  "triviaAchievementRequirementLabel": "Requisito: {requirement}",
+  "@triviaAchievementRequirementLabel": {
+    "placeholders": {
+      "requirement": { "type": "String" }
+    }
+  },
+  "triviaAchievementUnlockedOn": "Obtenido el {date}",
+  "@triviaAchievementUnlockedOn": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+
+  "achievementFirstGameTitle": "Primera partida",
+  "achievementFirstGameDescription": "Completaste tu primera partida de trivia.",
+  "achievementFirstGameRequirement": "Completa 1 partida de trivia",
+  "achievementPerfectScoreTitle": "Maestro Pokédex",
+  "achievementPerfectScoreDescription": "Acertaste todas las preguntas de una partida.",
+  "achievementPerfectScoreRequirement": "Consigue 10/10 aciertos en una partida",
+  "achievementFiveGamesTitle": "Entrenador constante",
+  "achievementFiveGamesDescription": "Has completado 5 partidas de trivia.",
+  "achievementFiveGamesRequirement": "Juega 5 partidas completas",
+  "achievementStreakFiveTitle": "Racha imparable",
+  "achievementStreakFiveDescription": "Encadenaste 5 aciertos consecutivos.",
+  "achievementStreakFiveRequirement": "Acierta 5 preguntas seguidas en una partida",
+  "achievementScore1000Title": "Mil puntos",
+  "achievementScore1000Description": "Superaste los 1 000 puntos acumulados.",
+  "achievementScore1000Requirement": "Acumula 1 000 puntos en total",
+  "achievementScore5000Title": "Leyenda de la trivia",
+  "achievementScore5000Description": "Superaste los 5 000 puntos acumulados.",
+  "achievementScore5000Requirement": "Acumula 5 000 puntos en total"
 }

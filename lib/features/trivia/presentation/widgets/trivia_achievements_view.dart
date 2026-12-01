@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/presentation/controllers/trivia_controller.dart';
+import 'package:pokedex/features/trivia/presentation/l10n/achievement_l10n.dart';
 
 const _navy = Color(0xFF1F2B42);
 const _buttonBlue = Color(0xFF344E7D);
@@ -11,17 +14,18 @@ class TriviaAchievementsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final unlockedAsync = ref.watch(unlockedAchievementsProvider);
 
     return unlockedAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => const Center(
+      error: (_, _) => Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'No se pudieron cargar los logros locales.',
+            l10n.triviaAchievementsError,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF64748B)),
+            style: const TextStyle(color: Color(0xFF64748B)),
           ),
         ),
       ),
@@ -47,7 +51,7 @@ class TriviaAchievementsView extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$unlockedCount de $total logros desbloqueados',
+                    l10n.triviaAchievementsSummary(unlockedCount, total),
                     key: const Key('trivia_achievements_summary'),
                     style: const TextStyle(
                       fontSize: 14,
@@ -93,6 +97,8 @@ class _AchievementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localeName = Localizations.localeOf(context).toLanguageTag();
     final isUnlocked = unlockedAt != null;
 
     return Container(
@@ -135,7 +141,7 @@ class _AchievementCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        achievement.title,
+                        achievement.titleFor(l10n),
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
@@ -155,7 +161,9 @@ class _AchievementCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        isUnlocked ? 'Desbloqueado' : 'Bloqueado',
+                        isUnlocked
+                            ? l10n.triviaAchievementUnlockedBadge
+                            : l10n.triviaAchievementLockedBadge,
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -170,8 +178,10 @@ class _AchievementCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   isUnlocked
-                      ? achievement.description
-                      : 'Requisito: ${achievement.requirement}',
+                      ? achievement.descriptionFor(l10n)
+                      : l10n.triviaAchievementRequirementLabel(
+                          achievement.requirementFor(l10n),
+                        ),
                   style: TextStyle(
                     fontSize: 12.5,
                     color: isUnlocked
@@ -182,7 +192,9 @@ class _AchievementCard extends StatelessWidget {
                 if (unlockedAt != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Obtenido el ${_formatDate(unlockedAt!)}',
+                    l10n.triviaAchievementUnlockedOn(
+                      DateFormat.yMd(localeName).format(unlockedAt!),
+                    ),
                     style: const TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
@@ -196,11 +208,5 @@ class _AchievementCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    final dd = date.day.toString().padLeft(2, '0');
-    final mm = date.month.toString().padLeft(2, '0');
-    return '$dd/$mm/${date.year}';
   }
 }

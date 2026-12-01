@@ -137,7 +137,6 @@ class _BannerVisualStyle {
   final Color subtitleColor;
 }
 
-// Pendiente reemplazar los textos cuando se implementen los idiomas
 class _BannerCopy {
   const _BannerCopy({
     required this.title,
