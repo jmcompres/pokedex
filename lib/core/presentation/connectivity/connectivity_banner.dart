@@ -235,7 +235,8 @@ class _BannerCopy {
     final formattedTime = state.lastSyncAt != null
         ? _formatSyncTime(state.lastSyncAt!, localeName)
         : null;
-    final isEnglish = localeName != null && localeName.startsWith('en');
+    final isEnglish =
+        l10n != null && localeName != null && localeName.startsWith('en');
 
     String semantics(String title, String subtitle) =>
         l10n?.connectivitySemanticsStatus(title, subtitle) ??

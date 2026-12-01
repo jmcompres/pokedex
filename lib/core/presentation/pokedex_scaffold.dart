@@ -36,7 +36,7 @@ class PokedexScaffold extends StatelessWidget {
             scrolledUnderElevation: 0,
             title: titleWidget ?? Text(title!),
             actions: [
-              if (actions != null) ...actions!,
+              ...?actions,
               const Padding(
                 padding: EdgeInsets.only(right: 10),
                 child: Center(child: ConnectivityBanner(compact: true)),
