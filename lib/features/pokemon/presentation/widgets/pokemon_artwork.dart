@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,8 +12,10 @@ class PokemonArtwork extends ConsumerWidget {
     super.key,
     required this.images,
     this.shiny = false,
-    this.size = 200,
+    this.size = defaultSize,
   });
+
+  static const defaultSize = 200.0;
 
   final PokemonImages images;
   final bool shiny;
@@ -88,4 +92,21 @@ class _Fallback extends StatelessWidget {
       ),
     );
   }
+}
+
+void warmUpArtwork(
+  BuildContext context,
+  PokemonImages images, {
+  double size = PokemonArtwork.defaultSize
+}) {
+  final url = images.artworkUrl ?? images.spriteUrl;
+  if (url == null) return;
+
+  final decodeWidth = (size * MediaQuery.devicePixelRatioOf(context)).round();
+  final provider = ResizeImage.resizeIfNeeded(
+    decodeWidth,
+    null,
+    CachedNetworkImageProvider(url, cacheManager: PokemonImageCache.instance)
+  );
+  unawaited(precacheImage(provider, context, onError: (error, stackTrace) {}));
 }

@@ -5,6 +5,7 @@ import 'package:pokedex/core/images/image_retry_provider.dart';
 import 'package:pokedex/core/images/pokemon_image_cache.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
 class PokemonListTile extends StatelessWidget {
@@ -13,11 +14,13 @@ class PokemonListTile extends StatelessWidget {
     required this.pokemon,
     this.onTap,
     this.trailing,
+    this.heroTag
   });
 
   final Pokemon pokemon;
   final VoidCallback? onTap;
   final Widget? trailing;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +44,7 @@ class PokemonListTile extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(12, 10, trailing == null ? 18 : 0, 10),
           child: Row(
             children: [
-              _PokemonImage(url: pokemon.images.preferredUrl),
+              _PokemonImage(url: pokemon.images.preferredUrl, heroTag: heroTag),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -133,9 +136,10 @@ class PokemonListTile extends StatelessWidget {
 }
 
 class _PokemonImage extends ConsumerWidget {
-  const _PokemonImage({required this.url});
+  const _PokemonImage({required this.url, this.heroTag});
 
   final String? url;
+  final Object? heroTag;
 
   static const _box = 68.0;
   static const _image = 64.0;
@@ -143,9 +147,24 @@ class _PokemonImage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final url = this.url;
+    final heroTag = this.heroTag;
     final retryTick = ref.watch(imageRetryRickProvider);
     final decodeSize = (_image * MediaQuery.devicePixelRatioOf(context))
         .round();
+
+    final Widget image = url == null
+        ? _imageFallback
+        : CachedNetworkImage(
+      key: ValueKey(retryTick),
+      imageUrl: url,
+      cacheManager: PokemonImageCache.instance,
+      width: _image,
+      height: _image,
+      fit: BoxFit.contain,
+      memCacheWidth: decodeSize,
+      placeholder: (context, url) => _imageLoading,
+      errorWidget: (context, url, error) => _imageFallback,
+    );
 
     return Container(
       width: _box,
@@ -155,19 +174,9 @@ class _PokemonImage extends ConsumerWidget {
         color: Color(0xFFF7F8FA),
         borderRadius: BorderRadius.all(Radius.circular(15)),
       ),
-      child: url == null
-          ? _imageFallback
-          : CachedNetworkImage(
-              key: ValueKey(retryTick),
-              imageUrl: url,
-              cacheManager: PokemonImageCache.instance,
-              width: _image,
-              height: _image,
-              fit: BoxFit.contain,
-              memCacheWidth: decodeSize,
-              placeholder: (context, url) => _imageLoading,
-              errorWidget: (context, url, error) => _imageFallback,
-            ),
+      child: heroTag == null
+        ? image
+        : PokemonArtworkHero(tag: heroTag, child: image)
     );
   }
 }

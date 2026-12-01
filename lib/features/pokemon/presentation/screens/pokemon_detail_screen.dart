@@ -4,6 +4,7 @@ import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
+import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups.dart';
@@ -17,12 +18,20 @@ import 'package:pokedex/features/pokemon/presentation/widgets/detail/abilities_s
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/evolution_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/moves_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
 class PokemonDetailScreen extends ConsumerStatefulWidget {
-  const PokemonDetailScreen({super.key, required this.pokemonId});
+  const PokemonDetailScreen({
+    super.key,
+    required this.pokemonId,
+    this.origin = DetailOrigin.catalog,
+    this.initialPokemon,
+  });
 
   final int pokemonId;
+  final DetailOrigin origin;
+  final Pokemon? initialPokemon;
 
   @override
   ConsumerState<PokemonDetailScreen> createState() =>
@@ -36,8 +45,14 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(pokemonDetailStateProvider(_selecteId));
 
+    final preview = _selecteId == widget.pokemonId
+      ? widget.initialPokemon
+      : null;
+    final heroTag = pokemonArtworkHeroTag(widget.origin, widget.pokemonId);
+
     final title = switch (state) {
       DetailLoaded(:final detail) => displayName(detail.pokemon.name),
+      DetailLoading() when preview != null => displayName(preview.name),
       _ => 'Pokémon #${_selecteId.toString().padLeft(4, '0')}',
     };
 
@@ -60,12 +75,22 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
         ],
       ],
       body: switch (state) {
+        DetailLoading() when preview != null => _DetailContent(
+          pokemon: preview,
+          detail: null,
+          matchups: null,
+          heroTag: heroTag,
+          onRefresh: () async => refreshPokemonDetail(ref, _selecteId),
+          onVarietySelected: (id) => setState(() => _selecteId = id)
+        ),
         DetailLoading() => const Center(
           child: CircularProgressIndicator(semanticsLabel: 'Cargando Pokémon'),
         ),
         DetailLoaded(:final detail, :final matchups) => _DetailContent(
+          pokemon: detail.pokemon,
           detail: detail,
           matchups: matchups,
+          heroTag: heroTag,
           onRefresh: () async => refreshPokemonDetail(ref, _selecteId),
           onVarietySelected: (id) => setState(() => _selecteId = id),
         ),
@@ -91,14 +116,18 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
 
 class _DetailContent extends ConsumerStatefulWidget {
   const _DetailContent({
+    required this.pokemon,
     required this.detail,
     required this.matchups,
+    required this.heroTag,
     required this.onRefresh,
     required this.onVarietySelected,
   });
 
-  final PokemonDetail detail;
+  final Pokemon pokemon;
+  final PokemonDetail? detail;
   final TypeMatchups? matchups;
+  final Object heroTag;
   final Future<void> Function() onRefresh;
   final ValueChanged<int> onVarietySelected;
 
@@ -112,9 +141,37 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
 
   @override
   Widget build(BuildContext context) {
-    final detail = widget.detail;
-    final types = detail.pokemon.types;
+    final pokemon = widget.pokemon;
+    final types = pokemon.types;
     final colors = typeColorsOf(types.isEmpty ? 'normal' : types.first.name);
+
+    final header = SliverToBoxAdapter(
+      child: Container(
+        color: colors.background,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: _IdentifyHeader(pokemon: pokemon, heroTag: widget.heroTag),
+      ),
+    );
+
+    final detail = widget.detail;
+    if (detail == null) {
+      return RefreshIndicator(
+        onRefresh: widget.onRefresh,
+        child: CustomScrollView(
+          slivers: [
+            header,
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: 'Cargando Pokémon',
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     final preferido = switch (ref.watch(preferredVersionGroupProvider)) {
       AsyncData(:final value) => value,
@@ -143,13 +200,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       onRefresh: widget.onRefresh,
       child: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
-            child: Container(
-              color: colors.background,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              child: _IdentifyHeader(detail: detail),
-            ),
-          ),
+          header,
 
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -251,9 +302,10 @@ class _SliverMessage extends StatelessWidget {
 }
 
 class _IdentifyHeader extends StatefulWidget {
-  const _IdentifyHeader({required this.detail});
+  const _IdentifyHeader({required this.pokemon, required this.heroTag});
 
-  final PokemonDetail detail;
+  final Pokemon pokemon;
+  final Object heroTag;
 
   @override
   State<_IdentifyHeader> createState() => _IdentifyHeaderState();
@@ -264,7 +316,7 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
 
   @override
   Widget build(BuildContext context) {
-    final pokemon = widget.detail.pokemon;
+    final pokemon = widget.pokemon;
     final number = '#${pokemon.nationalDexNumber.toString().padLeft(4, '0')}';
     final canShiny = pokemon.images.hasShiny;
 
@@ -273,9 +325,12 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
         Stack(
           children: [
             Center(
-              child: PokemonArtwork(
-                images: pokemon.images,
-                shiny: _shiny && canShiny,
+              child: PokemonArtworkHero(
+                tag: widget.heroTag,
+                child: PokemonArtwork(
+                  images: pokemon.images,
+                  shiny: _shiny && canShiny,
+                )
               ),
             ),
             if (canShiny)
