@@ -60,7 +60,11 @@ void main() {
       tester.view.devicePixelRatio = ratio;
       await tester.pumpWidget(
         const MaterialApp(
-          home: Center(child: PokemonCard(pokemon: _pikachu)),
+          home: Scaffold(
+            body: Center(
+              child: FittedBox(child: PokemonCard(pokemon: _pikachu)),
+            ),
+          ),
         ),
       );
 

@@ -40,60 +40,72 @@ class PokemonCard extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            displayName(pokemon.name),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: main.text,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
+                child: DefaultTextStyle(
+                  style: const TextStyle(
+                    color: Color(0xFF222731),
+                    fontSize: 12,
+                    height: 1.2,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              displayName(pokemon.name),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: main.text,
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
-                        ),
-                        Text(
-                          number,
-                          style: const TextStyle(
-                            color: Color(0xFF6D7688),
-                            fontFamily: 'monospace',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+                          Text(
+                            number,
+                            style: const TextStyle(
+                              color: Color(0xFF6D7688),
+                              fontFamily: 'monospace',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      height: 180,
-                      width: double.infinity,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: main.background,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(14),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: Container(
+                          height: 180,
+                          width: double.infinity,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: main.background,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(14),
+                            ),
+                          ),
+                          child: _Artwork(image: artwork, color: main.text),
                         ),
                       ),
-                      child: _Artwork(image: artwork, color: main.text),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [for (final t in types) _TypeBadge(type: t)],
-                    ),
-                    const SizedBox(height: 12),
-                    _Stats(stats: pokemon.baseStats, color: main.text),
-                    const Spacer(),
-                    const Text(
-                      'Pokédex · tarjeta generada en la app',
-                      style: TextStyle(color: Color(0xFF9AA1AE), fontSize: 10),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [for (final t in types) _TypeBadge(type: t)],
+                      ),
+                      const SizedBox(height: 12),
+                      _Stats(stats: pokemon.baseStats, color: main.text),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Pokédex · tarjeta generada en la app',
+                        style: TextStyle(
+                          color: Color(0xFF9AA1AE),
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -122,8 +134,6 @@ class _Artwork extends StatelessWidget {
 
     return Image(
       image: image,
-      width: 160,
-      height: 160,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
       errorBuilder: (context, error, stackTrace) => fallback,
