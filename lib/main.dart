@@ -20,7 +20,7 @@ class PokedexApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Pokédex Offline-First',
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       debugShowCheckedModeBanner: false,

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 
 String displayName(String raw) => raw
     .split('-')
@@ -6,8 +7,9 @@ String displayName(String raw) => raw
     .join(' ');
 
 bool isSpanishLocale(BuildContext context) {
-  final locale = Localizations.maybeLocaleOf(context);
-  return locale == null || locale.languageCode == 'es';
+  final l10n = AppLocalizations.of(context);
+  if (l10n == null) return true;
+  return l10n.localeName.startsWith('es');
 }
 
 String localizedName(
