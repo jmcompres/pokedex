@@ -5,7 +5,9 @@ import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner_state.dart';
 
 class ConnectivityBanner extends ConsumerWidget {
-  const ConnectivityBanner({super.key});
+  const ConnectivityBanner({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,6 +21,65 @@ class ConnectivityBanner extends ConsumerWidget {
     );
     final style = _BannerVisualStyle.fromMode(state.mode);
 
+    final Widget content = compact
+        ? _CompactConnectivityPill(copy: copy, style: style)
+        : Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: style.backgroundColor,
+              border: Border(bottom: BorderSide(color: style.borderColor)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: style.badgeBackgroundColor,
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
+                  ),
+                  child: Icon(
+                    style.icon,
+                    size: 20,
+                    color: style.foregroundColor,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        copy.title,
+                        style: TextStyle(
+                          color: style.foregroundColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        copy.subtitle,
+                        style: TextStyle(
+                          color: style.subtitleColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 250),
       switchInCurve: Curves.easeOutCubic,
@@ -29,50 +90,63 @@ class ConnectivityBanner extends ConsumerWidget {
         liveRegion: true,
         label: copy.semanticsLabel,
         excludeSemantics: true,
+        child: content,
+      ),
+    );
+  }
+}
+
+class _CompactConnectivityPill extends StatelessWidget {
+  const _CompactConnectivityPill({required this.copy, required this.style});
+
+  final _BannerCopy copy;
+  final _BannerVisualStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: '${copy.title} · ${copy.subtitle}',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 168),
         child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          key: const Key('connectivity_compact_pill'),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
             color: style.backgroundColor,
-            border: Border(bottom: BorderSide(color: style.borderColor)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            border: Border.all(color: style.borderColor),
           ),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: style.badgeBackgroundColor,
-                  borderRadius: const BorderRadius.all(Radius.circular(12)),
-                ),
-                child: Icon(style.icon, size: 20, color: style.foregroundColor),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
+              Icon(style.icon, size: 14, color: style.foregroundColor),
+              const SizedBox(width: 6),
+              Flexible(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       copy.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: style.foregroundColor,
-                        fontSize: 14,
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w700,
-                        height: 1.2,
-                        letterSpacing: -0.2,
+                        height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 2),
                     Text(
-                      copy.subtitle,
+                      copy.compactSubtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: style.subtitleColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
-                        height: 1.3,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w500,
+                        height: 1.15,
                       ),
                     ),
                   ],
@@ -149,6 +223,7 @@ class _BannerCopy {
   const _BannerCopy({
     required this.title,
     required this.subtitle,
+    required this.compactSubtitle,
     required this.semanticsLabel,
   });
 
@@ -160,6 +235,7 @@ class _BannerCopy {
     final formattedTime = state.lastSyncAt != null
         ? _formatSyncTime(state.lastSyncAt!, localeName)
         : null;
+    final isEnglish = localeName != null && localeName.startsWith('en');
 
     String semantics(String title, String subtitle) =>
         l10n?.connectivitySemanticsStatus(title, subtitle) ??
@@ -178,9 +254,13 @@ class _BannerCopy {
               l10n?.connectivityLocalDataNoSync ??
               'Datos locales · sin sincronización previa';
         }
+        final compactSubtitle = formattedTime != null
+            ? 'Local · $formattedTime'
+            : (isEnglish ? 'Local · no sync' : 'Local · sin sync');
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
+          compactSubtitle: compactSubtitle,
           semanticsLabel: semantics(title, subtitle),
         );
 
@@ -190,9 +270,13 @@ class _BannerCopy {
             ? (l10n?.connectivityLocalDataLastSync(formattedTime) ??
                   'Datos locales · última sincronización $formattedTime')
             : (l10n?.connectivityNoLocalData ?? 'Sin datos locales');
+        final compactSubtitle = formattedTime != null
+            ? 'Local · $formattedTime'
+            : (isEnglish ? 'No local data' : 'Sin datos');
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
+          compactSubtitle: compactSubtitle,
           semanticsLabel: semantics(title, subtitle),
         );
 
@@ -201,22 +285,29 @@ class _BannerCopy {
             l10n?.connectivityServiceUnavailable ?? 'Servicio no disponible';
         final retrySeconds = state.retryInSeconds;
         final String subtitle;
+        final String compactSubtitle;
         if (retrySeconds != null && retrySeconds > 0) {
           subtitle =
               l10n?.connectivityApiNoResponseRetry(retrySeconds) ??
               'Internet disponible · API sin respuesta · reintento $retrySeconds s';
+          compactSubtitle = isEnglish
+              ? 'Retry ${retrySeconds}s'
+              : 'Reintento $retrySeconds s';
         } else if (formattedTime != null) {
           subtitle =
               l10n?.connectivityApiNoResponseLastSync(formattedTime) ??
               'Internet disponible · API sin respuesta · última sincronización $formattedTime';
+          compactSubtitle = 'Local · $formattedTime';
         } else {
           subtitle =
               l10n?.connectivityApiNoResponse ??
               'Internet disponible · API sin respuesta';
+          compactSubtitle = isEnglish ? 'API offline' : 'API sin respuesta';
         }
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
+          compactSubtitle: compactSubtitle,
           semanticsLabel: semantics(title, subtitle),
         );
 
@@ -227,9 +318,24 @@ class _BannerCopy {
           formattedTime: formattedTime,
           l10n: l10n,
         );
+        final total = state.totalCount;
+        final synced = state.syncedCount;
+        final String compactSubtitle;
+        if (!state.isVerifying &&
+            total != null &&
+            total > 0 &&
+            synced != null &&
+            synced > 0) {
+          compactSubtitle = '$synced / $total';
+        } else if (formattedTime != null) {
+          compactSubtitle = 'Local · $formattedTime';
+        } else {
+          compactSubtitle = isEnglish ? 'Checking...' : 'Verificando...';
+        }
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
+          compactSubtitle: compactSubtitle,
           semanticsLabel: semantics(title, subtitle),
         );
     }
@@ -237,6 +343,7 @@ class _BannerCopy {
 
   final String title;
   final String subtitle;
+  final String compactSubtitle;
   final String semanticsLabel;
 
   static String _buildSyncingSubtitle({
