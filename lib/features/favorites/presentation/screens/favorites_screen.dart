@@ -86,8 +86,8 @@ class _Heading extends StatelessWidget {
         header: true,
         child: Text(
           count == 1 ? '1 favorito' : '$count favoritos',
-          style: const TextStyle(
-            color: Color(0xFF6D7688),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

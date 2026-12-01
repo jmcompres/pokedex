@@ -95,5 +95,44 @@ const _palette = <String, TypeColors>{
   ),
 };
 
-TypeColors typeColorsOf(String typeName) =>
-    _palette[typeName] ?? _palette['normal']!;
+TypeColors typeColorsOf(
+  String typeName, {
+  Brightness brightness = Brightness.light,
+}) {
+  final light = _palette[typeName] ?? _palette['normal']!;
+  if (brightness == Brightness.light) return light;
+
+  final seed = typeSeedColorOf(typeName);
+  return (
+    text: Color.lerp(seed, Colors.white, 0.72)!,
+    border: Color.lerp(seed, const Color(0xFF334155), 0.45)!,
+    background: Color.alphaBlend(
+      seed.withValues(alpha: 0.24),
+      const Color(0xFF1E293B),
+    ),
+  );
+}
+
+const _seedPalette = <String, Color>{
+  'grass': Color(0xFF2E8B57),
+  'poison': Color(0xFF9B4DCA),
+  'fire': Color(0xFFE05A2B),
+  'flying': Color(0xFF5B8DEF),
+  'water': Color(0xFF2B7CD3),
+  'bug': Color(0xFF7CA628),
+  'normal': Color(0xFF7C8394),
+  'electric': Color(0xFFD4A017),
+  'fighting': Color(0xFFC84B3E),
+  'ground': Color(0xFFB57C3C),
+  'rock': Color(0xFF9C8A52),
+  'ghost': Color(0xFF735EB8),
+  'steel': Color(0xFF648296),
+  'psychic': Color(0xFFD94B7A),
+  'ice': Color(0xFF3AA6B0),
+  'dragon': Color(0xFF5860D6),
+  'dark': Color(0xFF685D5A),
+  'fairy': Color(0xFFD464AA),
+};
+
+Color typeSeedColorOf(String typeName) =>
+    _seedPalette[typeName] ?? _seedPalette['normal']!;

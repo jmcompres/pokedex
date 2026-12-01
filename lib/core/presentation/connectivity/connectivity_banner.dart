@@ -19,7 +19,10 @@ class ConnectivityBanner extends ConsumerWidget {
       l10n: l10n,
       localeName: localeName,
     );
-    final style = _BannerVisualStyle.fromMode(state.mode);
+    final style = _BannerVisualStyle.fromMode(
+      state.mode,
+      brightness: Theme.of(context).brightness,
+    );
 
     final Widget content = compact
         ? _CompactConnectivityPill(copy: copy, style: style)
@@ -170,44 +173,84 @@ class _BannerVisualStyle {
     required this.subtitleColor,
   });
 
-  factory _BannerVisualStyle.fromMode(ConnectivityBannerMode mode) {
+  factory _BannerVisualStyle.fromMode(
+    ConnectivityBannerMode mode, {
+    required Brightness brightness,
+  }) {
+    final isDark = brightness == Brightness.dark;
     switch (mode) {
       case ConnectivityBannerMode.online:
-        return const _BannerVisualStyle(
-          icon: Icons.wifi,
-          backgroundColor: Color(0xFFEDF8F1),
-          badgeBackgroundColor: Color(0xFFD5EFE0),
-          borderColor: Color(0xFFD5E9DC),
-          foregroundColor: Color(0xFF0E4F31),
-          subtitleColor: Color(0xFF1F5C3F),
-        );
+        return isDark
+            ? const _BannerVisualStyle(
+                icon: Icons.wifi,
+                backgroundColor: Color(0xFF0F291E),
+                badgeBackgroundColor: Color(0xFF163D2C),
+                borderColor: Color(0xFF1E523B),
+                foregroundColor: Color(0xFF6EE7B7),
+                subtitleColor: Color(0xFFA7F3D0),
+              )
+            : const _BannerVisualStyle(
+                icon: Icons.wifi,
+                backgroundColor: Color(0xFFEDF8F1),
+                badgeBackgroundColor: Color(0xFFD5EFE0),
+                borderColor: Color(0xFFD5E9DC),
+                foregroundColor: Color(0xFF0E4F31),
+                subtitleColor: Color(0xFF1F5C3F),
+              );
       case ConnectivityBannerMode.offline:
-        return const _BannerVisualStyle(
-          icon: Icons.wifi_off,
-          backgroundColor: Color(0xFFF3F4F7),
-          badgeBackgroundColor: Color(0xFFE4E6EC),
-          borderColor: Color(0xFFE2E4E9),
-          foregroundColor: Color(0xFF424A59),
-          subtitleColor: Color(0xFF555E6D),
-        );
+        return isDark
+            ? const _BannerVisualStyle(
+                icon: Icons.wifi_off,
+                backgroundColor: Color(0xFF1E293B),
+                badgeBackgroundColor: Color(0xFF2B394F),
+                borderColor: Color(0xFF3B4B64),
+                foregroundColor: Color(0xFFE2E8F0),
+                subtitleColor: Color(0xFFCBD5E1),
+              )
+            : const _BannerVisualStyle(
+                icon: Icons.wifi_off,
+                backgroundColor: Color(0xFFF3F4F7),
+                badgeBackgroundColor: Color(0xFFE4E6EC),
+                borderColor: Color(0xFFE2E4E9),
+                foregroundColor: Color(0xFF424A59),
+                subtitleColor: Color(0xFF555E6D),
+              );
       case ConnectivityBannerMode.serviceUnavailable:
-        return const _BannerVisualStyle(
-          icon: Icons.cloud_off_outlined,
-          backgroundColor: Color(0xFFFFF8E7),
-          badgeBackgroundColor: Color(0xFFFCE8BD),
-          borderColor: Color(0xFFF3DFB3),
-          foregroundColor: Color(0xFF7A4100),
-          subtitleColor: Color(0xFF8A4F0D),
-        );
+        return isDark
+            ? const _BannerVisualStyle(
+                icon: Icons.cloud_off_outlined,
+                backgroundColor: Color(0xFF2E220D),
+                badgeBackgroundColor: Color(0xFF453314),
+                borderColor: Color(0xFF664B1C),
+                foregroundColor: Color(0xFFFCD34D),
+                subtitleColor: Color(0xFFFDE68A),
+              )
+            : const _BannerVisualStyle(
+                icon: Icons.cloud_off_outlined,
+                backgroundColor: Color(0xFFFFF8E7),
+                badgeBackgroundColor: Color(0xFFFCE8BD),
+                borderColor: Color(0xFFF3DFB3),
+                foregroundColor: Color(0xFF7A4100),
+                subtitleColor: Color(0xFF8A4F0D),
+              );
       case ConnectivityBannerMode.syncing:
-        return const _BannerVisualStyle(
-          icon: Icons.sync,
-          backgroundColor: Color(0xFFF1F6FF),
-          badgeBackgroundColor: Color(0xFFDCE8FA),
-          borderColor: Color(0xFFD5E1F5),
-          foregroundColor: Color(0xFF1E3F6E),
-          subtitleColor: Color(0xFF274C7F),
-        );
+        return isDark
+            ? const _BannerVisualStyle(
+                icon: Icons.sync,
+                backgroundColor: Color(0xFF13243B),
+                badgeBackgroundColor: Color(0xFF1D3557),
+                borderColor: Color(0xFF2B4C7E),
+                foregroundColor: Color(0xFF93C5FD),
+                subtitleColor: Color(0xFFBFDBFE),
+              )
+            : const _BannerVisualStyle(
+                icon: Icons.sync,
+                backgroundColor: Color(0xFFF1F6FF),
+                badgeBackgroundColor: Color(0xFFDCE8FA),
+                borderColor: Color(0xFFD5E1F5),
+                foregroundColor: Color(0xFF1E3F6E),
+                subtitleColor: Color(0xFF274C7F),
+              );
     }
   }
 

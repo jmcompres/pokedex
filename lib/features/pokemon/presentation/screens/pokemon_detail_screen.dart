@@ -114,7 +114,10 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
   Widget build(BuildContext context) {
     final detail = widget.detail;
     final types = detail.pokemon.types;
-    final colors = typeColorsOf(types.isEmpty ? 'normal' : types.first.name);
+    final colors = typeColorsOf(
+      types.isEmpty ? 'normal' : types.first.name,
+      brightness: Theme.of(context).brightness,
+    );
 
     final preferido = switch (ref.watch(preferredVersionGroupProvider)) {
       AsyncData(:final value) => value,
@@ -297,7 +300,10 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
         const SizedBox(height: 12),
         Text(
           number,
-          style: const TextStyle(fontSize: 14, color: Color(0xFF555E6D)),
+          style: TextStyle(
+            fontSize: 14,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         Text(
           displayName(pokemon.name),
@@ -419,7 +425,10 @@ class _StatRow extends StatelessWidget {
               child: Text(
                 '${percent.toStringAsFixed(1)}%',
                 textAlign: TextAlign.end,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF555E6D)),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -549,7 +558,9 @@ class _MetadataRow extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: const TextStyle(color: Color(0xFF555E6D)),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           Expanded(

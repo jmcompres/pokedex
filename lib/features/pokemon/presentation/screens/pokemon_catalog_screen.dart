@@ -3,6 +3,7 @@ import 'dart:math' show pi;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/core/router/app_routes.dart';
@@ -13,8 +14,6 @@ import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_
 import 'package:pokedex/features/pokemon/presentation/widgets/catalog_filter_bar.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
-const _buttonBlue = Color(0xFF344E7D);
-const _skeletonGrey = Color(0xFFEAECF0);
 const _listPadding = EdgeInsets.fromLTRB(12, 10, 12, 24);
 
 typedef _Tone = ({Color foreground, Color background, Color label});
@@ -75,7 +74,7 @@ class PokemonCatalogScreen extends ConsumerWidget {
                   onPressed: () =>
                       ref.read(catalogQueryProvider.notifier).clearFilters(),
                   style: FilledButton.styleFrom(
-                    backgroundColor: _buttonBlue,
+                    backgroundColor: context.pokedexPalette.accentButton,
                     minimumSize: const Size(48, 48),
                     padding: const EdgeInsets.symmetric(horizontal: 22),
                     textStyle: const TextStyle(
@@ -226,27 +225,28 @@ class _SkeletonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.pokedexPalette;
     return Container(
       height: 90,
       padding: const EdgeInsets.fromLTRB(12, 10, 18, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE2E4E9)),
+        color: palette.cardBackground,
+        border: Border.all(color: palette.cardBorder),
         borderRadius: const BorderRadius.all(Radius.circular(18)),
       ),
       child: Row(
         children: [
-          _bar(68, 68, radius: 15),
+          _bar(68, 68, color: palette.skeleton, radius: 15),
           const SizedBox(width: 16),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _bar(34, 6),
+              _bar(34, 6, color: palette.skeleton),
               const SizedBox(height: 8),
-              _bar(115, 14),
+              _bar(115, 14, color: palette.skeleton),
               const SizedBox(height: 8),
-              _bar(76, 19),
+              _bar(76, 19, color: palette.skeleton),
             ],
           ),
         ],
@@ -255,11 +255,16 @@ class _SkeletonRow extends StatelessWidget {
   }
 }
 
-Widget _bar(double width, double height, {double radius = 999}) => Container(
+Widget _bar(
+  double width,
+  double height, {
+  required Color color,
+  double radius = 999,
+}) => Container(
   width: width,
   height: height,
   decoration: BoxDecoration(
-    color: _skeletonGrey,
+    color: color,
     borderRadius: BorderRadius.circular(radius),
   ),
 );
@@ -285,6 +290,9 @@ class _MessageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 42),
@@ -299,7 +307,9 @@ class _MessageView extends StatelessWidget {
                 label.toUpperCase(),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: tone.label,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? colorScheme.primary
+                      : tone.label,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -309,8 +319,8 @@ class _MessageView extends StatelessWidget {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF252B35),
+                style: TextStyle(
+                  color: colorScheme.onSurface,
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
                   height: 1.18,
@@ -321,8 +331,8 @@ class _MessageView extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF636B78),
+                style: TextStyle(
+                  color: palette.mutedText,
                   fontSize: 12,
                   height: 1.55,
                 ),
@@ -389,24 +399,26 @@ class _WaitingForConnection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.pokedexPalette;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-          decoration: const BoxDecoration(
-            color: Color(0xFFECEEF2),
-            borderRadius: BorderRadius.all(Radius.circular(999)),
+          decoration: BoxDecoration(
+            color: palette.badgeSurface,
+            borderRadius: const BorderRadius.all(Radius.circular(999)),
           ),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.wifi_off, size: 18, color: Color(0xFF555E6D)),
-              SizedBox(width: 7),
+              Icon(Icons.wifi_off, size: 18, color: palette.badgeForeground),
+              const SizedBox(width: 7),
               Text(
                 'Esperando conexión',
                 style: TextStyle(
-                  color: Color(0xFF555E6D),
+                  color: palette.badgeForeground,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
@@ -428,10 +440,12 @@ class _RetryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.pokedexPalette;
+
     return FilledButton.icon(
       onPressed: onPressed,
       style: FilledButton.styleFrom(
-        backgroundColor: _buttonBlue,
+        backgroundColor: palette.accentButton,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 22),
         textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),

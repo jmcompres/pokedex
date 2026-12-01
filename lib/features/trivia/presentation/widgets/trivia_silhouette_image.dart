@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/images/pokemon_image_cache.dart';
 
 class TriviaSilhouetteImage extends StatelessWidget {
@@ -16,6 +17,8 @@ class TriviaSilhouetteImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final image = CachedNetworkImage(
       imageUrl: imageUrl,
       cacheManager: PokemonImageCache.instance,
@@ -32,7 +35,7 @@ class TriviaSilhouetteImage extends StatelessWidget {
           child: Icon(
             Icons.catching_pokemon,
             size: size * 0.45,
-            color: const Color(0xFF94A3B8),
+            color: palette.mutedText,
           ),
         ),
       ),
@@ -43,9 +46,9 @@ class TriviaSilhouetteImage extends StatelessWidget {
       height: size + 24,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: isDark ? palette.cardBackground : const Color(0xFFF1F5F9),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: AnimatedCrossFade(
         duration: const Duration(milliseconds: 450),
@@ -54,7 +57,10 @@ class TriviaSilhouetteImage extends StatelessWidget {
             : CrossFadeState.showFirst,
         firstChild: ColorFiltered(
           key: const Key('trivia_silhouette_filter'),
-          colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(
+            isDark ? const Color(0xFFCBD5E1) : Colors.black,
+            BlendMode.srcIn,
+          ),
           child: image,
         ),
         secondChild: KeyedSubtree(

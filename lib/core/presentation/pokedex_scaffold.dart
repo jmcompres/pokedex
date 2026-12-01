@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner.dart';
 
 class PokedexScaffold extends StatelessWidget {
@@ -22,16 +23,16 @@ class PokedexScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasCustomAppBar = appBar != null;
+    final palette = context.pokedexPalette;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9FC),
       appBar:
           appBar ??
           AppBar(
             toolbarHeight: toolbarHeight,
             titleSpacing: 12,
-            backgroundColor: const Color(0xFF1F2B42),
-            foregroundColor: Colors.white,
+            backgroundColor: palette.headerBackground,
+            foregroundColor: palette.headerForeground,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
             title: titleWidget ?? Text(title!),
