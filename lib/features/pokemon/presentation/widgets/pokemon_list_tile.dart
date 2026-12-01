@@ -14,7 +14,7 @@ class PokemonListTile extends StatelessWidget {
     required this.pokemon,
     this.onTap,
     this.trailing,
-    this.heroTag
+    this.heroTag,
   });
 
   final Pokemon pokemon;
@@ -155,16 +155,16 @@ class _PokemonImage extends ConsumerWidget {
     final Widget image = url == null
         ? _imageFallback
         : CachedNetworkImage(
-      key: ValueKey(retryTick),
-      imageUrl: url,
-      cacheManager: PokemonImageCache.instance,
-      width: _image,
-      height: _image,
-      fit: BoxFit.contain,
-      memCacheWidth: decodeSize,
-      placeholder: (context, url) => _imageLoading,
-      errorWidget: (context, url, error) => _imageFallback,
-    );
+            key: ValueKey(retryTick),
+            imageUrl: url,
+            cacheManager: PokemonImageCache.instance,
+            width: _image,
+            height: _image,
+            fit: BoxFit.contain,
+            memCacheWidth: decodeSize,
+            placeholder: (context, url) => _imageLoading,
+            errorWidget: (context, url, error) => _imageFallback,
+          );
 
     return Container(
       width: _box,
@@ -175,8 +175,8 @@ class _PokemonImage extends ConsumerWidget {
         borderRadius: BorderRadius.all(Radius.circular(15)),
       ),
       child: heroTag == null
-        ? image
-        : PokemonArtworkHero(tag: heroTag, child: image)
+          ? image
+          : PokemonArtworkHero(tag: heroTag, child: image),
     );
   }
 }

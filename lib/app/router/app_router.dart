@@ -65,7 +65,7 @@ GoRoute _detailRoute(DetailOrigin origin) => GoRoute(
     return PokemonDetailScreen(
       pokemonId: int.parse(state.pathParameters['id']!),
       origin: origin,
-      initialPokemon: extra is Pokemon ? extra : null
+      initialPokemon: extra is Pokemon ? extra : null,
     );
-  }
+  },
 );

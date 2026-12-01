@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
@@ -46,8 +47,8 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
     final state = ref.watch(pokemonDetailStateProvider(_selecteId));
 
     final preview = _selecteId == widget.pokemonId
-      ? widget.initialPokemon
-      : null;
+        ? widget.initialPokemon
+        : null;
     final heroTag = pokemonArtworkHeroTag(widget.origin, widget.pokemonId);
 
     final title = switch (state) {
@@ -81,7 +82,7 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
           matchups: null,
           heroTag: heroTag,
           onRefresh: () async => refreshPokemonDetail(ref, _selecteId),
-          onVarietySelected: (id) => setState(() => _selecteId = id)
+          onVarietySelected: (id) => setState(() => _selecteId = id),
         ),
         DetailLoading() => const Center(
           child: CircularProgressIndicator(semanticsLabel: 'Cargando Pokémon'),
@@ -327,10 +328,29 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
             Center(
               child: PokemonArtworkHero(
                 tag: widget.heroTag,
-                child: PokemonArtwork(
-                  images: pokemon.images,
-                  shiny: _shiny && canShiny,
-                )
+                child: AnimatedSwitcher(
+                  duration: motionDuration(
+                    context,
+                    const Duration(milliseconds: 300),
+                  ),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: Tween<double>(
+                        begin: 0.85,
+                        end: 1,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: PokemonArtwork(
+                    key: ValueKey('${pokemon.id}-${_shiny && canShiny}'),
+                    images: pokemon.images,
+                    shiny: _shiny && canShiny,
+                  ),
+                ),
               ),
             ),
             if (canShiny)
@@ -344,7 +364,12 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
                   isSelected: _shiny,
                   icon: const Icon(Icons.auto_awesome_outlined),
                   selectedIcon: const Icon(Icons.auto_awesome),
-                  onPressed: () => setState(() => _shiny = !_shiny),
+                  onPressed: () {
+                    if (!_shiny) {
+                      warmUpArtwork(context, pokemon.images, shiny: true);
+                    }
+                    setState(() => _shiny = !_shiny);
+                  },
                 ),
               ),
           ],
@@ -359,10 +384,7 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [for (final type in pokemon.types) TypeChip(type: type)],
-        ),
+        Wrap(spacing: 8, children: [_AppearingTypeChips(types: pokemon.types)]),
       ],
     );
   }
@@ -665,6 +687,41 @@ class _GamesSection extends StatelessWidget {
               style: const TextStyle(fontSize: 12),
             ),
             visualDensity: VisualDensity.compact,
+          ),
+      ],
+    );
+  }
+}
+
+class _AppearingTypeChips extends StatelessWidget {
+  const _AppearingTypeChips({required this.types});
+
+  final List<PokemonType> types;
+
+  static const _base = Duration(milliseconds: 280);
+  static const _step = Duration(milliseconds: 90);
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final (index, type) in types.indexed)
+          TweenAnimationBuilder<double>(
+            key: ValueKey(type.id),
+            tween: Tween(begin: 0, end: 1),
+            duration: motionDuration(context, _base + _step * index),
+            curve: Interval(
+              (_step * index).inMilliseconds /
+                  (_base + _step * index).inMilliseconds,
+              1,
+              curve: Curves.easeOutBack,
+            ),
+            builder: (context, value, child) => Opacity(
+              opacity: value.clamp(0.0, 1.0),
+              child: Transform.scale(scale: 0.6 + 0.4 * value, child: child),
+            ),
+            child: TypeChip(type: type),
           ),
       ],
     );

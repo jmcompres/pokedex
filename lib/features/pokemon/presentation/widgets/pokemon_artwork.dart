@@ -97,16 +97,19 @@ class _Fallback extends StatelessWidget {
 void warmUpArtwork(
   BuildContext context,
   PokemonImages images, {
-  double size = PokemonArtwork.defaultSize
+  double size = PokemonArtwork.defaultSize,
+  bool shiny = false,
 }) {
-  final url = images.artworkUrl ?? images.spriteUrl;
+  final url = shiny
+      ? images.artworkShinyUrl ?? images.spriteShinyUrl
+      : images.artworkUrl ?? images.spriteUrl;
   if (url == null) return;
 
   final decodeWidth = (size * MediaQuery.devicePixelRatioOf(context)).round();
   final provider = ResizeImage.resizeIfNeeded(
     decodeWidth,
     null,
-    CachedNetworkImageProvider(url, cacheManager: PokemonImageCache.instance)
+    CachedNetworkImageProvider(url, cacheManager: PokemonImageCache.instance),
   );
   unawaited(precacheImage(provider, context, onError: (error, stackTrace) {}));
 }

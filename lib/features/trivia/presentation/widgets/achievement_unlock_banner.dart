@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/presentation/l10n/achievement_l10n.dart';
 
@@ -20,7 +21,7 @@ class AchievementUnlockBanner extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       key: const Key('achievement_unlock_banner'),
       tween: Tween<double>(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 500),
+      duration: motionDuration(context, const Duration(milliseconds: 500)),
       curve: Curves.easeOutBack,
       builder: (context, value, child) {
         final clampedOpacity = value.clamp(0.0, 1.0);

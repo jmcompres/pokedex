@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/images/pokemon_image_cache.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 
 class TriviaSilhouetteImage extends StatelessWidget {
   const TriviaSilhouetteImage({
@@ -48,7 +49,7 @@ class TriviaSilhouetteImage extends StatelessWidget {
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: AnimatedCrossFade(
-        duration: const Duration(milliseconds: 450),
+        duration: motionDuration(context, const Duration(milliseconds: 450)),
         crossFadeState: isRevealed
             ? CrossFadeState.showSecond
             : CrossFadeState.showFirst,

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-enum DetailOrigin {catalog, favorites}
+enum DetailOrigin { catalog, favorites }
 
 Object pokemonArtworkHeroTag(DetailOrigin origin, int pokemonId) =>
     'pokemon-artwork-${origin.name}-$pokemonId';
@@ -26,10 +26,10 @@ class PokemonArtworkHero extends StatelessWidget {
 
 Widget _tileImageShuttle(
   BuildContext flightContext,
-    Animation<double> animation,
-    HeroFlightDirection direction,
-    BuildContext fromHeroContext,
-    BuildContext toHeroContext
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext fromHeroContext,
+  BuildContext toHeroContext,
 ) {
   final tileSlide = direction == HeroFlightDirection.push
       ? fromHeroContext

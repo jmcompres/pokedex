@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/bootstrap/bootstrap.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/router/app_router.dart';
-import 'package:pokedex/core/motion.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/features/settings/presentation/providers/language_provider.dart';
 
 void main() {

@@ -202,14 +202,14 @@ class _CatalogList extends StatelessWidget {
                         pokemon: pokemon[index - 1],
                         heroTag: pokemonArtworkHeroTag(
                           DetailOrigin.catalog,
-                          pokemon[index - 1].id
+                          pokemon[index - 1].id,
                         ),
                         onTap: () {
                           final selected = pokemon[index - 1];
                           warmUpArtwork(context, selected.images);
                           context.go(
                             AppRoutes.catalogDetail(selected.id),
-                            extra: selected
+                            extra: selected,
                           );
                         },
                         trailing: FavoriteButton(
