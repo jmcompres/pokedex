@@ -5,6 +5,7 @@ import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart'
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
+import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 
 const _barBackground = Color(0xFFFFFFFF);
 const _barBorder = Color(0xFFE2E6EE);
@@ -381,10 +382,8 @@ class _SortMenuButton extends ConsumerWidget {
 class _FiltersBottomSheet extends ConsumerWidget {
   const _FiltersBottomSheet();
 
-  String _typeLabel(PokemonType type) {
-    final raw = type.nameEs ?? type.name;
-    if (raw.isEmpty) return raw;
-    return '${raw[0].toUpperCase()}${raw.substring(1)}';
+  String _typeLabel(BuildContext context, PokemonType type) {
+    return localizedName(context, fallbackEn: type.name, spanish: type.nameEs);
   }
 
   String _generationLabel(GenerationOption gen) {
@@ -477,7 +476,7 @@ class _FiltersBottomSheet extends ConsumerWidget {
                           children: [
                             for (final type in types)
                               FilterChip(
-                                label: Text(_typeLabel(type)),
+                                label: Text(_typeLabel(context, type)),
                                 selected: query.typeIds.contains(type.id),
                                 onSelected: (_) {
                                   ref

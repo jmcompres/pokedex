@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 
 import '../theme/type_colors.dart';
 
@@ -11,7 +12,11 @@ class TypeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = typeColorsOf(type.name);
-    final label = type.nameEs ?? type.name;
+    final label = localizedName(
+      context,
+      fallbackEn: type.name,
+      spanish: type.nameEs,
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -21,7 +26,7 @@ class TypeChip extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(999)),
       ),
       child: Text(
-        '${label[0].toUpperCase()}${label.substring(1)}',
+        label,
         style: TextStyle(
           color: colors.text,
           fontSize: 10,

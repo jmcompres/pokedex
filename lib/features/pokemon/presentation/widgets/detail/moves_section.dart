@@ -104,7 +104,11 @@ class MoveTile extends StatelessWidget {
       _ => null,
     };
 
-    final nombre = move.nameEs ?? displayName(move.name);
+    final nombre = localizedName(
+      context,
+      fallbackEn: move.name,
+      spanish: move.nameEs,
+    );
     final detalles = [
       ?clase,
       'Poder ${move.power ?? '—'}',

@@ -13,6 +13,48 @@
   "settingsSimulateOutageTitle": "Simular API caída",
   "settingsSimulateOutageSubtitle": "Mantiene la red activa, pero bloquea consultas GraphQL y health checks",
 
+  "connectivityOnline": "Online",
+  "connectivityOffline": "Offline",
+  "connectivityServiceUnavailable": "Servicio no disponible",
+  "connectivitySyncing": "Sincronizando...",
+  "connectivityLocalDataLastSync": "Datos locales · última sincronización {time}",
+  "@connectivityLocalDataLastSync": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "connectivityLocalDataNoSync": "Datos locales · sin sincronización previa",
+  "connectivityNoLocalData": "Sin datos locales",
+  "connectivityApiNoResponse": "Internet disponible · API sin respuesta",
+  "connectivityApiNoResponseRetry": "Internet disponible · API sin respuesta · reintento {seconds} s",
+  "@connectivityApiNoResponseRetry": {
+    "placeholders": {
+      "seconds": { "type": "int" }
+    }
+  },
+  "connectivityApiNoResponseLastSync": "Internet disponible · API sin respuesta · última sincronización {time}",
+  "@connectivityApiNoResponseLastSync": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
+  "connectivityVerifying": "Verificando disponibilidad del servicio",
+  "connectivityUpdatingCatalog": "Actualizando catálogo ({synced} de {total}) · puedes seguir navegando",
+  "@connectivityUpdatingCatalog": {
+    "placeholders": {
+      "synced": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "connectivityUpdatingLocalData": "Actualizando datos locales · puedes seguir navegando",
+  "connectivitySemanticsStatus": "Estado de conexión: {title}. {subtitle}",
+  "@connectivitySemanticsStatus": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "subtitle": { "type": "String" }
+    }
+  },
+
   "triviaPreparing": "Preparando trivia...",
   "triviaTabPlay": "Jugar",
   "triviaTabRanking": "Ranking",

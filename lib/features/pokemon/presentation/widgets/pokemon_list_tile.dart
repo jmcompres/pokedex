@@ -23,7 +23,10 @@ class PokemonListTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = displayName(pokemon.speciesName);
     final number = pokemon.nationalDexNumber;
-    final types = [for (final t in pokemon.types) t.nameEs ?? t.name];
+    final types = [
+      for (final t in pokemon.types)
+        localizedName(context, fallbackEn: t.name, spanish: t.nameEs),
+    ];
     final trailing = this.trailing;
 
     final info = Semantics(

@@ -47,6 +47,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keeps network active, but blocks GraphQL queries and health checks';
 
   @override
+  String get connectivityOnline => 'Online';
+
+  @override
+  String get connectivityOffline => 'Offline';
+
+  @override
+  String get connectivityServiceUnavailable => 'Service unavailable';
+
+  @override
+  String get connectivitySyncing => 'Syncing...';
+
+  @override
+  String connectivityLocalDataLastSync(String time) {
+    return 'Local data · last sync $time';
+  }
+
+  @override
+  String get connectivityLocalDataNoSync => 'Local data · no previous sync';
+
+  @override
+  String get connectivityNoLocalData => 'No local data';
+
+  @override
+  String get connectivityApiNoResponse =>
+      'Internet available · API unresponsive';
+
+  @override
+  String connectivityApiNoResponseRetry(int seconds) {
+    return 'Internet available · API unresponsive · retry in $seconds s';
+  }
+
+  @override
+  String connectivityApiNoResponseLastSync(String time) {
+    return 'Internet available · API unresponsive · last sync $time';
+  }
+
+  @override
+  String get connectivityVerifying => 'Checking service availability';
+
+  @override
+  String connectivityUpdatingCatalog(int synced, int total) {
+    return 'Updating catalog ($synced of $total) · you can keep browsing';
+  }
+
+  @override
+  String get connectivityUpdatingLocalData =>
+      'Updating local data · you can keep browsing';
+
+  @override
+  String connectivitySemanticsStatus(String title, String subtitle) {
+    return 'Connection status: $title. $subtitle';
+  }
+
+  @override
   String get triviaPreparing => 'Preparing trivia...';
 
   @override

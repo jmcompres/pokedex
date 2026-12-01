@@ -494,7 +494,9 @@ class _MetadataSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final eggGroups = detail.eggGroups
-        .map((g) => displayName(g.nameEs ?? g.name))
+        .map(
+          (g) => localizedName(context, fallbackEn: g.name, spanish: g.nameEs),
+        )
         .join(', ');
 
     return Column(

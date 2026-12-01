@@ -71,11 +71,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           if (showDebugTools) ...[
             const SizedBox(height: 20),
-            const Padding(
-              padding: EdgeInsets.only(left: 4, bottom: 8),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(
-                'Herramientas de depuración',
-                style: TextStyle(
+                l10n?.settingsDebugSection ?? 'Herramientas de depuración',
+                style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: Color(0xFF475569),
@@ -85,9 +85,11 @@ class SettingsScreen extends ConsumerWidget {
             Card(
               child: SwitchListTile(
                 key: const Key('simulate_api_outage_switch'),
-                title: const Text('Simular API caída'),
-                subtitle: const Text(
-                  'Mantiene la red activa, pero bloquea consultas GraphQL y health checks',
+                title: Text(
+                  l10n?.settingsSimulateOutageTitle ?? 'Simular API caída',
+                ),
+                subtitle: Text(
+                  l10n?.settingsSimulateOutageSubtitle ?? 'Mantiene la red activa, pero bloquea consultas GraphQL y health checks',
                 ),
                 value: isSimulated,
                 onChanged: (value) {

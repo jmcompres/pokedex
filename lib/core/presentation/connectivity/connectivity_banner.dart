@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner_state.dart';
 
 class ConnectivityBanner extends ConsumerWidget {
@@ -8,7 +10,13 @@ class ConnectivityBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(connectivityBannerStateProvider);
-    final copy = _BannerCopy.fromState(state);
+    final l10n = AppLocalizations.of(context);
+    final localeName = Localizations.maybeLocaleOf(context)?.toLanguageTag();
+    final copy = _BannerCopy.fromState(
+      state,
+      l10n: l10n,
+      localeName: localeName,
+    );
     final style = _BannerVisualStyle.fromMode(state.mode);
 
     return AnimatedSwitcher(
@@ -144,66 +152,85 @@ class _BannerCopy {
     required this.semanticsLabel,
   });
 
-  factory _BannerCopy.fromState(ConnectivityBannerViewState state) {
+  factory _BannerCopy.fromState(
+    ConnectivityBannerViewState state, {
+    AppLocalizations? l10n,
+    String? localeName,
+  }) {
     final formattedTime = state.lastSyncAt != null
-        ? _formatSyncTime(state.lastSyncAt!)
+        ? _formatSyncTime(state.lastSyncAt!, localeName)
         : null;
+
+    String semantics(String title, String subtitle) =>
+        l10n?.connectivitySemanticsStatus(title, subtitle) ??
+        'Estado de conexión: $title. $subtitle';
 
     switch (state.mode) {
       case ConnectivityBannerMode.online:
-        const title = 'Online';
+        final title = l10n?.connectivityOnline ?? 'Online';
         final String subtitle;
         if (formattedTime != null) {
-          subtitle = 'Datos locales · última sincronización $formattedTime';
+          subtitle =
+              l10n?.connectivityLocalDataLastSync(formattedTime) ??
+              'Datos locales · última sincronización $formattedTime';
         } else {
-          subtitle = 'Datos locales · sin sincronización previa';
+          subtitle =
+              l10n?.connectivityLocalDataNoSync ??
+              'Datos locales · sin sincronización previa';
         }
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
-          semanticsLabel: 'Estado de conexión: $title. $subtitle',
+          semanticsLabel: semantics(title, subtitle),
         );
 
       case ConnectivityBannerMode.offline:
-        const title = 'Offline';
+        final title = l10n?.connectivityOffline ?? 'Offline';
         final subtitle = formattedTime != null
-            ? 'Datos locales · última sincronización $formattedTime'
-            : 'Sin datos locales';
+            ? (l10n?.connectivityLocalDataLastSync(formattedTime) ??
+                  'Datos locales · última sincronización $formattedTime')
+            : (l10n?.connectivityNoLocalData ?? 'Sin datos locales');
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
-          semanticsLabel: 'Estado de conexión: $title. $subtitle',
+          semanticsLabel: semantics(title, subtitle),
         );
 
       case ConnectivityBannerMode.serviceUnavailable:
-        const title = 'Servicio no disponible';
+        final title =
+            l10n?.connectivityServiceUnavailable ?? 'Servicio no disponible';
         final retrySeconds = state.retryInSeconds;
         final String subtitle;
         if (retrySeconds != null && retrySeconds > 0) {
           subtitle =
+              l10n?.connectivityApiNoResponseRetry(retrySeconds) ??
               'Internet disponible · API sin respuesta · reintento $retrySeconds s';
         } else if (formattedTime != null) {
           subtitle =
+              l10n?.connectivityApiNoResponseLastSync(formattedTime) ??
               'Internet disponible · API sin respuesta · última sincronización $formattedTime';
         } else {
-          subtitle = 'Internet disponible · API sin respuesta';
+          subtitle =
+              l10n?.connectivityApiNoResponse ??
+              'Internet disponible · API sin respuesta';
         }
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
-          semanticsLabel: 'Estado de conexión: $title. $subtitle',
+          semanticsLabel: semantics(title, subtitle),
         );
 
       case ConnectivityBannerMode.syncing:
-        const title = 'Sincronizando...';
+        final title = l10n?.connectivitySyncing ?? 'Sincronizando...';
         final subtitle = _buildSyncingSubtitle(
           state: state,
           formattedTime: formattedTime,
+          l10n: l10n,
         );
         return _BannerCopy(
           title: title,
           subtitle: subtitle,
-          semanticsLabel: 'Estado de conexión: $title $subtitle',
+          semanticsLabel: semantics(title, subtitle),
         );
     }
   }
@@ -215,27 +242,31 @@ class _BannerCopy {
   static String _buildSyncingSubtitle({
     required ConnectivityBannerViewState state,
     required String? formattedTime,
+    AppLocalizations? l10n,
   }) {
     if (state.isVerifying) {
       return formattedTime != null
-          ? 'Datos locales · última sincronización $formattedTime'
-          : 'Verificando disponibilidad del servicio';
+          ? (l10n?.connectivityLocalDataLastSync(formattedTime) ??
+                'Datos locales · última sincronización $formattedTime')
+          : (l10n?.connectivityVerifying ??
+                'Verificando disponibilidad del servicio');
     }
     final total = state.totalCount;
     final synced = state.syncedCount;
     if (total != null && total > 0 && synced != null && synced > 0) {
-      return 'Actualizando catálogo ($synced de $total) · puedes seguir navegando';
+      return l10n?.connectivityUpdatingCatalog(synced, total) ??
+          'Actualizando catálogo ($synced de $total) · puedes seguir navegando';
     }
     if (formattedTime != null) {
-      return 'Datos locales · última sincronización $formattedTime';
+      return l10n?.connectivityLocalDataLastSync(formattedTime) ??
+          'Datos locales · última sincronización $formattedTime';
     }
-    return 'Actualizando datos locales · puedes seguir navegando';
+    return l10n?.connectivityUpdatingLocalData ??
+        'Actualizando datos locales · puedes seguir navegando';
   }
 
-  static String _formatSyncTime(DateTime dateTime) {
+  static String _formatSyncTime(DateTime dateTime, String? localeName) {
     final local = dateTime.toLocal();
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+    return DateFormat.Hm(localeName).format(local);
   }
 }

@@ -170,6 +170,90 @@ abstract class AppLocalizations {
   /// **'Mantiene la red activa, pero bloquea consultas GraphQL y health checks'**
   String get settingsSimulateOutageSubtitle;
 
+  /// No description provided for @connectivityOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Online'**
+  String get connectivityOnline;
+
+  /// No description provided for @connectivityOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Offline'**
+  String get connectivityOffline;
+
+  /// No description provided for @connectivityServiceUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Servicio no disponible'**
+  String get connectivityServiceUnavailable;
+
+  /// No description provided for @connectivitySyncing.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizando...'**
+  String get connectivitySyncing;
+
+  /// No description provided for @connectivityLocalDataLastSync.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos locales · última sincronización {time}'**
+  String connectivityLocalDataLastSync(String time);
+
+  /// No description provided for @connectivityLocalDataNoSync.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos locales · sin sincronización previa'**
+  String get connectivityLocalDataNoSync;
+
+  /// No description provided for @connectivityNoLocalData.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos locales'**
+  String get connectivityNoLocalData;
+
+  /// No description provided for @connectivityApiNoResponse.
+  ///
+  /// In es, this message translates to:
+  /// **'Internet disponible · API sin respuesta'**
+  String get connectivityApiNoResponse;
+
+  /// No description provided for @connectivityApiNoResponseRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Internet disponible · API sin respuesta · reintento {seconds} s'**
+  String connectivityApiNoResponseRetry(int seconds);
+
+  /// No description provided for @connectivityApiNoResponseLastSync.
+  ///
+  /// In es, this message translates to:
+  /// **'Internet disponible · API sin respuesta · última sincronización {time}'**
+  String connectivityApiNoResponseLastSync(String time);
+
+  /// No description provided for @connectivityVerifying.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificando disponibilidad del servicio'**
+  String get connectivityVerifying;
+
+  /// No description provided for @connectivityUpdatingCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizando catálogo ({synced} de {total}) · puedes seguir navegando'**
+  String connectivityUpdatingCatalog(int synced, int total);
+
+  /// No description provided for @connectivityUpdatingLocalData.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizando datos locales · puedes seguir navegando'**
+  String get connectivityUpdatingLocalData;
+
+  /// No description provided for @connectivitySemanticsStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado de conexión: {title}. {subtitle}'**
+  String connectivitySemanticsStatus(String title, String subtitle);
+
   /// No description provided for @triviaPreparing.
   ///
   /// In es, this message translates to:
