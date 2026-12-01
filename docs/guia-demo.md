@@ -59,3 +59,23 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
   (`[Favoritos] #25 agregado en … ms`), por debajo de 150 ms (RF-FAV-04).
 - El detalle y la imagen del favorito marcado con conexión se ven sin conexión.
 - Después de reiniciar, los favoritos siguen tal como se dejaron.
+---
+
+## 4. Pokémon Card compartible (RF-COM-01, RF-DET-10)
+
+1. Con conexión, abrir el detalle de un Pokémon y tocar **Compartir** (barra superior).
+2. En la vista previa, revisar la tarjeta: imagen, nombre, número, tipos y estadísticas,
+   con el color de su tipo.
+3. Tocar **Compartir imagen** y elegir una app (por ejemplo, guardar en Drive o enviar
+   por mensajería).
+4. Activar el modo avión y repetir con el mismo Pokémon.
+5. Sin conexión, repetir con un Pokémon que nunca se haya abierto ni visto en la lista.
+
+### Resultado esperado
+
+- Se abre la hoja de compartir del sistema con un PNG de 1080 × 1512 llamado
+  `pokemon-<id>.png` y un texto que describe la tarjeta.
+- Sin conexión, el Pokémon ya consultado sale con su imagen (desde la caché).
+- El Pokémon nunca visto sale con el icono de respaldo, sin errores.
+- En un teléfono pequeño la vista previa se ve reducida, pero la imagen compartida es
+  idéntica a la de un teléfono grande.

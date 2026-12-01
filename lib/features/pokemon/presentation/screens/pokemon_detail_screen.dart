@@ -11,6 +11,7 @@ import 'package:pokedex/features/pokemon/presentation/controllers/moves_filter.d
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_moves_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
+import 'package:pokedex/features/pokemon/presentation/screens/pokemon_card_screen.dart';
 import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/abilities_section.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/detail/evolution_section.dart';
@@ -43,8 +44,20 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
     return PokedexScaffold(
       title: title,
       actions: [
-        if (state is DetailLoaded)
+        if (state is DetailLoaded) ...[
+          IconButton(
+            tooltip: 'Compartir tarjeta',
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute<void>(
+                fullscreenDialog: true,
+                builder: (_) =>
+                    PokemonCardScreen(pokemon: state.detail.pokemon),
+              ),
+            ),
+          ),
           FavoriteButton(pokemonId: _selecteId, inactiveColor: Colors.white),
+        ],
       ],
       body: switch (state) {
         DetailLoading() => const Center(

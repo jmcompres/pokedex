@@ -152,7 +152,7 @@ class CatalogVerifier {
       return true;
     } on Failure catch (failure) {
       debugPrint(
-        '[Verifiación] no se pudo verificar $what (${failure.runtimeType})',
+        '[Verificación] no se pudo verificar $what (${failure.runtimeType})',
       );
       if (isServiceAvailable()) unawaited(onFailed?.call());
       return false;
