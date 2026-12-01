@@ -70,7 +70,7 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       decoration: const BoxDecoration(
         color: _barBackground,
         border: Border(bottom: BorderSide(color: _barBorder)),
@@ -165,34 +165,61 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
 }
 
 class CatalogPartialBanner extends StatelessWidget {
-  const CatalogPartialBanner({super.key, required this.progress});
+  const CatalogPartialBanner({
+    super.key,
+    required this.progress,
+    this.isSyncing = false,
+  });
 
   final ({int synced, int total}) progress;
+  final bool isSyncing;
 
   @override
   Widget build(BuildContext context) {
+    final ratio = progress.total > 0
+        ? (progress.synced / progress.total).clamp(0.0, 1.0)
+        : null;
+
     return Container(
       key: const Key('catalog_partial_banner'),
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: const BoxDecoration(
         color: Color(0xFFFFF8E7),
         border: Border(bottom: BorderSide(color: Color(0xFFF3DFB3))),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.info_outline, size: 16, color: Color(0xFF7A4100)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
-              style: const TextStyle(
-                color: Color(0xFF7A4100),
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              children: [
+                Icon(
+                  isSyncing ? Icons.sync : Icons.info_outline,
+                  size: 15,
+                  color: const Color(0xFF7A4100),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
+                    style: const TextStyle(
+                      color: Color(0xFF7A4100),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          if (isSyncing)
+            LinearProgressIndicator(
+              value: ratio,
+              minHeight: 3,
+              color: const Color(0xFFD97706),
+              backgroundColor: const Color(0xFFFDE68A),
+            ),
         ],
       ),
     );

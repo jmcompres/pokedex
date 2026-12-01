@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/core/router/app_routes.dart';
-import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
@@ -14,10 +13,9 @@ import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_
 import 'package:pokedex/features/pokemon/presentation/widgets/catalog_filter_bar.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
-const _navy = Color(0xFF1F2B42);
 const _buttonBlue = Color(0xFF344E7D);
 const _skeletonGrey = Color(0xFFEAECF0);
-const _listPadding = EdgeInsets.fromLTRB(12, 20, 12, 34);
+const _listPadding = EdgeInsets.fromLTRB(12, 10, 12, 24);
 
 typedef _Tone = ({Color foreground, Color background, Color label});
 
@@ -41,24 +39,30 @@ class PokemonCatalogScreen extends ConsumerWidget {
     final state = ref.watch(catalogStateProvider);
     final retryButton = _RetryButton(onPressed: () => refreshCatalog(ref));
 
-    return PokedexScaffold(
-      appBar: _buildAppBar(),
-      body: switch (state) {
-        CatalogLoading() => const _SkeletonList(),
-        CatalogLoaded(:final pokemon, :final syncing, :final partialProgress) =>
-          _CatalogList(
-            pokemon: pokemon,
-            syncing: syncing,
-            partialProgress: partialProgress,
-            onRefresh: () async => refreshCatalog(ref),
-          ),
-        CatalogNoResults(:final partialProgress) => Column(
-          children: [
-            const CatalogFilterBar(),
-            if (partialProgress != null)
-              CatalogPartialBanner(progress: partialProgress),
-            Expanded(
-              child: _MessageView(
+    final Widget body;
+    if (state is CatalogLoaded || state is CatalogNoResults) {
+      final partialProgress = switch (state) {
+        CatalogLoaded(:final partialProgress) => partialProgress,
+        CatalogNoResults(:final partialProgress) => partialProgress,
+        _ => null,
+      };
+      final syncing = state is CatalogLoaded ? state.syncing : null;
+
+      body = Column(
+        children: [
+          const CatalogFilterBar(key: ValueKey('catalog_filter_bar')),
+          if (partialProgress != null)
+            CatalogPartialBanner(
+              progress: partialProgress,
+              isSyncing: syncing != null,
+            ),
+          Expanded(
+            child: switch (state) {
+              CatalogLoaded(:final pokemon) => _CatalogList(
+                pokemon: pokemon,
+                onRefresh: () async => refreshCatalog(ref),
+              ),
+              CatalogNoResults() => _MessageView(
                 tone: _emptyTone,
                 icon: Icons.search_off,
                 label: 'Sin resultados',
@@ -83,9 +87,14 @@ class PokemonCatalogScreen extends ConsumerWidget {
                   label: const Text('Limpiar filtros'),
                 ),
               ),
-            ),
-          ],
-        ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
+      );
+    } else {
+      body = switch (state) {
+        CatalogLoading() => const _SkeletonList(),
         CatalogEmpty(offline: true) => _MessageView(
           tone: _emptyTone,
           icon: Icons.cloud_off,
@@ -115,219 +124,75 @@ class PokemonCatalogScreen extends ConsumerWidget {
               'No se ha descargado ningún dato todavía.',
           action: retryButton,
         ),
-      },
+        CatalogLoaded() || CatalogNoResults() => const SizedBox.shrink(),
+      };
+    }
+
+    return PokedexScaffold(
+      toolbarHeight: 80,
+      titleWidget: _buildCatalogTitle(),
+      body: body,
     );
   }
 }
 
-AppBar _buildAppBar() => AppBar(
-  toolbarHeight: 84,
-  backgroundColor: _navy,
-  foregroundColor: Colors.white,
-  surfaceTintColor: Colors.transparent,
-  scrolledUnderElevation: 0,
-  titleSpacing: 16,
-  title: const Row(
-    children: [
-      _Pokeball(size: 39, dark: Color(0xFF121B2D)),
-      SizedBox(width: 12),
-      Column(
+Widget _buildCatalogTitle() => const Row(
+  children: [
+    _Pokeball(size: 32, dark: Color(0xFF121B2D)),
+    SizedBox(width: 8),
+    Flexible(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'POKÉDEX NACIONAL',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: Color(0xFFBFCBED),
-              fontSize: 10,
+              fontSize: 9.5,
               fontWeight: FontWeight.w600,
-              letterSpacing: 0.8,
+              letterSpacing: 0.7,
             ),
           ),
-          SizedBox(height: 2),
+          SizedBox(height: 1),
           Text(
             'Catálogo Pokémon',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 16.5,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.4,
             ),
           ),
         ],
       ),
-    ],
-  ),
+    ),
+  ],
 );
 
 class _CatalogList extends StatelessWidget {
-  const _CatalogList({
-    required this.pokemon,
-    required this.syncing,
-    required this.partialProgress,
-    required this.onRefresh,
-  });
+  const _CatalogList({required this.pokemon, required this.onRefresh});
 
   final List<Pokemon> pokemon;
-  final SyncInProgress? syncing;
-  final ({int synced, int total})? partialProgress;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    final syncing = this.syncing;
-    final partialProgress = this.partialProgress;
-
-    return Column(
-      children: [
-        if (syncing != null) _SyncBanner(syncing: syncing),
-        const CatalogFilterBar(),
-        if (partialProgress != null)
-          CatalogPartialBanner(progress: partialProgress),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: onRefresh,
-            child: ListView.builder(
-              padding: _listPadding,
-              itemCount: pokemon.length + 1,
-              itemBuilder: (context, index) => index == 0
-                  ? _ListHeading(
-                      count: pokemon.length,
-                      loading: syncing != null,
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
-                      child: PokemonListTile(
-                        pokemon: pokemon[index - 1],
-                        onTap: () => context.go(
-                          AppRoutes.catalogDetail(pokemon[index - 1].id),
-                        ),
-                        trailing: FavoriteButton(
-                          pokemonId: pokemon[index - 1].id,
-                        ),
-                      ),
-                    ),
-            ),
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView.builder(
+        padding: _listPadding,
+        itemCount: pokemon.length,
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.only(bottom: 9),
+          child: PokemonListTile(
+            pokemon: pokemon[index],
+            onTap: () => context.go(AppRoutes.catalogDetail(pokemon[index].id)),
+            trailing: FavoriteButton(pokemonId: pokemon[index].id),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ListHeading extends StatelessWidget {
-  const _ListHeading({required this.count, required this.loading});
-
-  final int count;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'POKÉDEX NACIONAL',
-                  style: TextStyle(
-                    color: Color(0xFF687288),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.8,
-                  ),
-                ),
-                Text(
-                  'Especies',
-                  style: TextStyle(
-                    color: Color(0xFF222936),
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.7,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: const BoxDecoration(
-              color: Color(0xFFECEFF4),
-              borderRadius: BorderRadius.all(Radius.circular(999)),
-            ),
-            child: Text(
-              '${_thousands(count)} ${loading ? 'cargadas' : 'especies'}',
-              style: const TextStyle(
-                color: Color(0xFF4F5A70),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SyncBanner extends StatelessWidget {
-  const _SyncBanner({required this.syncing});
-
-  final SyncInProgress syncing;
-
-  @override
-  Widget build(BuildContext context) {
-    const color = Color(0xFF274C7F);
-    final total = syncing.total;
-
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 9),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF1F6FF),
-          border: Border(bottom: BorderSide(color: Color(0xFFD5E1F5))),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.sync, size: 18, color: color),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Sincronizando catálogo',
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                if (total != null)
-                  Text(
-                    '${_thousands(syncing.synced)} de ${_thousands(total)}',
-                    style: const TextStyle(
-                      color: color,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: syncing.progress,
-              minHeight: 3,
-              color: const Color(0xFF4F73A9),
-              backgroundColor: const Color(0xFFD7E2F5),
-              borderRadius: const BorderRadius.all(Radius.circular(99)),
-            ),
-          ],
         ),
       ),
     );
@@ -619,9 +484,6 @@ class _Pokeball extends StatelessWidget {
     );
   }
 }
-
-String _thousands(int n) =>
-    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
 
 String _failureMessage(Failure failure) => switch (failure) {
   NetworkFailure() => 'No hay conexión a Internet.',

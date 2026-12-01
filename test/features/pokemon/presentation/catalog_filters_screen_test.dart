@@ -251,7 +251,61 @@ void main() {
         await tester.tap(clearButton);
         await tester.pumpAndSettle();
 
-        expect(find.text('4 especies'), findsOneWidget);
+        expect(find.text('SIN RESULTADOS'), findsNothing);
+        expect(find.byType(PokemonListTile), findsNWidgets(4));
+      },
+    );
+
+    testWidgets(
+      'PFL-37 (RF-CAT-03): escribir en búsqueda mantiene el foco y no desmonta CatalogFilterBar',
+      (tester) async {
+        await _pumpScreen(tester);
+
+        final searchField = find.byKey(const Key('catalog_search_field'));
+        final filterBar = find.byKey(const ValueKey('catalog_filter_bar'));
+
+        await tester.tap(searchField);
+        await tester.pump();
+
+        EditableText editable() => tester.widget<EditableText>(
+          find.descendant(of: searchField, matching: find.byType(EditableText)),
+        );
+
+        expect(editable().focusNode.hasFocus, isTrue);
+
+        await tester.enterText(searchField, 'ch');
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+
+        expect(filterBar, findsOneWidget);
+        expect(editable().focusNode.hasFocus, isTrue);
+
+        await tester.enterText(searchField, 'zzzzz');
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+
+        expect(find.text('SIN RESULTADOS'), findsOneWidget);
+        expect(filterBar, findsOneWidget);
+        expect(editable().focusNode.hasFocus, isTrue);
+      },
+    );
+
+    testWidgets(
+      'PFL-37 (RF-FIL-05): durante sync parcial muestra un único CatalogPartialBanner con progreso lineal',
+      (tester) async {
+        final env = await _pumpScreen(tester);
+
+        env.repo.emitSyncStatus(const SyncInProgress(synced: 50, total: 120));
+        env.repo.emitCatalogSyncProgress((synced: 50, total: 120));
+        await tester.pump();
+        await tester.pump();
+
+        expect(
+          find.text('Catálogo parcial: 50 de 120 descargados'),
+          findsOneWidget,
+        );
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.text('Sincronizando catálogo'), findsNothing);
       },
     );
   });
