@@ -233,5 +233,79 @@ void main() {
         }
       },
     );
+    testWidgets(
+      'PFL-37: modo compacto renderiza píldora en AppBar con subtítulo corto, Tooltip y Semantics',
+      (tester) async {
+        Widget buildCompact({
+          required ServiceAvailability availability,
+          SyncStatus syncStatus = const SyncIdle(),
+          LastSync? lastSync,
+        }) {
+          return ProviderScope(
+            overrides: [
+              serviceAvailabilityProvider.overrideWithValue(availability),
+              globalSyncStatusProvider.overrideWithValue(syncStatus),
+              globalLastSyncProvider.overrideWithValue(lastSync),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(body: ConnectivityBanner(compact: true)),
+            ),
+          );
+        }
+
+        final semanticsHandle = tester.ensureSemantics();
+        try {
+          await tester.pumpWidget(
+            buildCompact(
+              availability: ServiceAvailability.online,
+              lastSync: sampleLastSync,
+            ),
+          );
+
+          expect(
+            find.byKey(const Key('connectivity_compact_pill')),
+            findsOneWidget,
+          );
+          expect(find.byType(Tooltip), findsOneWidget);
+          expect(find.text('Online'), findsOneWidget);
+          expect(find.text('Local · 09:15'), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(
+              'Estado de conexión: Online. Datos locales · última sincronización 09:15',
+            ),
+            findsOneWidget,
+          );
+
+          await tester.pumpWidget(
+            buildCompact(
+              availability: ServiceAvailability.online,
+              syncStatus: const SyncInProgress(synced: 50, total: 200),
+              lastSync: sampleLastSync,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Sincronizando...'), findsOneWidget);
+          expect(find.text('50 / 200'), findsOneWidget);
+
+          await tester.pumpWidget(
+            buildCompact(
+              availability: ServiceAvailability.online,
+              syncStatus: const SyncWaitingRetry(
+                retryIn: Duration(seconds: 4),
+                failure: TimeoutFailure(),
+              ),
+              lastSync: null,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Servicio no disponible'), findsOneWidget);
+          expect(find.text('Reintento 4 s'), findsOneWidget);
+        } finally {
+          semanticsHandle.dispose();
+        }
+      },
+    );
   });
 }

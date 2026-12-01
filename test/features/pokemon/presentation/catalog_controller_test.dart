@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/core/database/app_database.dart';
 import 'package:pokedex/core/errors/failures.dart';
+import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
@@ -171,6 +174,57 @@ void main() {
           sortField: CatalogSortField.baseStatTotal,
           sortDirection: SortDirection.desc,
         ),
+      );
+    });
+    test('PFL-37: catalogStateProvider conserva CatalogLoaded mientras el stream recarga al cambiar búsqueda', () async {
+      final controllers = <StreamController<List<Pokemon>>>[];
+      final container = ProviderContainer(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
+          serviceAvailabilityProvider.overrideWithValue(
+            ServiceAvailability.online,
+          ),
+          catalogStreamProvider.overrideWith((ref) {
+            ref.watch(catalogQueryProvider);
+            final controller = StreamController<List<Pokemon>>();
+            controllers.add(controller);
+            ref.onDispose(controller.close);
+            return controller.stream;
+          }),
+          syncStatusProvider.overrideWith(
+            (ref) => Stream.value(const SyncCompleted()),
+          ),
+          catalogSyncProgressStreamProvider.overrideWith(
+            (ref) => Stream.value(null),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final sub = container.listen(
+        catalogStateProvider,
+        (_, _) {},
+        fireImmediately: true,
+      );
+      expect(sub.read(), isA<CatalogLoading>());
+
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      controllers.last.add([pikachu]);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(
+        sub.read(),
+        isA<CatalogLoaded>().having((s) => s.pokemon, 'pokemon', [pikachu]),
+      );
+
+      container.read(catalogQueryProvider.notifier).setSearchImmediate('pik');
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(container.read(catalogStreamProvider).isLoading, isTrue);
+      expect(
+        sub.read(),
+        isA<CatalogLoaded>().having((s) => s.pokemon, 'pokemon', [pikachu]),
       );
     });
   });
