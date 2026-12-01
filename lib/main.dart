@@ -4,6 +4,7 @@ import 'package:pokedex/app/bootstrap/bootstrap.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/router/app_router.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/features/settings/presentation/providers/language_provider.dart';
 import 'package:pokedex/features/settings/presentation/providers/theme_provider.dart';
 
@@ -27,8 +28,24 @@ class PokedexApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.light.copyWith(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: ReducedMotionPageTransitionsBuilder(
+              FadeUpwardsPageTransitionsBuilder(),
+            ),
+          },
+        ),
+      ),
+      darkTheme: AppTheme.dark.copyWith(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: ReducedMotionPageTransitionsBuilder(
+              FadeUpwardsPageTransitionsBuilder(),
+            ),
+          },
+        ),
+      ),
       themeMode: themeMode,
     );
   }

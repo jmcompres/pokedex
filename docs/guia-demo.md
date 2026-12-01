@@ -79,3 +79,23 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
 - El Pokémon nunca visto sale con el icono de respaldo, sin errores.
 - En un teléfono pequeño la vista previa se ve reducida, pero la imagen compartida es
   idéntica a la de un teléfono grande.
+---
+
+## 5. Animaciones y fluidez (RF-COM-02, RF-COM-03, PA-14)
+
+1. En el catálogo, tocar un Pokémon: la imagen viaja de la tarjeta al detalle.
+   Volver: la imagen regresa a su tarjeta. Repetir desde Favoritos.
+2. En el detalle, tocar el botón *shiny* y elegir otra forma (si tiene): la imagen cambia
+   con un fundido; los chips de tipo aparecen escalonados al abrir.
+3. Activar en el teléfono **Ajustes › Accesibilidad › Quitar animaciones** y repetir:
+   las pantallas aparecen de inmediato, sin vuelo ni fundidos, y todo funciona igual.
+4. Desactivar la opción. Deslizar el catálogo hacia abajo para forzar una sincronización
+   y, mientras el indicador muestra «Sincronizando», desplazar la lista rápido, abrir
+   detalles y cambiar de pestaña.
+
+### Resultado esperado
+
+- El vuelo de la imagen no tiene saltos ni parpadeos, en los dos sentidos.
+- Con animaciones reducidas no hay transiciones.
+- Durante la sincronización la interacción responde sin bloqueos (con el *overlay* de
+  rendimiento activado en modo *profile*, las barras quedan bajo la línea de 16 ms).

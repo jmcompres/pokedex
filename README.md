@@ -60,6 +60,10 @@ al abrir un detalle, al iniciar, al reconectar y cada 2 minutos (PS-12).
 - **Pokémon Card compartible**: desde el detalle se genera una tarjeta con la imagen, el
   nombre, el número, los tipos y las estadísticas, y se comparte como imagen PNG con la
   hoja de compartir del sistema. Funciona sin conexión si la imagen está en la caché.
+- **Animaciones**: la imagen del Pokémon viaja de la lista al detalle (`Hero`), las
+  pantallas entran con un fundido, y hay microinteracciones al marcar favoritos, cambiar a
+  *shiny* o de forma, y en la trivia. Todo se desactiva si el sistema pide reducir
+  animaciones.
 
 ## 2. Requisitos de ejecución
 
@@ -493,6 +497,35 @@ El botón **Compartir** del detalle abre una vista previa con la tarjeta y el bo
   texto que describe la tarjeta (nombre, número, tipos y total de estadísticas). Ese mismo
   texto es la descripción de la tarjeta para TalkBack.
 
+### Animaciones y transiciones (RF-COM-02, RF-COM-03)
+
+- **Hero de la imagen (RF-COM-02).** La imagen viaja de la tarjeta (catálogo o favoritos)
+  al detalle y de vuelta. El `tag` incluye la pestaña de origen
+  (`pokemon-artwork-catalog-25`, `pokemon-artwork-favorites-25`) para que nunca haya dos
+  iguales.
+  - *Sin vacíos en el destino:* la tarjeta pasa el `Pokemon` en el `extra` de
+    `go_router`, y mientras el detalle carga muestra su cabecera con esos datos, así el
+    `Hero` de destino existe desde el primer cuadro. La URL sigue llevando el id: si no
+    llega el `extra` (por ejemplo, desde una evolución), el detalle carga igual, sin vuelo.
+  - *Sin recrearse a mitad del vuelo:* «cargando» y «cargado» usan el mismo widget de
+    contenido, así que la cabecera se actualiza en su lugar cuando llegan los datos.
+  - *Sin parpadeos:* durante el vuelo se muestra la imagen de la tarjeta, que ya está
+    decodificada, y al tocarla se precarga en memoria la imagen del detalle a su tamaño.
+- **Transiciones de página.** Un fundido hacia arriba para todas las rutas, definido una
+  sola vez en el tema (`pageTransitionsTheme`).
+- **Microinteracciones (RF-COM-03).** Corazón de favorito (escala y color), cambio de
+  imagen al pasar a *shiny* o a otra forma, aparición escalonada de los chips de tipo en
+  el detalle, revelado de la silueta y aviso de logro en la trivia, y cambio de estado
+  del indicador de conectividad.
+- **Reducir animaciones.** Con la opción del sistema «Quitar animaciones», todas las
+  duraciones pasan a cero (`motionDuration`), las páginas aparecen sin transición y el
+  `Hero` se apaga (`HeroMode`). La app funciona igual.
+- **Fluidez durante la sincronización (PA-14).** Medido en modo *profile* en un
+  Samsung Galaxy A32, con una sincronización completa en curso: desplazamiento,
+  apertura de detalles y cambio de pestañas sin cuadros por encima de los 16 ms.
+  La lista no tiene animaciones propias; el parseo corre en un *isolate* y las
+  escrituras en lotes.
+
 ## 11. Gestión de conectividad
 
 `ServiceAvailabilityMonitor` combina dos señales, porque **tener red no significa que la API
@@ -592,6 +625,12 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
   pertenece a un paquete que no es dependencia directa del proyecto.
 - Los PNG que `share_plus` escribe para compartir quedan en la caché temporal de la app;
   el sistema los limpia cuando necesita espacio.
+- No hay `Hero` al abrir un detalle desde una evolución ni al restaurar la app: en esos
+  casos no llega el `Pokemon` en el `extra` y el detalle se muestra al cargar.
+- Elegir otra forma en el detalle no usa `Hero` (no hay cambio de pantalla): la imagen
+  cambia con un fundido en su lugar.
+- La opción de reducir animaciones apaga las transiciones de página solo en Android; en
+  iOS se usaría la transición por defecto de la plataforma.
 
 ## 14. Decisiones de arquitectura (ADR)
 

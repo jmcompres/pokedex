@@ -8,6 +8,8 @@ import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/favorites/presentation/controllers/favorites_controller.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 class FavoritesScreen extends ConsumerWidget {
@@ -77,8 +79,17 @@ class _FavoritesList extends StatelessWidget {
                         return PokemonListTile(
                           key: ValueKey(item.id),
                           pokemon: item,
-                          onTap: () =>
-                              context.go(AppRoutes.favoriteDetail(item.id)),
+                          heroTag: pokemonArtworkHeroTag(
+                            DetailOrigin.favorites,
+                            item.id,
+                          ),
+                          onTap: () {
+                            warmUpArtwork(context, item.images);
+                            context.go(
+                              AppRoutes.favoriteDetail(item.id),
+                              extra: item,
+                            );
+                          },
                           trailing: FavoriteButton(pokemonId: item.id),
                         );
                       },
@@ -97,8 +108,17 @@ class _FavoritesList extends StatelessWidget {
                           key: ValueKey(item.id),
                           pokemon: item,
                           grid: true,
-                          onTap: () =>
-                              context.go(AppRoutes.favoriteDetail(item.id)),
+                          heroTag: pokemonArtworkHeroTag(
+                            DetailOrigin.favorites,
+                            item.id,
+                          ),
+                          onTap: () {
+                            warmUpArtwork(context, item.images);
+                            context.go(
+                              AppRoutes.favoriteDetail(item.id),
+                              extra: item,
+                            );
+                          },
                           trailing: FavoriteButton(pokemonId: item.id),
                         );
                       },

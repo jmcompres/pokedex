@@ -13,6 +13,8 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/catalog_filter_bar.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 const _listPadding = EdgeInsets.fromLTRB(12, 10, 12, 24);
@@ -196,15 +198,24 @@ class _CatalogList extends StatelessWidget {
                     ? SliverList.separated(
                         itemCount: pokemon.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 9),
-                        itemBuilder: (context, index) => PokemonListTile(
-                          pokemon: pokemon[index],
-                          onTap: () => context.go(
-                            AppRoutes.catalogDetail(pokemon[index].id),
-                          ),
-                          trailing: FavoriteButton(
-                            pokemonId: pokemon[index].id,
-                          ),
-                        ),
+                        itemBuilder: (context, index) {
+                          final selected = pokemon[index];
+                          return PokemonListTile(
+                            pokemon: selected,
+                            heroTag: pokemonArtworkHeroTag(
+                              DetailOrigin.catalog,
+                              selected.id,
+                            ),
+                            onTap: () {
+                              warmUpArtwork(context, selected.images);
+                              context.go(
+                                AppRoutes.catalogDetail(selected.id),
+                                extra: selected,
+                              );
+                            },
+                            trailing: FavoriteButton(pokemonId: selected.id),
+                          );
+                        },
                       )
                     : SliverGrid.builder(
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -214,16 +225,25 @@ class _CatalogList extends StatelessWidget {
                           mainAxisExtent: 198,
                         ),
                         itemCount: pokemon.length,
-                        itemBuilder: (context, index) => PokemonListTile(
-                          pokemon: pokemon[index],
-                          grid: true,
-                          onTap: () => context.go(
-                            AppRoutes.catalogDetail(pokemon[index].id),
-                          ),
-                          trailing: FavoriteButton(
-                            pokemonId: pokemon[index].id,
-                          ),
-                        ),
+                        itemBuilder: (context, index) {
+                          final selected = pokemon[index];
+                          return PokemonListTile(
+                            pokemon: selected,
+                            grid: true,
+                            heroTag: pokemonArtworkHeroTag(
+                              DetailOrigin.catalog,
+                              selected.id,
+                            ),
+                            onTap: () {
+                              warmUpArtwork(context, selected.images);
+                              context.go(
+                                AppRoutes.catalogDetail(selected.id),
+                                extra: selected,
+                              );
+                            },
+                            trailing: FavoriteButton(pokemonId: selected.id),
+                          );
+                        },
                       ),
               ),
             ],
