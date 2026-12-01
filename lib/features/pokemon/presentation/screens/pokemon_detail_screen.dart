@@ -115,14 +115,20 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
       },
     );
 
-    if (state is! DetailLoaded) return scaffold;
-
-    final types = state.detail.pokemon.types;
-    final primaryType = types.isEmpty ? 'normal' : types.first.name;
-    final dynamicTheme = AppTheme.forTypeSeed(
-      typeSeedColorOf(primaryType),
-      brightness: Theme.of(context).brightness,
-    );
+    final activePokemon = switch (state) {
+      DetailLoaded(:final detail) => detail.pokemon,
+      _ => preview,
+    };
+    final dynamicTheme = activePokemon == null
+        ? Theme.of(context)
+        : AppTheme.forTypeSeed(
+            typeSeedColorOf(
+              activePokemon.types.isEmpty
+                  ? 'normal'
+                  : activePokemon.types.first.name,
+            ),
+            brightness: Theme.of(context).brightness,
+          );
 
     return Theme(data: dynamicTheme, child: scaffold);
   }
@@ -171,35 +177,16 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
     );
 
     final detail = widget.detail;
-    if (detail == null) {
-      return RefreshIndicator(
-        onRefresh: widget.onRefresh,
-        child: CustomScrollView(
-          slivers: [
-            header,
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: CircularProgressIndicator(
-                  semanticsLabel: 'Cargando Pokémon',
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
 
     final preferido = switch (ref.watch(preferredVersionGroupProvider)) {
       AsyncData(:final value) => value,
       _ => null,
     };
-    final versionGroup = defaultVersionGroup(
-      detail.versionGroups,
-      preferred: preferido,
-    );
+    final versionGroup = detail == null
+        ? null
+        : defaultVersionGroup(detail.versionGroups, preferred: preferido);
 
-    final moves = versionGroup == null
+    final moves = detail == null || versionGroup == null
         ? const <PokemonMove>[]
         : filterMoves(
             detail.moves,
@@ -213,46 +200,53 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       _ => const <int, PokemonType>{},
     };
 
-    final movesSlivers = <Widget>[
-      if (!detail.isDownloaded)
-        const _SliverMessage('Pendiente de descarga')
-      else if (versionGroup == null)
-        const _SliverMessage('Este Pokémon no tiene movimientos registrados.')
-      else ...[
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverToBoxAdapter(
-            child: MovesHeader(
-              versionGroups: detail.versionGroups,
-              selectedVersionGroup: versionGroup,
-              onVersionGroupChanged: (id) => setPreferredVersionGroup(ref, id),
-              method: _method,
-              onMethodChanged: (m) => setState(() => _method = m),
-              sort: _sort,
-              onSortChanged: (s) => setState(() => _sort = s),
-              count: moves.length,
-            ),
-          ),
-        ),
-        if (moves.isEmpty)
-          const _SliverMessage('Sin movimientos con este método en este juego.')
-        else
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverList.builder(
-              itemCount: moves.length,
-              itemBuilder: (context, index) {
-                final move = moves[index];
-                return MoveTile(
-                  move: move,
-                  type: typesById[move.typeId],
-                  showLevel: _method == MoveMethodFilter.levelUp,
-                );
-              },
-            ),
-          ),
-      ],
-    ];
+    final movesSlivers = detail == null
+        ? const <Widget>[]
+        : <Widget>[
+            if (!detail.isDownloaded)
+              const _SliverMessage('Pendiente de descarga')
+            else if (versionGroup == null)
+              const _SliverMessage(
+                'Este Pokémon no tiene movimientos registrados.',
+              )
+            else ...[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(
+                  child: MovesHeader(
+                    versionGroups: detail.versionGroups,
+                    selectedVersionGroup: versionGroup,
+                    onVersionGroupChanged: (id) =>
+                        setPreferredVersionGroup(ref, id),
+                    method: _method,
+                    onMethodChanged: (m) => setState(() => _method = m),
+                    sort: _sort,
+                    onSortChanged: (s) => setState(() => _sort = s),
+                    count: moves.length,
+                  ),
+                ),
+              ),
+              if (moves.isEmpty)
+                const _SliverMessage(
+                  'Sin movimientos con este método en este juego.',
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverList.builder(
+                    itemCount: moves.length,
+                    itemBuilder: (context, index) {
+                      final move = moves[index];
+                      return MoveTile(
+                        move: move,
+                        type: typesById[move.typeId],
+                        showLevel: _method == MoveMethodFilter.levelUp,
+                      );
+                    },
+                  ),
+                ),
+            ],
+          ];
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -280,57 +274,69 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                           heroTag: widget.heroTag,
                         ),
                       ),
-                      if (detail.varieties.length > 1) ...[
-                        const _SectionTitle('Formas'),
-                        _VarietiesSelector(
-                          varieties: detail.varieties,
-                          selectedId: detail.pokemon.id,
-                          onSelected: widget.onVarietySelected,
+                      if (detail != null) ...[
+                        if (detail.varieties.length > 1) ...[
+                          const _SectionTitle('Formas'),
+                          _VarietiesSelector(
+                            varieties: detail.varieties,
+                            selectedId: detail.pokemon.id,
+                            onSelected: widget.onVarietySelected,
+                          ),
+                        ],
+                        _StatsSection(
+                          stats: detail.pokemon.baseStats,
+                          color: colors.text,
                         ),
+                        _MetadataSection(detail: detail),
                       ],
-                      _StatsSection(
-                        stats: detail.pokemon.baseStats,
-                        color: colors.text,
-                      ),
-                      _MetadataSection(detail: detail),
                     ],
                   ),
                 ),
               ),
               Expanded(
                 flex: 6,
-                child: RefreshIndicator(
-                  onRefresh: widget.onRefresh,
-                  child: CustomScrollView(
-                    key: const PageStorageKey<String>('detail_right_scroll'),
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                        sliver: SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const _SectionTitle('Habilidades'),
-                              AbilitiesSection(detail: detail),
-                              _MatchupsSection(matchups: widget.matchups),
-                              const _SectionTitle('Evoluciones'),
-                              EvolutionSection(detail: detail),
-                              if (detail.versionGroups.isNotEmpty) ...[
-                                const _SectionTitle('Juegos'),
-                                _GamesSection(
-                                  versionGroups: detail.versionGroups,
-                                ),
-                              ],
-                              const _SectionTitle('Movimientos'),
-                            ],
+                child: detail == null
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          semanticsLabel: 'Cargando Pokémon',
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: widget.onRefresh,
+                        child: CustomScrollView(
+                          key: const PageStorageKey<String>(
+                            'detail_right_scroll',
                           ),
+                          slivers: [
+                            SliverPadding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                              sliver: SliverToBoxAdapter(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const _SectionTitle('Habilidades'),
+                                    AbilitiesSection(detail: detail),
+                                    _MatchupsSection(matchups: widget.matchups),
+                                    const _SectionTitle('Evoluciones'),
+                                    EvolutionSection(detail: detail),
+                                    if (detail.versionGroups.isNotEmpty) ...[
+                                      const _SectionTitle('Juegos'),
+                                      _GamesSection(
+                                        versionGroups: detail.versionGroups,
+                                      ),
+                                    ],
+                                    const _SectionTitle('Movimientos'),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            ...movesSlivers,
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 24),
+                            ),
+                          ],
                         ),
                       ),
-                      ...movesSlivers,
-                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
-                    ],
-                  ),
-                ),
               ),
             ],
           );
@@ -342,41 +348,52 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
             key: const PageStorageKey<String>('detail_single_scroll'),
             slivers: [
               header,
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (detail.varieties.length > 1) ...[
-                        const _SectionTitle('Formas'),
-                        _VarietiesSelector(
-                          varieties: detail.varieties,
-                          selectedId: detail.pokemon.id,
-                          onSelected: widget.onVarietySelected,
+              if (detail == null)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      semanticsLabel: 'Cargando Pokémon',
+                    ),
+                  ),
+                )
+              else ...[
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (detail.varieties.length > 1) ...[
+                          const _SectionTitle('Formas'),
+                          _VarietiesSelector(
+                            varieties: detail.varieties,
+                            selectedId: detail.pokemon.id,
+                            onSelected: widget.onVarietySelected,
+                          ),
+                        ],
+                        _StatsSection(
+                          stats: detail.pokemon.baseStats,
+                          color: colors.text,
                         ),
+                        const _SectionTitle('Habilidades'),
+                        AbilitiesSection(detail: detail),
+                        _MatchupsSection(matchups: widget.matchups),
+                        const _SectionTitle('Evoluciones'),
+                        EvolutionSection(detail: detail),
+                        _MetadataSection(detail: detail),
+                        if (detail.versionGroups.isNotEmpty) ...[
+                          const _SectionTitle('Juegos'),
+                          _GamesSection(versionGroups: detail.versionGroups),
+                        ],
+                        const _SectionTitle('Movimientos'),
                       ],
-                      _StatsSection(
-                        stats: detail.pokemon.baseStats,
-                        color: colors.text,
-                      ),
-                      const _SectionTitle('Habilidades'),
-                      AbilitiesSection(detail: detail),
-                      _MatchupsSection(matchups: widget.matchups),
-                      const _SectionTitle('Evoluciones'),
-                      EvolutionSection(detail: detail),
-                      _MetadataSection(detail: detail),
-                      if (detail.versionGroups.isNotEmpty) ...[
-                        const _SectionTitle('Juegos'),
-                        _GamesSection(versionGroups: detail.versionGroups),
-                      ],
-                      const _SectionTitle('Movimientos'),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              ...movesSlivers,
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ...movesSlivers,
+                const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              ],
             ],
           ),
         );
