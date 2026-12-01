@@ -14,11 +14,13 @@ class PokemonListTile extends StatelessWidget {
     required this.pokemon,
     this.onTap,
     this.trailing,
+    this.grid = false,
   });
 
   final Pokemon pokemon;
   final VoidCallback? onTap;
   final Widget? trailing;
+  final bool grid;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,19 @@ class PokemonListTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final palette = context.pokedexPalette;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (grid) {
+      return _buildGridCard(
+        context: context,
+        name: name,
+        number: number,
+        types: types,
+        trailing: trailing,
+        colorScheme: colorScheme,
+        palette: palette,
+        isDark: isDark,
+      );
+    }
 
     final info = Semantics(
       label: '$name, número $number, tipo ${types.join(' y ')}',
@@ -142,29 +157,136 @@ class PokemonListTile extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildGridCard({
+    required BuildContext context,
+    required String name,
+    required int number,
+    required List<String> types,
+    required Widget? trailing,
+    required ColorScheme colorScheme,
+    required PokedexPalette palette,
+    required bool isDark,
+  }) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: palette.cardBackground,
+        border: Border.all(color: palette.cardBorder),
+        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        boxShadow: isDark
+            ? null
+            : const [
+                BoxShadow(
+                  color: Color(0x0D252D3D),
+                  blurRadius: 7,
+                  offset: Offset(0, 2),
+                ),
+              ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -36,
+            right: -34,
+            child: SizedBox.square(
+              dimension: 100,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.fromBorderSide(
+                    BorderSide(
+                      color: isDark
+                          ? colorScheme.surfaceContainerHigh
+                          : const Color(0xFFF6F7FA),
+                      width: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Semantics(
+            label: '$name, número $number, tipo ${types.join(' y ')}',
+            button: onTap != null,
+            onTap: onTap,
+            excludeSemantics: true,
+            child: GestureDetector(
+              onTap: onTap,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _PokemonImage(
+                      url: pokemon.images.preferredUrl,
+                      boxSize: 76,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '#${number.toString().padLeft(4, '0')}',
+                      style: TextStyle(
+                        color: palette.mutedText,
+                        fontFamily: 'monospace',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: colorScheme.onSurface,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.25,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [
+                        for (final type in pokemon.types) TypeChip(type: type),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (trailing != null) Positioned(top: 2, right: 2, child: trailing),
+        ],
+      ),
+    );
+  }
 }
 
 class _PokemonImage extends ConsumerWidget {
-  const _PokemonImage({required this.url});
+  const _PokemonImage({required this.url, this.boxSize = 68.0});
 
   final String? url;
-
-  static const _box = 68.0;
-  static const _image = 64.0;
+  final double boxSize;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final url = this.url;
+    final imageSize = boxSize - 4;
     final retryTick = ref.watch(imageRetryRickProvider);
-    final decodeSize = (_image * MediaQuery.devicePixelRatioOf(context))
+    final decodeSize = (imageSize * MediaQuery.devicePixelRatioOf(context))
         .round();
 
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      width: _box,
-      height: _box,
+      width: boxSize,
+      height: boxSize,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: isDark
@@ -178,8 +300,8 @@ class _PokemonImage extends ConsumerWidget {
               key: ValueKey(retryTick),
               imageUrl: url,
               cacheManager: PokemonImageCache.instance,
-              width: _image,
-              height: _image,
+              width: imageSize,
+              height: imageSize,
               fit: BoxFit.contain,
               memCacheWidth: decodeSize,
               placeholder: (context, url) => _imageLoading,

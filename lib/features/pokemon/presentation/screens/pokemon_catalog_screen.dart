@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/core/presentation/responsive/breakpoints.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
@@ -180,20 +181,55 @@ class _CatalogList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView.builder(
-        padding: _listPadding,
-        itemCount: pokemon.length,
-        itemBuilder: (context, index) => Padding(
-          padding: const EdgeInsets.only(bottom: 9),
-          child: PokemonListTile(
-            pokemon: pokemon[index],
-            onTap: () => context.go(AppRoutes.catalogDetail(pokemon[index].id)),
-            trailing: FavoriteButton(pokemonId: pokemon[index].id),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = catalogColumnsForWidth(constraints.maxWidth);
+
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: CustomScrollView(
+            key: const PageStorageKey<String>('catalog_scroll'),
+            slivers: [
+              SliverPadding(
+                padding: _listPadding,
+                sliver: columns == 1
+                    ? SliverList.separated(
+                        itemCount: pokemon.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 9),
+                        itemBuilder: (context, index) => PokemonListTile(
+                          pokemon: pokemon[index],
+                          onTap: () => context.go(
+                            AppRoutes.catalogDetail(pokemon[index].id),
+                          ),
+                          trailing: FavoriteButton(
+                            pokemonId: pokemon[index].id,
+                          ),
+                        ),
+                      )
+                    : SliverGrid.builder(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          mainAxisExtent: 198,
+                        ),
+                        itemCount: pokemon.length,
+                        itemBuilder: (context, index) => PokemonListTile(
+                          pokemon: pokemon[index],
+                          grid: true,
+                          onTap: () => context.go(
+                            AppRoutes.catalogDetail(pokemon[index].id),
+                          ),
+                          trailing: FavoriteButton(
+                            pokemonId: pokemon[index].id,
+                          ),
+                        ),
+                      ),
+              ),
+            ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
