@@ -41,24 +41,29 @@ class PokemonCatalogScreen extends ConsumerWidget {
     final state = ref.watch(catalogStateProvider);
     final retryButton = _RetryButton(onPressed: () => refreshCatalog(ref));
 
-    return PokedexScaffold(
-      appBar: _buildAppBar(),
-      body: switch (state) {
-        CatalogLoading() => const _SkeletonList(),
-        CatalogLoaded(:final pokemon, :final syncing, :final partialProgress) =>
-          _CatalogList(
-            pokemon: pokemon,
-            syncing: syncing,
-            partialProgress: partialProgress,
-            onRefresh: () async => refreshCatalog(ref),
-          ),
-        CatalogNoResults(:final partialProgress) => Column(
-          children: [
-            const CatalogFilterBar(),
-            if (partialProgress != null)
-              CatalogPartialBanner(progress: partialProgress),
-            Expanded(
-              child: _MessageView(
+    final Widget body;
+    if (state is CatalogLoaded || state is CatalogNoResults) {
+      final partialProgress = switch (state) {
+        CatalogLoaded(:final partialProgress) => partialProgress,
+        CatalogNoResults(:final partialProgress) => partialProgress,
+        _ => null,
+      };
+      final syncing = state is CatalogLoaded ? state.syncing : null;
+
+      body = Column(
+        children: [
+          if (syncing != null) _SyncBanner(syncing: syncing),
+          const CatalogFilterBar(key: ValueKey('catalog_filter_bar')),
+          if (partialProgress != null)
+            CatalogPartialBanner(progress: partialProgress),
+          Expanded(
+            child: switch (state) {
+              CatalogLoaded(:final pokemon, :final syncing) => _CatalogList(
+                pokemon: pokemon,
+                syncing: syncing,
+                onRefresh: () async => refreshCatalog(ref),
+              ),
+              CatalogNoResults() => _MessageView(
                 tone: _emptyTone,
                 icon: Icons.search_off,
                 label: 'Sin resultados',
@@ -83,9 +88,14 @@ class PokemonCatalogScreen extends ConsumerWidget {
                   label: const Text('Limpiar filtros'),
                 ),
               ),
-            ),
-          ],
-        ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
+        ],
+      );
+    } else {
+      body = switch (state) {
+        CatalogLoading() => const _SkeletonList(),
         CatalogEmpty(offline: true) => _MessageView(
           tone: _emptyTone,
           icon: Icons.cloud_off,
@@ -115,8 +125,11 @@ class PokemonCatalogScreen extends ConsumerWidget {
               'No se ha descargado ningún dato todavía.',
           action: retryButton,
         ),
-      },
-    );
+        CatalogLoaded() || CatalogNoResults() => const SizedBox.shrink(),
+      };
+    }
+
+    return PokedexScaffold(appBar: _buildAppBar(), body: body);
   }
 }
 
@@ -163,53 +176,35 @@ class _CatalogList extends StatelessWidget {
   const _CatalogList({
     required this.pokemon,
     required this.syncing,
-    required this.partialProgress,
     required this.onRefresh,
   });
 
   final List<Pokemon> pokemon;
   final SyncInProgress? syncing;
-  final ({int synced, int total})? partialProgress;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final syncing = this.syncing;
-    final partialProgress = this.partialProgress;
 
-    return Column(
-      children: [
-        if (syncing != null) _SyncBanner(syncing: syncing),
-        const CatalogFilterBar(),
-        if (partialProgress != null)
-          CatalogPartialBanner(progress: partialProgress),
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: onRefresh,
-            child: ListView.builder(
-              padding: _listPadding,
-              itemCount: pokemon.length + 1,
-              itemBuilder: (context, index) => index == 0
-                  ? _ListHeading(
-                      count: pokemon.length,
-                      loading: syncing != null,
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.only(bottom: 9),
-                      child: PokemonListTile(
-                        pokemon: pokemon[index - 1],
-                        onTap: () => context.go(
-                          AppRoutes.catalogDetail(pokemon[index - 1].id),
-                        ),
-                        trailing: FavoriteButton(
-                          pokemonId: pokemon[index - 1].id,
-                        ),
-                      ),
-                    ),
-            ),
-          ),
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView.builder(
+        padding: _listPadding,
+        itemCount: pokemon.length + 1,
+        itemBuilder: (context, index) => index == 0
+            ? _ListHeading(count: pokemon.length, loading: syncing != null)
+            : Padding(
+                padding: const EdgeInsets.only(bottom: 9),
+                child: PokemonListTile(
+                  pokemon: pokemon[index - 1],
+                  onTap: () => context.go(
+                    AppRoutes.catalogDetail(pokemon[index - 1].id),
+                  ),
+                  trailing: FavoriteButton(pokemonId: pokemon[index - 1].id),
+                ),
+              ),
+      ),
     );
   }
 }

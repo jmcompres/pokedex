@@ -62,18 +62,19 @@ CatalogState resolveCatalogState(
           ? (synced: sync.synced, total: sync.total!)
           : null);
 
-  return switch (catalog) {
-    AsyncData(:final value) when value.isNotEmpty => CatalogLoaded(
-      value,
-      syncing: sync is SyncInProgress ? sync : null,
-      partialProgress: effectivePartial,
-    ),
-
-    AsyncData() when hasActiveFilters => CatalogNoResults(
-      partialProgress: effectivePartial,
-    ),
-
-    AsyncData() => switch (sync) {
+  if (catalog.hasValue) {
+    final value = catalog.value!;
+    if (value.isNotEmpty) {
+      return CatalogLoaded(
+        value,
+        syncing: sync is SyncInProgress ? sync : null,
+        partialProgress: effectivePartial,
+      );
+    }
+    if (hasActiveFilters) {
+      return CatalogNoResults(partialProgress: effectivePartial);
+    }
+    return switch (sync) {
       SyncFailed(failure: NetworkFailure()) ||
       SyncWaitingRetry() => const CatalogEmpty(offline: true),
       SyncFailed(:final failure) =>
@@ -88,12 +89,13 @@ CatalogState resolveCatalogState(
         availability == ServiceAvailability.offline
             ? const CatalogEmpty(offline: true)
             : const CatalogLoading(),
-    },
+    };
+  }
 
+  return switch (catalog) {
     AsyncError(:final error) => CatalogError(
       CacheFailure(debugMessage: '$error'),
     ),
-
     _ => const CatalogLoading(),
   };
 }
