@@ -57,6 +57,9 @@ al abrir un detalle, al iniciar, al reconectar y cada 2 minutos (PS-12).
   conexión.
 - **Favoritos** que funcionan sin conexión: se marcan desde el catálogo o el detalle, se
   ven en su propia pestaña y el cambio aparece al instante en todas las vistas.
+- **Pokémon Card compartible**: desde el detalle se genera una tarjeta con la imagen, el
+  nombre, el número, los tipos y las estadísticas, y se comparte como imagen PNG con la
+  hoja de compartir del sistema. Funciona sin conexión si la imagen está en la caché.
 
 ## 2. Requisitos de ejecución
 
@@ -102,6 +105,7 @@ flutter test
 | `go_router` | Navegación | Rutas declarativas, listas para las pantallas de la entrega final (detalle, favoritos, trivia). |
 | `connectivity_plus` | Detectar cambios de la interfaz de red | Avisa al instante cuando se pierde o recupera la red. Como tener Wi-Fi no garantiza que la API responda, se combina con una verificación real de la API. Ver [ADR-0006](docs/adr/0006-disponibilidad-real-del-servicio.md). |
 | `cached_network_image` + `flutter_cache_manager` | Caché de imágenes en disco y memoria | Guarda las imágenes ya descargadas y las sirve sin conexión, con límite de espacio y limpieza automática. Ver [ADR-0004](docs/adr/0004-cache-de-imagenes.md). |
+| `share_plus` | Hoja de compartir del sistema | Compartir es una función del sistema operativo (en Android, un `Intent.ACTION_SEND` con un `FileProvider` para que otra app lea el archivo), y Flutter no la trae. Es el *plugin* de Flutter Community Plus, mantenido y el más usado, y funciona en Android, iOS, web y escritorio. Permite compartir bytes en memoria (`XFile.fromData`) sin escribir el archivo a mano, con nombre y texto. No requirió cambios en la configuración de Android. |
 | `equatable` | Igualdad por valor | Las entidades y estados se comparan por contenido, sin escribir `==` y `hashCode` a mano. |
 | `material_ui` | Widgets de Material Design 3 | Desde Flutter 3.50, los widgets de Material están en este paquete en lugar de `package:flutter/material.dart`, que quedó obsoleto. |
 | `flutter_lints` + `riverpod_lint` *(dev)* | Análisis estático | Reglas de estilo y errores comunes de Riverpod. La CI falla ante cualquier aviso. |
@@ -468,6 +472,25 @@ ver la lista funcionan igual con o sin conexión (OF-07, PA-06).
 - **Separación (PS-11):** `PokemonDao` (la sincronización) no declara la tabla `favorite`,
   así que no puede escribirla. La clave foránea no tiene borrado en cascada.
 
+### Pokémon Card compartible (RF-COM-01, RF-DET-10)
+
+El botón **Compartir** del detalle abre una vista previa con la tarjeta y el botón
+**Compartir imagen**.
+
+- **Diseño fijo:** `PokemonCard` mide siempre 360 × 504 píxeles lógicos, con su propio
+  estilo de texto y sin escalar la letra del sistema, así que se dibuja igual en cualquier
+  pantalla. En pantallas estrechas la vista previa la reduce con un `FittedBox`, sin
+  cambiar su tamaño lógico.
+- **Imagen sin red:** antes de dibujarla se busca el *artwork* y el *sprite* en la caché de
+  imágenes; solo si no están se intenta descargarlos (con un tope de 8 s). Si no hay
+  ninguno, la tarjeta usa el icono de respaldo.
+- **Captura:** `RepaintBoundary.toImage(pixelRatio: 3)` genera un PNG de **1080 × 1512**
+  píxeles, el mismo en cualquier teléfono, porque la captura ignora la escala de la vista
+  previa.
+- **Compartir:** `share_plus` con los bytes en memoria, el nombre `pokemon-<id>.png` y un
+  texto que describe la tarjeta (nombre, número, tipos y total de estadísticas). Ese mismo
+  texto es la descripción de la tarjeta para TalkBack.
+
 ## 11. Gestión de conectividad
 
 `ServiceAvailabilityMonitor` combina dos señales, porque **tener red no significa que la API
@@ -550,6 +573,13 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
   muchas imágenes, la caché puede expulsar las de un favorito antiguo; sin conexión se
   mostraría el icono de reemplazo. Una mejora sería una caché aparte, sin límite, para
   los favoritos.
+- La Pokémon Card usa siempre la apariencia normal, aunque en el detalle se esté viendo
+  la *shiny*.
+- La lógica que elige la imagen de la tarjeta (caché, red o respaldo) se comprobó a mano:
+  probarla de forma automática exigiría imitar `BaseCacheManager`, cuyo tipo `File`
+  pertenece a un paquete que no es dependencia directa del proyecto.
+- Los PNG que `share_plus` escribe para compartir quedan en la caché temporal de la app;
+  el sistema los limpia cuando necesita espacio.
 
 ## 14. Decisiones de arquitectura (ADR)
 
