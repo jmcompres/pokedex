@@ -11,6 +11,8 @@ import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/catalog_filter_bar.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
 
 const _buttonBlue = Color(0xFF344E7D);
@@ -190,7 +192,15 @@ class _CatalogList extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 9),
           child: PokemonListTile(
             pokemon: pokemon[index],
-            onTap: () => context.go(AppRoutes.catalogDetail(pokemon[index].id)),
+            heroTag: pokemonArtworkHeroTag(
+              DetailOrigin.catalog,
+              pokemon[index].id,
+            ),
+            onTap: () {
+              final selected = pokemon[index];
+              warmUpArtwork(context, selected.images);
+              context.go(AppRoutes.catalogDetail(selected.id), extra: selected);
+            },
             trailing: FavoriteButton(pokemonId: pokemon[index].id),
           ),
         ),

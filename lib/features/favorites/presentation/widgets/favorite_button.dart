@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/features/favorites/presentation/controllers/favorites_controller.dart';
 
 class FavoriteButton extends ConsumerWidget {
@@ -31,7 +32,7 @@ class FavoriteButton extends ConsumerWidget {
         onPressed: onToggle,
         constraints: const BoxConstraints.tightFor(width: 48, height: 48),
         icon: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
+          duration: motionDuration(context, const Duration(milliseconds: 250)),
           switchInCurve: Curves.easeOutBack,
           transitionBuilder: (child, animation) =>
               ScaleTransition(scale: animation, child: child),

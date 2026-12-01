@@ -15,6 +15,8 @@ import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_moves_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/screens/pokemon_detail_screen.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
 import '../../../helpers/in_memory_favorites_repository.dart';
 
@@ -51,7 +53,11 @@ const _bulbasaur = PokemonDetail(
   versionGroups: [],
 );
 
-Future<void> _pumpScreen(WidgetTester tester, PokemonDetailState state) async {
+Future<void> _pumpScreen(
+  WidgetTester tester,
+  PokemonDetailState state, {
+  Pokemon? initialPokemon,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -67,7 +73,13 @@ Future<void> _pumpScreen(WidgetTester tester, PokemonDetailState state) async {
           InMemoryFavoritesRepository(),
         ),
       ],
-      child: const MaterialApp(home: PokemonDetailScreen(pokemonId: 1)),
+      child: MaterialApp(
+        home: PokemonDetailScreen(
+          pokemonId: 1,
+          origin: DetailOrigin.catalog,
+          initialPokemon: initialPokemon,
+        ),
+      ),
     ),
   );
   await tester.pump();
@@ -122,5 +134,96 @@ void main() {
     );
 
     expect(find.text('No se pudo cargar el detalle'), findsOneWidget);
+  });
+
+  group('Hero y animaciones (RF-COM-02, RF-COM-03)', () {
+    final tag = pokemonArtworkHeroTag(DetailOrigin.catalog, 1);
+    Finder heroConTag() =>
+        find.byWidgetPredicate((w) => w is Hero && w.tag == tag);
+
+    testWidgets(
+      'mientras carga, con el Pokémon del catálogo, ya está el Hero',
+      (tester) async {
+        await _pumpScreen(
+          tester,
+          const DetailLoading(),
+          initialPokemon: _bulbasaur.pokemon,
+        );
+
+        expect(heroConTag(), findsOneWidget);
+        expect(find.text('Bulbasaur'), findsWidgets); // título y cabecera
+        expect(find.bySemanticsLabel('Cargando Pokémon'), findsOneWidget);
+      },
+    );
+
+    testWidgets('mientras carga, sin el Pokémon del catálogo, no hay Hero', (
+      tester,
+    ) async {
+      await _pumpScreen(tester, const DetailLoading());
+
+      expect(find.byType(Hero), findsNothing);
+    });
+
+    testWidgets('la cabecera no se recrea cuando llegan los datos', (
+      tester,
+    ) async {
+      await _pumpScreen(
+        tester,
+        const DetailLoading(),
+        initialPokemon: _bulbasaur.pokemon,
+      );
+      final antes = tester.element(heroConTag());
+
+      await _pumpScreen(
+        tester,
+        const DetailLoaded(_bulbasaur),
+        initialPokemon: _bulbasaur.pokemon,
+      );
+
+      expect(tester.element(heroConTag()), same(antes));
+      expect(find.text('Total: 318'), findsOneWidget);
+    });
+
+    testWidgets('los chips de tipo aparecen con animación', (tester) async {
+      await _pumpScreen(tester, const DetailLoaded(_bulbasaur));
+      Opacity opacidad() => tester.widget<Opacity>(
+        find
+            .ancestor(
+              of: find.byType(TypeChip).first,
+              matching: find.byType(Opacity),
+            )
+            .first,
+      );
+
+      expect(opacidad().opacity, lessThan(1));
+      await tester.pumpAndSettle();
+      expect(opacidad().opacity, 1);
+    });
+
+    testWidgets('con animaciones reducidas: chips al instante y sin Hero', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+
+      await _pumpScreen(tester, const DetailLoaded(_bulbasaur));
+
+      final opacidad = tester.widget<Opacity>(
+        find
+            .ancestor(
+              of: find.byType(TypeChip).first,
+              matching: find.byType(Opacity),
+            )
+            .first,
+      );
+      expect(opacidad.opacity, 1);
+      expect(
+        find.byWidgetPredicate((w) => w is HeroMode && !w.enabled),
+        findsOneWidget,
+      );
+    });
   });
 }

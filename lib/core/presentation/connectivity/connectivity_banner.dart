@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner_state.dart';
+import 'package:pokedex/core/presentation/motion.dart';
 
 class ConnectivityBanner extends ConsumerWidget {
   const ConnectivityBanner({super.key, this.compact = false});
@@ -81,7 +82,7 @@ class ConnectivityBanner extends ConsumerWidget {
           );
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
+      duration: motionDuration(context, const Duration(milliseconds: 250)),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       child: Semantics(
