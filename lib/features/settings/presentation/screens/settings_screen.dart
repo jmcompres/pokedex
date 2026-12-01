@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/network/api_outage_simulator.dart';
 import 'package:pokedex/core/network/network_providers.dart';
-import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/features/settings/domain/entities/app_settings.dart';
+import 'package:pokedex/features/settings/presentation/providers/language_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key, this.debugModeOverride});
@@ -17,30 +19,22 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showDebugTools = debugModeOverride ?? kDebugMode;
-
-    if (!showDebugTools) {
-      return const PokedexScaffold(
-        title: 'Ajustes',
-        body: PlaceholderView(
-          icon: Icons.settings_outlined,
-          title: 'Ajustes en implementación',
-          message: 'Los ajustes aparecerán aquí.',
-        ),
-      );
-    }
-
-    final isSimulated = ref.watch(simulateApiOutageProvider);
+    final l10n = AppLocalizations.of(context);
+    final selectedLanguage = ref.watch(appLanguageProvider);
+    final isSimulated = showDebugTools
+        ? ref.watch(simulateApiOutageProvider)
+        : false;
 
     return PokedexScaffold(
-      title: 'Ajustes',
+      title: l10n?.navSettings ?? 'Ajustes',
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 4, bottom: 8),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
-              'Herramientas de depuración',
-              style: TextStyle(
+              l10n?.settingsLanguageSection ?? 'Idioma',
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF475569),
@@ -48,29 +42,65 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           Card(
-            child: SwitchListTile(
-              key: const Key('simulate_api_outage_switch'),
-              title: const Text('Simular API caída'),
-              subtitle: const Text(
-                'Mantiene la red activa, pero bloquea consultas GraphQL y health checks',
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: SegmentedButton<AppLanguage>(
+                key: const Key('settings_language_selector'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment<AppLanguage>(
+                    value: AppLanguage.system,
+                    label: Text(l10n?.settingsLanguageSystem ?? 'Sistema'),
+                  ),
+                  ButtonSegment<AppLanguage>(
+                    value: AppLanguage.es,
+                    label: Text(l10n?.settingsLanguageSpanish ?? 'Español'),
+                  ),
+                  ButtonSegment<AppLanguage>(
+                    value: AppLanguage.en,
+                    label: Text(l10n?.settingsLanguageEnglish ?? 'Inglés'),
+                  ),
+                ],
+                selected: {selectedLanguage},
+                onSelectionChanged: (selection) {
+                  if (selection.isEmpty) return;
+                  unawaited(setAppLanguage(ref, selection.first));
+                },
               ),
-              value: isSimulated,
-              onChanged: (value) {
-                ref
-                    .read(simulateApiOutageProvider.notifier)
-                    .setSimulated(value);
-                unawaited(
-                  ref.read(serviceAvailabilityMonitorProvider).recheck(),
-                );
-              },
             ),
           ),
-          const SizedBox(height: 24),
-          const PlaceholderView(
-            icon: Icons.settings_outlined,
-            title: 'Ajustes en implementación',
-            message: 'Las preferencias de idioma y tema aparecerán aquí.',
-          ),
+          if (showDebugTools) ...[
+            const SizedBox(height: 20),
+            const Padding(
+              padding: EdgeInsets.only(left: 4, bottom: 8),
+              child: Text(
+                'Herramientas de depuración',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF475569),
+                ),
+              ),
+            ),
+            Card(
+              child: SwitchListTile(
+                key: const Key('simulate_api_outage_switch'),
+                title: const Text('Simular API caída'),
+                subtitle: const Text(
+                  'Mantiene la red activa, pero bloquea consultas GraphQL y health checks',
+                ),
+                value: isSimulated,
+                onChanged: (value) {
+                  ref
+                      .read(simulateApiOutageProvider.notifier)
+                      .setSimulated(value);
+                  unawaited(
+                    ref.read(serviceAvailabilityMonitorProvider).recheck(),
+                  );
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );
