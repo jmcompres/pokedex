@@ -6,6 +6,7 @@ class PokedexScaffold extends StatelessWidget {
     super.key,
     this.title,
     this.titleWidget,
+    this.toolbarHeight,
     this.appBar,
     this.actions,
     required this.body,
@@ -13,6 +14,7 @@ class PokedexScaffold extends StatelessWidget {
 
   final String? title;
   final Widget? titleWidget;
+  final double? toolbarHeight;
   final PreferredSizeWidget? appBar;
   final List<Widget>? actions;
   final Widget body;
@@ -26,6 +28,8 @@ class PokedexScaffold extends StatelessWidget {
       appBar:
           appBar ??
           AppBar(
+            toolbarHeight: toolbarHeight,
+            titleSpacing: 12,
             backgroundColor: const Color(0xFF1F2B42),
             foregroundColor: Colors.white,
             surfaceTintColor: Colors.transparent,
@@ -34,7 +38,7 @@ class PokedexScaffold extends StatelessWidget {
             actions: [
               if (actions != null) ...actions!,
               const Padding(
-                padding: EdgeInsets.only(right: 12),
+                padding: EdgeInsets.only(right: 10),
                 child: Center(child: ConnectivityBanner(compact: true)),
               ),
             ],

@@ -251,7 +251,8 @@ void main() {
         await tester.tap(clearButton);
         await tester.pumpAndSettle();
 
-        expect(find.text('4 especies'), findsOneWidget);
+        expect(find.text('SIN RESULTADOS'), findsNothing);
+        expect(find.byType(PokemonListTile), findsNWidgets(4));
       },
     );
   });

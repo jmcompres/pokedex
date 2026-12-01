@@ -107,10 +107,10 @@ class _CompactConnectivityPill extends StatelessWidget {
     return Tooltip(
       message: '${copy.title} · ${copy.subtitle}',
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 168),
+        constraints: const BoxConstraints(maxWidth: 152),
         child: Container(
           key: const Key('connectivity_compact_pill'),
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
           decoration: BoxDecoration(
             color: style.backgroundColor,
             borderRadius: const BorderRadius.all(Radius.circular(12)),
@@ -120,8 +120,8 @@ class _CompactConnectivityPill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Icon(style.icon, size: 14, color: style.foregroundColor),
-              const SizedBox(width: 6),
+              Icon(style.icon, size: 13, color: style.foregroundColor),
+              const SizedBox(width: 5),
               Flexible(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -133,7 +133,7 @@ class _CompactConnectivityPill extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: style.foregroundColor,
-                        fontSize: 10.5,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                         height: 1.15,
                       ),
