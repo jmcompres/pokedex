@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
@@ -15,6 +16,7 @@ import 'package:pokedex/features/pokemon/domain/usecases/calculate_type_matchups
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_detail_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/pokemon_moves_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/screens/pokemon_detail_screen.dart';
+import 'package:pokedex/features/pokemon/presentation/theme/type_colors.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_artwork_hero.dart';
 import 'package:pokedex/features/pokemon/presentation/widgets/type_chip.dart';
 
@@ -56,12 +58,15 @@ const _bulbasaur = PokemonDetail(
 Future<void> _pumpScreen(
   WidgetTester tester,
   PokemonDetailState state, {
+  int pokemonId = 1,
+  ThemeMode themeMode = ThemeMode.light,
   Pokemon? initialPokemon,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
+      key: ValueKey('$pokemonId-${themeMode.name}'),
       overrides: [
-        pokemonDetailStateProvider(1).overrideWithValue(state),
+        pokemonDetailStateProvider(pokemonId).overrideWithValue(state),
         serviceAvailabilityProvider.overrideWithValue(
           ServiceAvailability.online,
         ),
@@ -74,8 +79,12 @@ Future<void> _pumpScreen(
         ),
       ],
       child: MaterialApp(
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
         home: PokemonDetailScreen(
-          pokemonId: 1,
+          key: ValueKey(pokemonId),
+          pokemonId: pokemonId,
           origin: DetailOrigin.catalog,
           initialPokemon: initialPokemon,
         ),
@@ -136,6 +145,97 @@ void main() {
     expect(find.text('No se pudo cargar el detalle'), findsOneWidget);
   });
 
+  testWidgets(
+    'PFL-32 (RF-CAT-06): muestra 2 columnas en pantalla ancha y 1 columna en móvil',
+    (tester) async {
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      tester.view.physicalSize = const Size(390, 844);
+      await _pumpScreen(tester, const DetailLoaded(_bulbasaur));
+      expect(find.byKey(const Key('detail_two_column_layout')), findsNothing);
+
+      tester.view.physicalSize = const Size(1000, 800);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('detail_two_column_layout')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'PFL-32 (RF-CAT-07): aplica color dinámico distinto según el tipo principal en claro y oscuro',
+    (tester) async {
+      const charmander = PokemonDetail(
+        pokemon: Pokemon(
+          id: 4,
+          speciesId: 4,
+          name: 'charmander',
+          speciesName: 'charmander',
+          isDefault: true,
+          types: [_fire],
+          baseStats: BaseStats(
+            hp: 39,
+            attack: 52,
+            defense: 43,
+            specialAttack: 60,
+            specialDefense: 50,
+            speed: 65,
+          ),
+          images: PokemonImages(),
+        ),
+        height: 6,
+        weight: 85,
+        abilities: [],
+        moves: [],
+        evolutionChain: [],
+        evolutions: [],
+        eggGroups: [],
+        varieties: [],
+        versionGroups: [],
+      );
+
+      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+        final brightness = mode == ThemeMode.dark
+            ? Brightness.dark
+            : Brightness.light;
+
+        await _pumpScreen(
+          tester,
+          const DetailLoaded(_bulbasaur),
+          pokemonId: 1,
+          themeMode: mode,
+        );
+        final grassHeader = tester
+            .widget<AppBar>(find.byType(AppBar))
+            .backgroundColor;
+
+        await _pumpScreen(
+          tester,
+          const DetailLoaded(charmander),
+          pokemonId: 4,
+          themeMode: mode,
+        );
+        final fireHeader = tester
+            .widget<AppBar>(find.byType(AppBar))
+            .backgroundColor;
+
+        expect(grassHeader, isNot(fireHeader));
+        expect(
+          grassHeader,
+          AppTheme.forTypeSeed(
+            typeSeedColorOf('grass'),
+            brightness: brightness,
+          ).extension<PokedexPalette>()!.headerBackground,
+        );
+        expect(
+          fireHeader,
+          AppTheme.forTypeSeed(
+            typeSeedColorOf('fire'),
+            brightness: brightness,
+          ).extension<PokedexPalette>()!.headerBackground,
+        );
+      }
+    },
+  );
   group('Hero y animaciones (RF-COM-02, RF-COM-03)', () {
     final tag = pokemonArtworkHeroTag(DetailOrigin.catalog, 1);
     Finder heroConTag() =>

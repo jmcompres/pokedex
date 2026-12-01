@@ -1,16 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
 import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
-
-const _barBackground = Color(0xFFFFFFFF);
-const _barBorder = Color(0xFFE2E6EE);
-const _accentNavy = Color(0xFF274C7F);
-const _chipBackground = Color(0xFFF3F6FA);
 
 class CatalogFilterBar extends ConsumerStatefulWidget {
   const CatalogFilterBar({super.key});
@@ -51,7 +47,7 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.pokedexPalette.cardBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -67,13 +63,15 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
 
     final query = ref.watch(catalogQueryProvider);
     final activeFilterCount = query.typeIds.length + query.generationIds.length;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: const BoxDecoration(
-        color: _barBackground,
-        border: Border(bottom: BorderSide(color: _barBorder)),
+      decoration: BoxDecoration(
+        color: palette.cardBackground,
+        border: Border(bottom: BorderSide(color: palette.cardBorder)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -89,14 +87,11 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
             },
             decoration: InputDecoration(
               hintText: 'Buscar Pokémon por nombre...',
-              hintStyle: const TextStyle(
-                color: Color(0xFF7B8499),
-                fontSize: 13,
-              ),
-              prefixIcon: const Icon(
+              hintStyle: TextStyle(color: palette.mutedText, fontSize: 13),
+              prefixIcon: Icon(
                 Icons.search,
                 size: 20,
-                color: Color(0xFF5A657D),
+                color: colorScheme.onSurfaceVariant,
               ),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
@@ -113,13 +108,17 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                     )
                   : null,
               filled: true,
-              fillColor: _chipBackground,
+              fillColor: colorScheme.surfaceContainer,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 10,
               ),
               border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
                 borderSide: BorderSide.none,
               ),
@@ -180,12 +179,25 @@ class CatalogPartialBanner extends StatelessWidget {
         ? (progress.synced / progress.total).clamp(0.0, 1.0)
         : null;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF2E220D) : const Color(0xFFFFF8E7);
+    final borderColor = isDark
+        ? const Color(0xFF664B1C)
+        : const Color(0xFFF3DFB3);
+    final fgColor = isDark ? const Color(0xFFFCD34D) : const Color(0xFF7A4100);
+    final progressColor = isDark
+        ? const Color(0xFFF59E0B)
+        : const Color(0xFFD97706);
+    final progressBg = isDark
+        ? const Color(0xFF453314)
+        : const Color(0xFFFDE68A);
+
     return Container(
       key: const Key('catalog_partial_banner'),
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Color(0xFFFFF8E7),
-        border: Border(bottom: BorderSide(color: Color(0xFFF3DFB3))),
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(bottom: BorderSide(color: borderColor)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -197,14 +209,14 @@ class CatalogPartialBanner extends StatelessWidget {
                 Icon(
                   isSyncing ? Icons.sync : Icons.info_outline,
                   size: 15,
-                  color: const Color(0xFF7A4100),
+                  color: fgColor,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
-                    style: const TextStyle(
-                      color: Color(0xFF7A4100),
+                    style: TextStyle(
+                      color: fgColor,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -217,8 +229,8 @@ class CatalogPartialBanner extends StatelessWidget {
             LinearProgressIndicator(
               value: ratio,
               minHeight: 3,
-              color: const Color(0xFFD97706),
-              backgroundColor: const Color(0xFFFDE68A),
+              color: progressColor,
+              backgroundColor: progressBg,
             ),
         ],
       ),
@@ -242,9 +254,15 @@ class _ActionChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = highlighted ? const Color(0xFFE7EFFA) : _chipBackground;
-    final border = highlighted ? _accentNavy : const Color(0xFFD5DCE8);
-    final fg = highlighted ? _accentNavy : const Color(0xFF3A4458);
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final bg = highlighted
+        ? colorScheme.primaryContainer
+        : colorScheme.surfaceContainer;
+    final border = highlighted ? colorScheme.primary : palette.cardBorder;
+    final fg = highlighted
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurfaceVariant;
 
     return Material(
       color: bg,
@@ -334,12 +352,18 @@ class _SortMenuButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
     final isCustomSort =
         query.sortField != CatalogSortField.number ||
         query.sortDirection != SortDirection.asc;
-    final bg = isCustomSort ? const Color(0xFFE7EFFA) : _chipBackground;
-    final border = isCustomSort ? _accentNavy : const Color(0xFFD5DCE8);
-    final fg = isCustomSort ? _accentNavy : const Color(0xFF3A4458);
+    final bg = isCustomSort
+        ? colorScheme.primaryContainer
+        : colorScheme.surfaceContainer;
+    final border = isCustomSort ? colorScheme.primary : palette.cardBorder;
+    final fg = isCustomSort
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurfaceVariant;
 
     return PopupMenuButton<_SortOption>(
       key: const Key('catalog_sort_button'),
@@ -364,8 +388,8 @@ class _SortMenuButton extends ConsumerWidget {
                   color:
                       query.sortField == option.field &&
                           query.sortDirection == option.direction
-                      ? _accentNavy
-                      : const Color(0xFF7B8499),
+                      ? colorScheme.primary
+                      : palette.mutedText,
                 ),
                 const SizedBox(width: 10),
                 Flexible(
@@ -428,6 +452,8 @@ class _FiltersBottomSheet extends ConsumerWidget {
     final types = ref.watch(availableTypesProvider).value ?? const [];
     final generations =
         ref.watch(availableGenerationsProvider).value ?? const [];
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
 
     return SafeArea(
       child: DraggableScrollableSheet(
@@ -442,13 +468,13 @@ class _FiltersBottomSheet extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 14, 12, 8),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Filtrar catálogo',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1F2B42),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -463,9 +489,6 @@ class _FiltersBottomSheet extends ConsumerWidget {
                       ),
                     FilledButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _accentNavy,
-                      ),
                       child: const Text('Listo'),
                     ),
                   ],
@@ -479,21 +502,21 @@ class _FiltersBottomSheet extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Tipos',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF3A4458),
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 8),
                       if (types.isEmpty)
-                        const Text(
+                        Text(
                           'Aún no hay tipos descargados.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF7B8499),
+                            color: palette.mutedText,
                           ),
                         )
                       else
@@ -514,21 +537,21 @@ class _FiltersBottomSheet extends ConsumerWidget {
                           ],
                         ),
                       const SizedBox(height: 18),
-                      const Text(
+                      Text(
                         'Generación',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF3A4458),
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 8),
                       if (generations.isEmpty)
-                        const Text(
+                        Text(
                           'Aún no hay generaciones descargadas.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF7B8499),
+                            color: palette.mutedText,
                           ),
                         )
                       else

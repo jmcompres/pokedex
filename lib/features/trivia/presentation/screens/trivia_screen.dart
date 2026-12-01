@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_candidate.dart';
@@ -15,9 +16,6 @@ import 'package:pokedex/features/trivia/presentation/widgets/trivia_insufficient
 import 'package:pokedex/features/trivia/presentation/widgets/trivia_ranking_view.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/trivia_result_view.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/trivia_silhouette_image.dart';
-
-const _navy = Color(0xFF1F2B42);
-const _buttonBlue = Color(0xFF344E7D);
 
 enum _TriviaSection { play, ranking, achievements }
 
@@ -61,8 +59,8 @@ class _TriviaScreenState extends ConsumerState<TriviaScreen> {
               const SizedBox(height: 12),
               Text(
                 l10n.triviaPreparing,
-                style: const TextStyle(
-                  color: Color(0xFF51647F),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 13.5,
                 ),
               ),
@@ -137,12 +135,13 @@ class _TriviaSectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final palette = context.pokedexPalette;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E6EE))),
+      decoration: BoxDecoration(
+        color: palette.cardBackground,
+        border: Border(bottom: BorderSide(color: palette.cardBorder)),
       ),
       child: Row(
         children: [
@@ -197,8 +196,9 @@ class _SectionTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? _buttonBlue : const Color(0xFFF3F6FA);
-    final fg = selected ? Colors.white : const Color(0xFF3A4458);
+    final colorScheme = Theme.of(context).colorScheme;
+    final bg = selected ? colorScheme.primary : colorScheme.surfaceContainer;
+    final fg = selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
 
     return Material(
       color: bg,
@@ -241,6 +241,8 @@ class _TriviaReadyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -252,33 +254,33 @@ class _TriviaReadyView extends StatelessWidget {
               Container(
                 width: 78,
                 height: 78,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE7EFFA),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.quiz_outlined,
                   size: 40,
-                  color: _buttonBlue,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 l10n.triviaReadyTitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: _navy,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 l10n.triviaReadyAvailableCount(availableCount),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
-                  color: Color(0xFF475569),
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 18),
@@ -286,9 +288,9 @@ class _TriviaReadyView extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: palette.cardBackground,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(color: palette.cardBorder),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +324,7 @@ class _TriviaReadyView extends StatelessWidget {
                 key: const Key('trivia_start_button'),
                 onPressed: onStart,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _buttonBlue,
+                  backgroundColor: palette.accentButton,
                   minimumSize: const Size(220, 48),
                 ),
                 icon: const Icon(Icons.play_arrow, size: 22),
@@ -344,17 +346,18 @@ class _RuleLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Icon(icon, size: 18, color: _buttonBlue),
+        Icon(icon, size: 18, color: colorScheme.primary),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF334155),
+              color: colorScheme.onSurface,
             ),
           ),
         ),
@@ -372,11 +375,18 @@ class _TriviaPlayingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final formattedScore = NumberFormat.decimalPattern(localeName)
         .format(state.score);
     final isUrgent = state.remainingSeconds <= 5;
-    final timerColor = isUrgent ? const Color(0xFFDC2626) : _buttonBlue;
+    final timerColor = isUrgent
+        ? (isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626))
+        : colorScheme.primary;
+    final timerBg = isUrgent
+        ? (isDark ? const Color(0xFF3F1515) : const Color(0xFFFEE2E2))
+        : colorScheme.primaryContainer;
     final timerProgress =
         (state.remainingSeconds / TriviaRules.secondsPerQuestion).clamp(
           0.0,
@@ -395,27 +405,25 @@ class _TriviaPlayingView extends StatelessWidget {
                 state.totalQuestions,
               ),
               key: const Key('trivia_question_counter'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: _navy,
+                color: colorScheme.onSurface,
               ),
             ),
             Text(
               l10n.triviaPointsValue(formattedScore),
               key: const Key('trivia_score_text'),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: _buttonBlue,
+                color: colorScheme.primary,
               ),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: isUrgent
-                    ? const Color(0xFFFEE2E2)
-                    : const Color(0xFFE7EFFA),
+                color: timerBg,
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Row(
@@ -443,7 +451,7 @@ class _TriviaPlayingView extends StatelessWidget {
           child: LinearProgressIndicator(
             value: timerProgress,
             minHeight: 6,
-            backgroundColor: const Color(0xFFE2E8F0),
+            backgroundColor: colorScheme.surfaceContainerHighest,
             valueColor: AlwaysStoppedAnimation<Color>(timerColor),
           ),
         ),
@@ -528,21 +536,24 @@ class _OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color background = Colors.white;
-    Color border = const Color(0xFFCBD5E1);
-    Color foreground = _navy;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    Color background = palette.cardBackground;
+    Color border = palette.cardBorder;
+    Color foreground = colorScheme.onSurface;
     IconData? trailingIcon;
 
     if (isRevealed) {
       if (isTarget) {
-        background = const Color(0xFFDCFCE7);
-        border = const Color(0xFF16A34A);
-        foreground = const Color(0xFF14532D);
+        background = isDark ? const Color(0xFF0F2E1E) : const Color(0xFFDCFCE7);
+        border = isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
+        foreground = isDark ? const Color(0xFF86EFAC) : const Color(0xFF14532D);
         trailingIcon = Icons.check_circle;
       } else if (isSelected) {
-        background = const Color(0xFFFEE2E2);
-        border = const Color(0xFFDC2626);
-        foreground = const Color(0xFF7F1D1D);
+        background = isDark ? const Color(0xFF3F1515) : const Color(0xFFFEE2E2);
+        border = isDark ? const Color(0xFFEF4444) : const Color(0xFFDC2626);
+        foreground = isDark ? const Color(0xFFFCA5A5) : const Color(0xFF7F1D1D);
         trailingIcon = Icons.cancel;
       }
     }

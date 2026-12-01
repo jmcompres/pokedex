@@ -2,12 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/presentation/controllers/trivia_controller.dart';
 import 'package:pokedex/features/trivia/presentation/l10n/achievement_l10n.dart';
-
-const _navy = Color(0xFF1F2B42);
-const _buttonBlue = Color(0xFF344E7D);
 
 class TriviaAchievementsView extends ConsumerWidget {
   const TriviaAchievementsView({super.key});
@@ -15,6 +13,8 @@ class TriviaAchievementsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
     final unlockedAsync = ref.watch(unlockedAchievementsProvider);
 
     return unlockedAsync.when(
@@ -25,7 +25,7 @@ class TriviaAchievementsView extends ConsumerWidget {
           child: Text(
             l10n.triviaAchievementsError,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF64748B)),
+            style: TextStyle(color: palette.mutedText),
           ),
         ),
       ),
@@ -43,9 +43,9 @@ class TriviaAchievementsView extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: palette.cardBackground,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: palette.cardBorder),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,10 +53,10 @@ class TriviaAchievementsView extends ConsumerWidget {
                   Text(
                     l10n.triviaAchievementsSummary(unlockedCount, total),
                     key: const Key('trivia_achievements_summary'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: _navy,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -65,9 +65,9 @@ class TriviaAchievementsView extends ConsumerWidget {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 8,
-                      backgroundColor: const Color(0xFFE2E8F0),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        _buttonBlue,
+                      backgroundColor: colorScheme.surfaceContainerHighest,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        colorScheme.primary,
                       ),
                     ),
                   ),
@@ -98,6 +98,9 @@ class _AchievementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final isUnlocked = unlockedAt != null;
 
@@ -105,10 +108,12 @@ class _AchievementCard extends StatelessWidget {
       key: Key('achievement_card_${achievement.key}'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isUnlocked ? Colors.white : const Color(0xFFF1F5F9),
+        color: isUnlocked
+            ? palette.cardBackground
+            : colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: isUnlocked ? const Color(0xFFF59E0B) : const Color(0xFFCBD5E1),
+          color: isUnlocked ? const Color(0xFFF59E0B) : palette.cardBorder,
           width: isUnlocked ? 1.5 : 1,
         ),
       ),
@@ -120,16 +125,16 @@ class _AchievementCard extends StatelessWidget {
             height: 44,
             decoration: BoxDecoration(
               color: isUnlocked
-                  ? const Color(0xFFFEF3C7)
-                  : const Color(0xFFE2E8F0),
+                  ? (isDark ? const Color(0xFF453314) : const Color(0xFFFEF3C7))
+                  : colorScheme.surfaceContainerHighest,
               shape: BoxShape.circle,
             ),
             child: Icon(
               isUnlocked ? Icons.emoji_events : Icons.lock_outline,
               size: 22,
               color: isUnlocked
-                  ? const Color(0xFFB45309)
-                  : const Color(0xFF64748B),
+                  ? (isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309))
+                  : palette.mutedText,
             ),
           ),
           const SizedBox(width: 12),
@@ -145,7 +150,9 @@ class _AchievementCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: isUnlocked ? _navy : const Color(0xFF475569),
+                          color: isUnlocked
+                              ? colorScheme.onSurface
+                              : colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -156,8 +163,10 @@ class _AchievementCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isUnlocked
-                            ? const Color(0xFFDCFCE7)
-                            : const Color(0xFFE2E8F0),
+                            ? (isDark
+                                  ? const Color(0xFF0F2E1E)
+                                  : const Color(0xFFDCFCE7))
+                            : colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -168,8 +177,10 @@ class _AchievementCard extends StatelessWidget {
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           color: isUnlocked
-                              ? const Color(0xFF166534)
-                              : const Color(0xFF475569),
+                              ? (isDark
+                                    ? const Color(0xFF86EFAC)
+                                    : const Color(0xFF166534))
+                              : colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -185,8 +196,8 @@ class _AchievementCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12.5,
                     color: isUnlocked
-                        ? const Color(0xFF475569)
-                        : const Color(0xFF64748B),
+                        ? colorScheme.onSurfaceVariant
+                        : palette.mutedText,
                   ),
                 ),
                 if (unlockedAt != null) ...[
@@ -195,10 +206,12 @@ class _AchievementCard extends StatelessWidget {
                     l10n.triviaAchievementUnlockedOn(
                       DateFormat.yMd(localeName).format(unlockedAt!),
                     ),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF92400E),
+                      color: isDark
+                          ? const Color(0xFFFCD34D)
+                          : const Color(0xFF92400E),
                     ),
                   ),
                 ],

@@ -9,6 +9,7 @@ import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/features/settings/domain/entities/app_settings.dart';
 import 'package:pokedex/features/settings/presentation/providers/language_provider.dart';
+import 'package:pokedex/features/settings/presentation/providers/theme_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key, this.debugModeOverride});
@@ -20,10 +21,16 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final showDebugTools = debugModeOverride ?? kDebugMode;
     final l10n = AppLocalizations.of(context);
+    final selectedTheme = ref.watch(appThemeModeProvider);
     final selectedLanguage = ref.watch(appLanguageProvider);
     final isSimulated = showDebugTools
         ? ref.watch(simulateApiOutageProvider)
         : false;
+    final sectionHeaderStyle = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     return PokedexScaffold(
       title: l10n?.navSettings ?? 'Ajustes',
@@ -33,12 +40,44 @@ class SettingsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
-              l10n?.settingsLanguageSection ?? 'Idioma',
-              style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF475569),
+              l10n?.settingsThemeSection ?? 'Tema',
+              style: sectionHeaderStyle,
+            ),
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: SegmentedButton<AppThemeMode>(
+                key: const Key('settings_theme_selector'),
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment<AppThemeMode>(
+                    value: AppThemeMode.system,
+                    label: Text(l10n?.settingsThemeSystem ?? 'Sistema'),
+                  ),
+                  ButtonSegment<AppThemeMode>(
+                    value: AppThemeMode.light,
+                    label: Text(l10n?.settingsThemeLight ?? 'Claro'),
+                  ),
+                  ButtonSegment<AppThemeMode>(
+                    value: AppThemeMode.dark,
+                    label: Text(l10n?.settingsThemeDark ?? 'Oscuro'),
+                  ),
+                ],
+                selected: {selectedTheme},
+                onSelectionChanged: (selection) {
+                  if (selection.isEmpty) return;
+                  unawaited(setAppThemeMode(ref, selection.first));
+                },
               ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              l10n?.settingsLanguageSection ?? 'Idioma',
+              style: sectionHeaderStyle,
             ),
           ),
           Card(
@@ -75,11 +114,7 @@ class SettingsScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(
                 l10n?.settingsDebugSection ?? 'Herramientas de depuración',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF475569),
-                ),
+                style: sectionHeaderStyle,
               ),
             ),
             Card(

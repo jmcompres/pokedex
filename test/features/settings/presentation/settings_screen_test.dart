@@ -187,5 +187,51 @@ void main() {
         expect(saved, AppLanguage.en);
       },
     );
+
+    testWidgets(
+      'cambiar el selector de tema guarda Oscuro/Claro en SettingsRepository (PFL-32)',
+      (tester) async {
+        final settingsRepo = InMemorySettingsRepository();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              settingsRepositoryProvider.overrideWithValue(settingsRepo),
+              serviceAvailabilityProvider.overrideWithValue(
+                ServiceAvailability.online,
+              ),
+              globalSyncStatusProvider.overrideWithValue(const SyncIdle()),
+              globalLastSyncProvider.overrideWithValue(null),
+            ],
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(debugModeOverride: false),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byKey(const Key('settings_theme_selector')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Oscuro'));
+        await tester.pumpAndSettle();
+        expect(
+          await settingsRepo.watch(Preferences.theme).first,
+          AppThemeMode.dark,
+        );
+
+        await tester.tap(find.text('Claro'));
+        await tester.pumpAndSettle();
+        expect(
+          await settingsRepo.watch(Preferences.theme).first,
+          AppThemeMode.light,
+        );
+      },
+    );
   });
 }

@@ -128,6 +128,30 @@ abstract class AppLocalizations {
   /// **'Ajustes'**
   String get navSettings;
 
+  /// No description provided for @settingsThemeSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeSection;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get settingsThemeDark;
+
   /// No description provided for @settingsLanguageSection.
   ///
   /// In es, this message translates to:

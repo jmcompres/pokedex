@@ -41,7 +41,7 @@ class _Branch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const methodColor = Color(0xFF555E6D);
+    final methodColor = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Padding(
       padding: EdgeInsets.only(left: depth == 0 ? 0 : 20),
@@ -54,7 +54,7 @@ class _Branch extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    const WidgetSpan(
+                    WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
                       child: Icon(
                         Icons.subdirectory_arrow_right,
@@ -66,7 +66,7 @@ class _Branch extends StatelessWidget {
                     TextSpan(text: evolutionMethodText(node.steps)),
                   ],
                 ),
-                style: const TextStyle(fontSize: 13, color: methodColor),
+                style: TextStyle(fontSize: 13, color: methodColor),
               ),
             ),
           _SpeciesTile(
@@ -110,7 +110,12 @@ class _SpeciesTile extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(number, style: const TextStyle(color: Color(0xFF818A9A))),
+                Text(
+                  number,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   name,

@@ -62,7 +62,9 @@ class MovesHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 '$count ${count == 1 ? 'movimiento' : 'movimientos'}',
-                style: const TextStyle(color: Color(0xFF555E6D)),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             SegmentedButton(
@@ -150,9 +152,9 @@ class MoveTile extends StatelessWidget {
                     detalles,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF555E6D),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
