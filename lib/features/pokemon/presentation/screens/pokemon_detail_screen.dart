@@ -161,7 +161,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       types.isEmpty ? 'normal' : types.first.name,
       brightness: Theme.of(context).brightness,
     );
-    
+
     final header = SliverToBoxAdapter(
       child: Container(
         color: colors.background,
@@ -289,7 +289,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                         ),
                       ],
                       _StatsSection(
-                       stats: detail.pokemon.baseStats,
+                        stats: detail.pokemon.baseStats,
                         color: colors.text,
                       ),
                       _MetadataSection(detail: detail),
