@@ -19,6 +19,7 @@ analyzer:
     - ios/**
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - "lib/app/l10n/generated/**"
   errors:
     invalid_annotation_target: ignore
     missing_required_param: error

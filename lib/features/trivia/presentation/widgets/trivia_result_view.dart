@@ -1,4 +1,6 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/achievement_unlock_banner.dart';
@@ -27,6 +29,10 @@ class TriviaResultView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final localeName = Localizations.localeOf(context).toLanguageTag();
+    final formattedScore = NumberFormat.decimalPattern(localeName)
+        .format(result.score);
     final accuracyPercent = result.totalQuestions > 0
         ? ((result.correctAnswers / result.totalQuestions) * 100).round()
         : 0;
@@ -59,10 +65,10 @@ class TriviaResultView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text(
-                '¡Partida finalizada!',
-                key: Key('trivia_result_title'),
-                style: TextStyle(
+              Text(
+                l10n.triviaResultTitle,
+                key: const Key('trivia_result_title'),
+                style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF1F2B42),
@@ -70,7 +76,7 @@ class TriviaResultView extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Precisión del $accuracyPercent %',
+                l10n.triviaResultAccuracy(accuracyPercent),
                 style: const TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
@@ -82,15 +88,15 @@ class TriviaResultView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Puntuación',
-                      value: '${result.score}',
+                      label: l10n.triviaResultScoreLabel,
+                      value: formattedScore,
                       valueKey: const Key('trivia_result_score'),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _StatCard(
-                      label: 'Aciertos',
+                      label: l10n.triviaResultCorrectLabel,
                       value:
                           '${result.correctAnswers}/${result.totalQuestions}',
                       valueKey: const Key('trivia_result_correct'),
@@ -99,8 +105,8 @@ class TriviaResultView extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _StatCard(
-                      label: 'Tiempo',
-                      value: _formatElapsed(result.totalElapsedSeconds),
+                      label: l10n.triviaResultTimeLabel,
+                      value: _formatElapsed(l10n, result.totalElapsedSeconds),
                       valueKey: const Key('trivia_result_time'),
                     ),
                   ),
@@ -108,18 +114,18 @@ class TriviaResultView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               if (isSaving)
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
-                      'Guardando resultado...',
-                      style: TextStyle(
+                      l10n.triviaResultSaving,
+                      style: const TextStyle(
                         fontSize: 12.5,
                         color: Color(0xFF64748B),
                       ),
@@ -127,24 +133,27 @@ class TriviaResultView extends StatelessWidget {
                   ],
                 )
               else if (saveError != null)
-                const Text(
-                  'No se pudo guardar el resultado en la base local.',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFFB91C1C)),
+                Text(
+                  l10n.triviaResultSaveError,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: Color(0xFFB91C1C),
+                  ),
                 )
               else
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.check_circle_outline,
                       size: 16,
                       color: Color(0xFF15803D),
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Text(
-                      'Resultado guardado localmente',
-                      key: Key('trivia_result_saved_label'),
-                      style: TextStyle(
+                      l10n.triviaResultSaved,
+                      key: const Key('trivia_result_saved_label'),
+                      style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF15803D),
@@ -161,7 +170,7 @@ class TriviaResultView extends StatelessWidget {
                   minimumSize: const Size(200, 48),
                 ),
                 icon: const Icon(Icons.replay, size: 19),
-                label: const Text('Jugar de nuevo'),
+                label: Text(l10n.triviaPlayAgain),
               ),
               if (onViewRanking != null || onViewAchievements != null) ...[
                 const SizedBox(height: 12),
@@ -175,14 +184,14 @@ class TriviaResultView extends StatelessWidget {
                         key: const Key('trivia_result_ranking_button'),
                         onPressed: onViewRanking,
                         icon: const Icon(Icons.leaderboard_outlined, size: 18),
-                        label: const Text('Ver ranking'),
+                        label: Text(l10n.triviaViewRanking),
                       ),
                     if (onViewAchievements != null)
                       OutlinedButton.icon(
                         key: const Key('trivia_result_achievements_button'),
                         onPressed: onViewAchievements,
                         icon: const Icon(Icons.emoji_events_outlined, size: 18),
-                        label: const Text('Ver logros'),
+                        label: Text(l10n.triviaViewAchievements),
                       ),
                   ],
                 ),
@@ -194,11 +203,14 @@ class TriviaResultView extends StatelessWidget {
     );
   }
 
-  String _formatElapsed(int totalSeconds) {
+  String _formatElapsed(AppLocalizations l10n, int totalSeconds) {
     final minutes = totalSeconds ~/ 60;
     final seconds = totalSeconds % 60;
-    if (minutes == 0) return '${seconds}s';
-    return '${minutes}m ${seconds.toString().padLeft(2, '0')}s';
+    if (minutes == 0) return l10n.triviaElapsedSeconds(seconds);
+    return l10n.triviaElapsedMinutesSeconds(
+      minutes,
+      seconds.toString().padLeft(2, '0'),
+    );
   }
 }
 

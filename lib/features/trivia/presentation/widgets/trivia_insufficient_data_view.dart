@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 
 const _buttonBlue = Color(0xFF344E7D);
 
@@ -20,17 +21,14 @@ class TriviaInsufficientDataView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final progress = requiredCount > 0
         ? (availableCount / requiredCount).clamp(0.0, 1.0)
         : 0.0;
 
     final message = isOffline
-        ? 'Estás sin conexión y solo hay $availableCount de $requiredCount '
-              'Pokémon con imagen guardada en caché. Conéctate a Internet y '
-              'explora el catálogo para guardar más imágenes antes de jugar offline.'
-        : 'Se necesitan al menos $requiredCount Pokémon con imagen disponible '
-              'en caché para iniciar la trivia (actualmente hay $availableCount). '
-              'Abre el catálogo para sincronizar más Pokémon o vuelve a intentarlo.';
+        ? l10n.triviaInsufficientOfflineMessage(availableCount, requiredCount)
+        : l10n.triviaInsufficientOnlineMessage(availableCount, requiredCount);
 
     return Center(
       child: SingleChildScrollView(
@@ -54,11 +52,11 @@ class TriviaInsufficientDataView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Datos insuficientes para la trivia',
-                key: Key('trivia_insufficient_title'),
+              Text(
+                l10n.triviaInsufficientTitle,
+                key: const Key('trivia_insufficient_title'),
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 19,
                   fontWeight: FontWeight.w700,
                   color: Color(0xFF1F2B42),
@@ -86,7 +84,7 @@ class TriviaInsufficientDataView extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '$availableCount / $requiredCount Pokémon disponibles en caché',
+                l10n.triviaInsufficientProgress(availableCount, requiredCount),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -107,7 +105,7 @@ class TriviaInsufficientDataView extends StatelessWidget {
                       minimumSize: const Size(48, 46),
                     ),
                     icon: const Icon(Icons.catching_pokemon, size: 18),
-                    label: const Text('Ir al catálogo'),
+                    label: Text(l10n.triviaGoToCatalog),
                   ),
                   OutlinedButton.icon(
                     key: const Key('trivia_retry_button'),
@@ -116,7 +114,7 @@ class TriviaInsufficientDataView extends StatelessWidget {
                       minimumSize: const Size(48, 46),
                     ),
                     icon: const Icon(Icons.refresh, size: 18),
-                    label: const Text('Reintentar'),
+                    label: Text(l10n.triviaRetry),
                   ),
                 ],
               ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/bootstrap/bootstrap.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/router/app_router.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
@@ -41,7 +42,12 @@ Future<FakePokemonRepository> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp.router(routerConfig: container.read(routerProvider)),
+      child: MaterialApp.router(
+        locale: const Locale('es'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: container.read(routerProvider),
+      ),
     ),
   );
   return fakeRepo;

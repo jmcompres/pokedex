@@ -46,6 +46,9 @@ dependencies:
   connectivity_plus: ^7.3.2
   cached_network_image: ^4.0.7
   flutter_cache_manager: ^3.5.0
+  flutter_localizations:
+    sdk: flutter
+  intl: any
   share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
@@ -71,6 +74,7 @@ flutter:
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
+  generate: true
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
