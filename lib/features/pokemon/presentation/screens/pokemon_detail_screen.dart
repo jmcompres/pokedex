@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
+import 'package:pokedex/core/presentation/responsive/breakpoints.dart';
 import 'package:pokedex/features/favorites/presentation/widgets/favorite_button.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
@@ -41,7 +43,7 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
       _ => 'Pokémon #${_selecteId.toString().padLeft(4, '0')}',
     };
 
-    return PokedexScaffold(
+    final scaffold = PokedexScaffold(
       title: title,
       actions: [
         if (state is DetailLoaded) ...[
@@ -86,6 +88,17 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
         ),
       },
     );
+
+    if (state is! DetailLoaded) return scaffold;
+
+    final types = state.detail.pokemon.types;
+    final primaryType = types.isEmpty ? 'normal' : types.first.name;
+    final dynamicTheme = AppTheme.forTypeSeed(
+      typeSeedColorOf(primaryType),
+      brightness: Theme.of(context).brightness,
+    );
+
+    return Theme(data: dynamicTheme, child: scaffold);
   }
 }
 
@@ -142,99 +155,177 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       _ => const <int, PokemonType>{},
     };
 
-    return RefreshIndicator(
-      onRefresh: widget.onRefresh,
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Container(
-              color: colors.background,
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              child: _IdentifyHeader(detail: detail),
+    final movesSlivers = <Widget>[
+      if (!detail.isDownloaded)
+        const _SliverMessage('Pendiente de descarga')
+      else if (versionGroup == null)
+        const _SliverMessage('Este Pokémon no tiene movimientos registrados.')
+      else ...[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverToBoxAdapter(
+            child: MovesHeader(
+              versionGroups: detail.versionGroups,
+              selectedVersionGroup: versionGroup,
+              onVersionGroupChanged: (id) => setPreferredVersionGroup(ref, id),
+              method: _method,
+              onMethodChanged: (m) => setState(() => _method = m),
+              sort: _sort,
+              onSortChanged: (s) => setState(() => _sort = s),
+              count: moves.length,
             ),
           ),
-
+        ),
+        if (moves.isEmpty)
+          const _SliverMessage('Sin movimientos con este método en este juego.')
+        else
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (detail.varieties.length > 1) ...[
-                    const _SectionTitle('Formas'),
-                    _VarietiesSelector(
-                      varieties: detail.varieties,
-                      selectedId: detail.pokemon.id,
-                      onSelected: widget.onVarietySelected,
-                    ),
-                  ],
-                  _StatsSection(
-                    stats: detail.pokemon.baseStats,
-                    color: colors.text,
-                  ),
-                  const _SectionTitle('Habilidades'),
-                  AbilitiesSection(detail: detail),
-                  _MatchupsSection(matchups: widget.matchups),
-                  const _SectionTitle('Evoluciones'),
-                  EvolutionSection(detail: detail),
-                  _MetadataSection(detail: detail),
-                  if (detail.versionGroups.isNotEmpty) ...[
-                    const _SectionTitle('Juegos'),
-                    _GamesSection(versionGroups: detail.versionGroups),
-                  ],
-                  const _SectionTitle('Movimientos'),
-                ],
-              ),
+            sliver: SliverList.builder(
+              itemCount: moves.length,
+              itemBuilder: (context, index) {
+                final move = moves[index];
+                return MoveTile(
+                  move: move,
+                  type: typesById[move.typeId],
+                  showLevel: _method == MoveMethodFilter.levelUp,
+                );
+              },
             ),
           ),
+      ],
+    ];
 
-          if (!detail.isDownloaded)
-            const _SliverMessage('Pendiente de descarga')
-          else if (versionGroup == null)
-            const _SliverMessage(
-              'Este Pokémon no tiene movimientos registrados.',
-            )
-          else ...[
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverToBoxAdapter(
-                child: MovesHeader(
-                  versionGroups: detail.versionGroups,
-                  selectedVersionGroup: versionGroup,
-                  onVersionGroupChanged: (id) =>
-                      setPreferredVersionGroup(ref, id),
-                  method: _method,
-                  onMethodChanged: (m) => setState(() => _method = m),
-                  sort: _sort,
-                  onSortChanged: (s) => setState(() => _sort = s),
-                  count: moves.length,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= kDetailTwoColumnBreakpoint) {
+          return Row(
+            key: const Key('detail_two_column_layout'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 5,
+                child: SingleChildScrollView(
+                  key: const PageStorageKey<String>('detail_left_scroll'),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 8, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: colors.background,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                        child: _IdentifyHeader(detail: detail),
+                      ),
+                      if (detail.varieties.length > 1) ...[
+                        const _SectionTitle('Formas'),
+                        _VarietiesSelector(
+                          varieties: detail.varieties,
+                          selectedId: detail.pokemon.id,
+                          onSelected: widget.onVarietySelected,
+                        ),
+                      ],
+                      _StatsSection(
+                        stats: detail.pokemon.baseStats,
+                        color: colors.text,
+                      ),
+                      _MetadataSection(detail: detail),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            if (moves.isEmpty)
-              const _SliverMessage(
-                'Sin movimientos con este método en este juego.',
-              )
-            else
+              Expanded(
+                flex: 6,
+                child: RefreshIndicator(
+                  onRefresh: widget.onRefresh,
+                  child: CustomScrollView(
+                    key: const PageStorageKey<String>('detail_right_scroll'),
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const _SectionTitle('Habilidades'),
+                              AbilitiesSection(detail: detail),
+                              _MatchupsSection(matchups: widget.matchups),
+                              const _SectionTitle('Evoluciones'),
+                              EvolutionSection(detail: detail),
+                              if (detail.versionGroups.isNotEmpty) ...[
+                                const _SectionTitle('Juegos'),
+                                _GamesSection(
+                                  versionGroups: detail.versionGroups,
+                                ),
+                              ],
+                              const _SectionTitle('Movimientos'),
+                            ],
+                          ),
+                        ),
+                      ),
+                      ...movesSlivers,
+                      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return RefreshIndicator(
+          onRefresh: widget.onRefresh,
+          child: CustomScrollView(
+            key: const PageStorageKey<String>('detail_single_scroll'),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Container(
+                  color: colors.background,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  child: _IdentifyHeader(detail: detail),
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverList.builder(
-                  itemCount: moves.length,
-                  itemBuilder: (context, index) {
-                    final move = moves[index];
-                    return MoveTile(
-                      move: move,
-                      type: typesById[move.typeId],
-                      showLevel: _method == MoveMethodFilter.levelUp,
-                    );
-                  },
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (detail.varieties.length > 1) ...[
+                        const _SectionTitle('Formas'),
+                        _VarietiesSelector(
+                          varieties: detail.varieties,
+                          selectedId: detail.pokemon.id,
+                          onSelected: widget.onVarietySelected,
+                        ),
+                      ],
+                      _StatsSection(
+                        stats: detail.pokemon.baseStats,
+                        color: colors.text,
+                      ),
+                      const _SectionTitle('Habilidades'),
+                      AbilitiesSection(detail: detail),
+                      _MatchupsSection(matchups: widget.matchups),
+                      const _SectionTitle('Evoluciones'),
+                      EvolutionSection(detail: detail),
+                      _MetadataSection(detail: detail),
+                      if (detail.versionGroups.isNotEmpty) ...[
+                        const _SectionTitle('Juegos'),
+                        _GamesSection(versionGroups: detail.versionGroups),
+                      ],
+                      const _SectionTitle('Movimientos'),
+                    ],
+                  ),
                 ),
               ),
-          ],
-
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-        ],
-      ),
+              ...movesSlivers,
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            ],
+          ),
+        );
+      },
     );
   }
 }
