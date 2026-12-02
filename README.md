@@ -28,7 +28,7 @@ base actualizada.
 9. [Estrategia de sincronización](#9-estrategia-de-sincronización)
 10. [Persistencia local](#10-persistencia-local)
 11. [Gestión de conectividad](#11-gestión-de-conectividad)
-12. [Funcionalidades adicionales](#12-funcionalidades-adicionales)
+12. [Funcionalidades implementadas](#12-funcionalidades-implementadas)
 13. [Limitaciones conocidas](#13-limitaciones-conocidas)
 14. [Decisiones de arquitectura (ADR)](#14-decisiones-de-arquitectura-adr)
 15. [Uso de IA y código de terceros](#15-uso-de-ia-y-código-de-terceros)
@@ -515,6 +515,103 @@ un Pokémon y un favorito y verifica que siguen ahí después de migrar. Se ejec
 **Datos del usuario (PS-11):** las tablas de `tables/user/` (favoritos, trivia, logros y
 preferencias) solo las escriben sus repositorios. La sincronización del catálogo nunca las toca.
 
+## 11. Gestión de conectividad
+
+`ServiceAvailabilityMonitor` combina dos señales, porque **tener red no significa que la API
+responda**:
+
+1. `connectivity_plus` informa si hay una interfaz de red activa (Wi-Fi, datos).
+2. Un *health check* GraphQL (`query { __typename }`, con 4 s de tiempo límite) comprueba que
+   PokeAPI responde de verdad (IND-02).
+
+```mermaid
+stateDiagram-v2
+    [*] --> verifying
+    verifying --> online: health check OK (dispara el refresco si venía de offline/caída)
+    verifying --> serviceUnavailable: health check falla
+    verifying --> offline: no hay red
+    online --> offline: se pierde la red (tras 1,5 s)
+    online --> verifying: fallo de sync (recheck)
+    online --> serviceUnavailable: comprobación periódica silenciosa falla (cada 3 min)
+    serviceUnavailable --> offline: se pierde la red (tras 1,5 s)
+    serviceUnavailable --> verifying: recheck manual o simulación (PA-08)
+    serviceUnavailable --> online: comprobación periódica silenciosa OK (cada 30 s), dispara el refresco
+    offline --> verifying: vuelve la red
+```
+
+- **Sin parpadeos (IND-06).** La pérdida de red espera 1,5 s antes de mostrarse. Si la red
+  vuelve antes, el indicador no cambia.
+- **Reconexión (OF-11, OF-12).** Al pasar de *Offline* o *Servicio no disponible* a *Online*,
+  el monitor dispara el refresco Online-Preferred del catálogo (`refresh()`, conectado en
+  `bootstrap.dart`).
+- **Comprobación periódica según el estado (IND-03).** Con la red activa, el temporizador
+  del monitor despierta cada **30 s** (`periodicCheckInterval`). En *Servicio no disponible*
+  comprueba en cada turno, para notar rápido cuando vuelve la API. En *Online* solo comprueba
+  si pasaron **3 min** desde la última comprobación (`onlineCheckInterval`), por el límite de
+  llamadas de PokeAPI. Esta comprobación es **silenciosa**: no pasa por *Verificando*, así
+  que el indicador solo cambia si el estado cambia (IND-06). Además,
+  `CatalogSyncCoordinator` y `CatalogVerifier` piden un `recheck()` si una petición falla
+  teniendo red (`onSyncFailed`, `onFailed`), así que una caída se detecta en ese momento.
+- **Simulación de API caída en modo debug (PA-08).** Cuando `kDebugMode` es `true`, la pestaña
+  **Ajustes** muestra el interruptor «Simular API caída» (`simulateApiOutageProvider`), que hace
+  fallar tanto `PokeApiGraphQLHealthCheck` como `GraphQLService` (con `ServerFailure` 503) sin
+  desconectar la red del dispositivo. En compilaciones *release* queda oculto automáticamente.
+  Ver [docs/guia-demo.md](docs/guia-demo.md).
+- **Indicador global** (`ConnectivityBanner`). Muestra un estado por vez, con icono, texto y
+  etiqueta para lectores de pantalla (IND-05). Las prioridades: sin red → *Offline*; sync en
+  curso → *Sincronizando* (con "X de Y"); API caída → *Servicio no disponible*; si no →
+  *Online*. La segunda línea muestra la procedencia y la hora de la última sincronización
+  (IND-04): en *Online*, «Datos remotos · actualizado HH:MM» si se confirmaron contra
+  PokeAPI en esta sesión, o «Datos locales · última sincronización HH:MM» si no; sin
+  servicio, siempre «Datos locales».
+
+## 12. Funcionalidades implementadas
+
+Esta sección describe cada funcionalidad de la Pokédex: lo que hace, cómo está construida
+y los requisitos que cubre. Lo que tiene que ver con la sincronización y la conectividad
+está en las secciones 9 y 11.
+
+### Detalle de Pokémon (RF-DET-01 a 10)
+
+Los datos del detalle (habilidades, movimientos, evoluciones, grupos huevo, formas y
+juegos) se descargan **bajo demanda**: al abrir un Pokémon, con la consulta
+`GetPokemonDetail`, y se guardan en la base local con una vigencia de 7 días (PS-02). Sin
+conexión se muestra lo guardado. Lo que nunca se descargó aparece como «Pendiente de
+descarga», y se descarga solo si el servicio vuelve con el detalle abierto.
+
+| Requisito | Qué muestra |
+|---|---|
+| **RF-DET-01** Identidad | Nombre, número de Pokédex nacional, uno o dos tipos e ilustración oficial. Si falta la ilustración se usa el *sprite*, y si falta también, un icono de respaldo. |
+| **RF-DET-02** Estadísticas | Una barra por estadística (PS, Ataque, Defensa, At. Esp., Def. Esp., Velocidad) con su valor y su porcentaje sobre 255, y el total. |
+| **RF-DET-03** Habilidades | Nombre, la marca «Oculta» cuando corresponde y el efecto resumido a 160 caracteres como máximo. |
+| **RF-DET-04** Evoluciones | Árbol con ramas (por ejemplo, Eevee) y el disparador de cada paso: nivel, amistad, objeto, intercambio u hora del día. «No evoluciona» si no tiene. Tocar una evolución abre su detalle. |
+| **RF-DET-05** Movimientos | Por defecto, el juego preferido (que se recuerda entre sesiones) y el método «Nivel». Filtros por método (Nivel, MT, Tutor, Huevo), orden por nivel o por nombre, y lista virtualizada (`SliverList.builder`). |
+| **RF-DET-06** Debilidades | Grupos ×4, ×2, ×½, ×¼ y ×0, calculados con la tabla de efectividades descargada (`CalculateTypeMatchups`). |
+| **RF-DET-07** Metadatos | Altura, peso y grupos huevo. |
+| **RF-DET-08** Formas | Selector cuando la especie tiene varias (formas regionales, Mega…), que cambia la imagen, los tipos y los movimientos. |
+| **RF-DET-09** *Shiny* | Botón para alternar la apariencia variocolor cuando existen sus imágenes. |
+| **RF-DET-10** Acciones | Favorito animado, compartir la Pokémon Card y los juegos en que aparece. |
+
+En pantallas anchas (desde 760 dp) el detalle se muestra en dos columnas. El color de la
+cabecera y de los elementos de la pantalla sale del tipo principal del Pokémon (ver
+«Temas y diseño responsivo»).
+
+### Búsqueda, filtros y orden (RF-CAT-03, RF-FIL-01, RF-FIL-03 a 05)
+
+- **Búsqueda por nombre** con espera de **400 ms** mientras se escribe
+  (`CatalogQueryController`), para no consultar la base en cada letra.
+- **Filtros** por uno o varios tipos y por una o varias generaciones. Cada generación
+  muestra el nombre de su región principal.
+- **Orden** por número, nombre o total de estadísticas base, ascendente o descendente.
+- **Todo es una consulta a la base local** (`PokemonDao.watchCatalog`), con los índices de
+  la sección 10, así que funciona igual sin conexión (RF-FIL-05, PA-05).
+- **Se conserva entre sesiones** (RF-FIL-04): la búsqueda, los filtros y el orden
+  (`CatalogQuery`) se guardan como JSON en `user_setting` cada vez que cambian, y se leen
+  al abrir la app.
+- **Catálogo parcial:** si la descarga del catálogo no ha terminado, un aviso indica
+  cuántos Pokémon hay de cuántos («Catálogo parcial: X de Y descargados»), para que
+  un resultado vacío no parezca definitivo.
+
 ### Favoritos (RF-FAV-01 a 04, OF-07)
 
 `FavoritesRepository` (contrato en `features/favorites/domain`, implementación en
@@ -537,6 +634,28 @@ ver la lista funcionan igual con o sin conexión (OF-07, PA-06).
   *shiny* en la caché de imágenes. Si la descarga falla, el favorito queda guardado igual.
 - **Separación (PS-11):** `PokemonDao` (la sincronización) no declara la tabla `favorite`,
   así que no puede escribirla. La clave foránea no tiene borrado en cascada.
+
+### Trivia «¿Quién es este Pokémon?» (RF-TRV-01 a 06)
+
+Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rules/trivia_scoring.dart`:
+
+- **Duración de partida:** **10 preguntas** por partida sin repetir el Pokémon objetivo (`GenerateTriviaQuestion`), con **4 opciones** distintas (1 correcta + 3 distractores).
+- **Tiempo límite:** **15 segundos** por pregunta; el temporizador vive en `TriviaController` (`NotifierProvider`) para no reiniciarse al rotar el dispositivo.
+- **Puntuación:** **100 puntos base + 10 puntos por cada segundo restante** al acertar (`100` a `250 pts` por pregunta; máximo `2 500 pts`). Respuesta incorrecta o tiempo agotado suman `0` puntos.
+- **Silueta y revelado:** `TriviaSilhouetteImage` aplica un `ColorFiltered` negro (`BlendMode.srcIn`) y revela la imagen original con `AnimatedCrossFade` (`450 ms`) al responder.
+- **Modo offline y umbral mínimo (`OF-09`, `PA-11`, `PA-15`):** solo se eligen Pokémon cuya imagen ya esté en `PokemonImageCache`, exigiendo un mínimo de **20 Pokémon** con imagen disponible. Si hay red, se precargan las imágenes de las siguientes preguntas en segundo plano.  Los disponibles se recalculan cada vez que se entra a la pestaña Trivia, porque las pestañas se mantienen vivas (`StatefulShellRoute.indexedStack`) y desde la última vez pudieron verse más imágenes. Un disponible es la forma por defecto de una especie con su artwork o su sprite en caché: se cuentan Pokémon distintos, no imágenes.
+- **Persistencia histórica:** al finalizar se guardan el resumen en `trivia_result` y las 10 respuestas en `trivia_answer` dentro de una transacción (`trivia_answer.pokemon_id` no tiene FK a `pokemon` para preservar el historial).
+- **Ranking local Top 10 (`RF-TRV-03`, `PFL-28`):** muestra las 10 mejores partidas guardadas en `trivia_result` ordenadas por puntuación descendente (con fecha y aciertos), 100 % sin conexión.
+- **Logros desbloqueables (`RF-TRV-04`, `PFL-28`):** definidos en código mediante `enum Achievement` y evaluados al terminar cada partida con `EvaluateAchievements`. La tabla `achievement_unlocked` solo guarda `achievement_key` y `unlocked_at`. Los logros bloqueados se muestran en gris con icono de candado y su requisito escrito. Ni el ranking ni los logros son tocados por la sincronización ni la restauración del catálogo (`PS-11`).
+
+| Clave (`achievement_key`) | Título | Umbral / Requisito |
+|---|---|---|
+| `first_game` | Primera partida | Completa 1 partida de trivia |
+| `perfect_score` | Maestro Pokédex | Consigue 10/10 aciertos en una partida |
+| `five_games` | Entrenador constante | Juega 5 partidas completas |
+| `streak_five` | Racha imparable | Acierta 5 preguntas seguidas en una partida |
+| `score_1000` | Mil puntos | Acumula 1 000 puntos en total |
+| `score_5000` | Leyenda de la trivia | Acumula 5 000 puntos en total |
 
 ### Pokémon Card compartible (RF-COM-01, RF-DET-10)
 
@@ -635,77 +754,31 @@ indicador de conexión) y después el contenido, como en cualquier app de Androi
 contenido de la trivia cambia sin cambiar de pantalla, Android anuncia el nombre de la
 ventana («Trivia») antes de los avisos de la app.
 
-## 11. Gestión de conectividad
+### Idiomas: español e inglés (RF-TRV-06, RF-COM-05)
 
-`ServiceAvailabilityMonitor` combina dos señales, porque **tener red no significa que la API
-responda**:
+- **Textos de la interfaz** en `lib/app/l10n/app_es.arb` (la plantilla) y `app_en.arb`,
+  generados con `flutter gen-l10n` como la clase `AppLocalizations`.
+- **Selector en Ajustes** (Sistema, Español, English). La elección se guarda en
+  `user_setting` y se aplica al instante, sin reiniciar.
+- **Datos de PokeAPI:** la misma consulta que descarga los datos trae también los nombres
+  en español de tipos, habilidades, movimientos y grupos huevo. La app muestra el del
+  idioma activo y, si falta la traducción, el nombre en inglés.
+- **Fechas y números** con `intl`: la hora de la última sincronización, las fechas del
+  ranking y de los logros, las puntuaciones y los porcentajes de las estadísticas.
 
-1. `connectivity_plus` informa si hay una interfaz de red activa (Wi-Fi, datos).
-2. Un *health check* GraphQL (`query { __typename }`, con 4 s de tiempo límite) comprueba que
-   PokeAPI responde de verdad (IND-02).
+### Temas y diseño responsivo (RF-CAT-06, RF-CAT-07, RF-COM-06, RF-CAT-08)
 
-```mermaid
-stateDiagram-v2
-    [*] --> verifying
-    verifying --> online: health check OK (dispara el refresco si venía de offline/caída)
-    verifying --> serviceUnavailable: health check falla
-    verifying --> offline: no hay red
-    online --> offline: se pierde la red (tras 1,5 s)
-    online --> verifying: fallo de sync (recheck)
-    online --> serviceUnavailable: comprobación periódica silenciosa falla (cada 3 min)
-    serviceUnavailable --> offline: se pierde la red (tras 1,5 s)
-    serviceUnavailable --> verifying: recheck manual o simulación (PA-08)
-    serviceUnavailable --> online: comprobación periódica silenciosa OK (cada 30 s), dispara el refresco
-    offline --> verifying: vuelve la red
-```
-
-- **Sin parpadeos (IND-06).** La pérdida de red espera 1,5 s antes de mostrarse. Si la red
-  vuelve antes, el indicador no cambia.
-- **Reconexión (OF-11, OF-12).** Al pasar de *Offline* o *Servicio no disponible* a *Online*,
-  el monitor dispara el refresco Online-Preferred del catálogo (`refresh()`, conectado en
-  `bootstrap.dart`).
-- **Comprobación periódica según el estado (IND-03).** Con la red activa, el temporizador
-  del monitor despierta cada **30 s** (`periodicCheckInterval`). En *Servicio no disponible*
-  comprueba en cada turno, para notar rápido cuando vuelve la API. En *Online* solo comprueba
-  si pasaron **3 min** desde la última comprobación (`onlineCheckInterval`), por el límite de
-  llamadas de PokeAPI. Esta comprobación es **silenciosa**: no pasa por *Verificando*, así
-  que el indicador solo cambia si el estado cambia (IND-06). Además,
-  `CatalogSyncCoordinator` y `CatalogVerifier` piden un `recheck()` si una petición falla
-  teniendo red (`onSyncFailed`, `onFailed`), así que una caída se detecta en ese momento.
-- **Simulación de API caída en modo debug (PA-08).** Cuando `kDebugMode` es `true`, la pestaña
-  **Ajustes** muestra el interruptor «Simular API caída» (`simulateApiOutageProvider`), que hace
-  fallar tanto `PokeApiGraphQLHealthCheck` como `GraphQLService` (con `ServerFailure` 503) sin
-  desconectar la red del dispositivo. En compilaciones *release* queda oculto automáticamente.
-  Ver [docs/guia-demo.md](docs/guia-demo.md).
-- **Indicador global** (`ConnectivityBanner`). Muestra un estado por vez, con icono, texto y
-  etiqueta para lectores de pantalla (IND-05). Las prioridades: sin red → *Offline*; sync en
-  curso → *Sincronizando* (con "X de Y"); API caída → *Servicio no disponible*; si no →
-  *Online*. La segunda línea muestra la procedencia y la hora de la última sincronización
-  (IND-04): en *Online*, «Datos remotos · actualizado HH:MM» si se confirmaron contra
-  PokeAPI en esta sesión, o «Datos locales · última sincronización HH:MM» si no; sin
-  servicio, siempre «Datos locales».
-
-## 12. Trivia «¿Quién es este Pokémon?» (PFL-27)
-
-Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rules/trivia_scoring.dart`:
-
-- **Duración de partida:** **10 preguntas** por partida sin repetir el Pokémon objetivo (`GenerateTriviaQuestion`), con **4 opciones** distintas (1 correcta + 3 distractores).
-- **Tiempo límite:** **15 segundos** por pregunta; el temporizador vive en `TriviaController` (`NotifierProvider`) para no reiniciarse al rotar el dispositivo.
-- **Puntuación:** **100 puntos base + 10 puntos por cada segundo restante** al acertar (`100` a `250 pts` por pregunta; máximo `2 500 pts`). Respuesta incorrecta o tiempo agotado suman `0` puntos.
-- **Silueta y revelado:** `TriviaSilhouetteImage` aplica un `ColorFiltered` negro (`BlendMode.srcIn`) y revela la imagen original con `AnimatedCrossFade` (`450 ms`) al responder.
-- **Modo offline y umbral mínimo (`OF-09`, `PA-11`, `PA-15`):** solo se eligen Pokémon cuya imagen ya esté en `PokemonImageCache`, exigiendo un mínimo de **20 Pokémon** con imagen disponible. Si hay red, se precargan las imágenes de las siguientes preguntas en segundo plano.  Los disponibles se recalculan cada vez que se entra a la pestaña Trivia, porque las pestañas se mantienen vivas (`StatefulShellRoute.indexedStack`) y desde la última vez pudieron verse más imágenes. Un disponible es la forma por defecto de una especie con su artwork o su sprite en caché: se cuentan Pokémon distintos, no imágenes.
-- **Persistencia histórica:** al finalizar se guardan el resumen en `trivia_result` y las 10 respuestas en `trivia_answer` dentro de una transacción (`trivia_answer.pokemon_id` no tiene FK a `pokemon` para preservar el historial).
-- **Ranking local Top 10 (`RF-TRV-03`, `PFL-28`):** muestra las 10 mejores partidas guardadas en `trivia_result` ordenadas por puntuación descendente (con fecha y aciertos), 100 % sin conexión.
-- **Logros desbloqueables (`RF-TRV-04`, `PFL-28`):** definidos en código mediante `enum Achievement` y evaluados al terminar cada partida con `EvaluateAchievements`. La tabla `achievement_unlocked` solo guarda `achievement_key` y `unlocked_at`. Los logros bloqueados se muestran en gris con icono de candado y su requisito escrito. Ni el ranking ni los logros son tocados por la sincronización ni la restauración del catálogo (`PS-11`).
-
-| Clave (`achievement_key`) | Título | Umbral / Requisito |
-|---|---|---|
-| `first_game` | Primera partida | Completa 1 partida de trivia |
-| `perfect_score` | Maestro Pokédex | Consigue 10/10 aciertos en una partida |
-| `five_games` | Entrenador constante | Juega 5 partidas completas |
-| `streak_five` | Racha imparable | Acierta 5 preguntas seguidas en una partida |
-| `score_1000` | Mil puntos | Acumula 1 000 puntos en total |
-| `score_5000` | Leyenda de la trivia | Acumula 5 000 puntos en total |
+- **Material Design 3**, con tema claro y oscuro (`AppTheme.light` y `AppTheme.dark`). Los
+  colores propios de la app (cabecera, tarjetas, texto secundario) están en una
+  `ThemeExtension` (`PokedexPalette`), para que cada pantalla los pida al tema en vez de
+  fijarlos.
+- **Selector en Ajustes** (Sistema, Claro, Oscuro), guardado en `user_setting`.
+- **Color dinámico (RF-CAT-07):** el detalle toma su paleta del tipo principal del Pokémon
+  (`AppTheme.forTypeSeed`, con `ColorScheme.fromSeed`), en los dos temas.
+- **Diseño responsivo (RF-CAT-06):** el catálogo es una lista en teléfonos y una cuadrícula
+  de 2, 3 o 4 columnas a partir de 600, 840 y 1 200 dp de ancho (`breakpoints.dart`). El
+  detalle pasa a dos columnas desde 760 dp. Al rotar el dispositivo se conserva la
+  posición de la lista.
 
 ## 13. Limitaciones conocidas
 
