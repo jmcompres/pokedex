@@ -16,6 +16,15 @@
   "settingsDebugSection": "Herramientas de depuración",
   "settingsSimulateOutageTitle": "Simular API caída",
   "settingsSimulateOutageSubtitle": "Mantiene la red activa, pero bloquea consultas GraphQL y health checks",
+  "settingsDebugTableCountsTitle": "Conteo de tablas SQLite (PA-13)",
+  "settingsDebugTableCountsSubtitle": "Verifica que las sincronizaciones repetidas no dupliquen filas",
+  "settingsDebugTableCountsRefresh": "Actualizar conteos",
+  "settingsDebugTableCountsError": "Error al leer tablas: {error}",
+  "@settingsDebugTableCountsError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
 
   "connectivityOnline": "Online",
   "connectivityOffline": "Offline",

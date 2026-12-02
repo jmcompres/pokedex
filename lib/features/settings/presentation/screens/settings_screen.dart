@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/core/database/debug_table_counts.dart';
 import 'package:pokedex/core/network/api_outage_simulator.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
@@ -137,7 +138,118 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
             ),
+            const SizedBox(height: 12),
+            const _DebugTableCountsCard(),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DebugTableCountsCard extends ConsumerStatefulWidget {
+  const _DebugTableCountsCard();
+
+  @override
+  ConsumerState<_DebugTableCountsCard> createState() =>
+      _DebugTableCountsCardState();
+}
+
+class _DebugTableCountsCardState extends ConsumerState<_DebugTableCountsCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      key: const Key('debug_table_counts_card'),
+      child: ExpansionTile(
+        key: const Key('debug_table_counts_tile'),
+        title: Text(
+          l10n?.settingsDebugTableCountsTitle ??
+              'Conteo de tablas SQLite (PA-13)',
+        ),
+        subtitle: Text(
+          l10n?.settingsDebugTableCountsSubtitle ??
+              'Verifica que las sincronizaciones repetidas no dupliquen filas',
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+        ),
+        onExpansionChanged: (expanded) {
+          setState(() => _expanded = expanded);
+          if (expanded) {
+            ref.invalidate(debugTableCountsProvider);
+          }
+        },
+        children: [
+          if (_expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final countsAsync = ref.watch(debugTableCountsProvider);
+                  return countsAsync.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                    error: (error, _) => Text(
+                      l10n?.settingsDebugTableCountsError('$error') ??
+                          'Error al leer tablas: $error',
+                      style: TextStyle(color: colorScheme.error, fontSize: 12),
+                    ),
+                    data: (counts) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final entry in counts.entries)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  entry.key,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                                Text(
+                                  '${entry.value}',
+                                  key: Key('debug_count_${entry.key}'),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            key: const Key('debug_refresh_counts_button'),
+                            onPressed: () =>
+                                ref.invalidate(debugTableCountsProvider),
+                            icon: const Icon(Icons.refresh, size: 16),
+                            label: Text(
+                              l10n?.settingsDebugTableCountsRefresh ??
+                                  'Actualizar conteos',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
         ],
       ),
     );

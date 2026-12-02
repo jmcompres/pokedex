@@ -59,6 +59,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keeps network active, but blocks GraphQL queries and health checks';
 
   @override
+  String get settingsDebugTableCountsTitle => 'SQLite table counts (PA-13)';
+
+  @override
+  String get settingsDebugTableCountsSubtitle =>
+      'Verify that repeated syncs do not duplicate rows';
+
+  @override
+  String get settingsDebugTableCountsRefresh => 'Refresh counts';
+
+  @override
+  String settingsDebugTableCountsError(String error) {
+    return 'Failed to read tables: $error';
+  }
+
+  @override
   String get connectivityOnline => 'Online';
 
   @override

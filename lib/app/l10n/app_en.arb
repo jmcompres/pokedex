@@ -16,6 +16,10 @@
   "settingsDebugSection": "Debug tools",
   "settingsSimulateOutageTitle": "Simulate API outage",
   "settingsSimulateOutageSubtitle": "Keeps network active, but blocks GraphQL queries and health checks",
+  "settingsDebugTableCountsTitle": "SQLite table counts (PA-13)",
+  "settingsDebugTableCountsSubtitle": "Verify that repeated syncs do not duplicate rows",
+  "settingsDebugTableCountsRefresh": "Refresh counts",
+  "settingsDebugTableCountsError": "Failed to read tables: {error}",
 
   "connectivityOnline": "Online",
   "connectivityOffline": "Offline",

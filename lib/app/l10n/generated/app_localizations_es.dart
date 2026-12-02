@@ -59,6 +59,21 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mantiene la red activa, pero bloquea consultas GraphQL y health checks';
 
   @override
+  String get settingsDebugTableCountsTitle => 'Conteo de tablas SQLite (PA-13)';
+
+  @override
+  String get settingsDebugTableCountsSubtitle =>
+      'Verifica que las sincronizaciones repetidas no dupliquen filas';
+
+  @override
+  String get settingsDebugTableCountsRefresh => 'Actualizar conteos';
+
+  @override
+  String settingsDebugTableCountsError(String error) {
+    return 'Error al leer tablas: $error';
+  }
+
+  @override
   String get connectivityOnline => 'Online';
 
   @override
