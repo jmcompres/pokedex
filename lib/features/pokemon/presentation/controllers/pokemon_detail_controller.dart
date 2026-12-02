@@ -68,7 +68,20 @@ PokemonDetailState resolvePokemonDetailState({
 final pokemonDetailStreamProvider = StreamProvider.autoDispose
     .family<PokemonDetail?, int>(
       //uno para cada pokemon
-      (ref, id) => ref.watch(pokemonRepositoryProvider).watchPokemonDetail(id),
+      (ref, id) {
+        final repository = ref.watch(pokemonRepositoryProvider);
+
+        ref.listen<ServiceAvailability>(serviceAvailabilityProvider, (
+          previous,
+          next,
+        ) {
+          if (previous != ServiceAvailability.online &&
+              next == ServiceAvailability.online) {
+            unawaited(repository.refreshPokemonDetail(id));
+          }
+        });
+        return repository.watchPokemonDetail(id);
+      },
     );
 
 final typeChartProvider = StreamProvider<TypeChart>(
