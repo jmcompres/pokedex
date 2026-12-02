@@ -40,6 +40,10 @@ class FakeConnectivitySource implements NetworkConnectivitySource {
   Future<void> dispose() async {
     await _controller.close();
   }
+
+  void setConnectionSilently(bool isConnected) {
+    _hasConnection = isConnected;
+  }
 }
 
 class FakeGraphQLHealthCheck implements GraphQLHealthCheck {
@@ -336,6 +340,25 @@ void main() {
 
       await Future<void>.delayed(const Duration(milliseconds: 90));
       expect(fakeHealthCheck.callCount, 0);
+    });
+
+    test('si la red vuelve sin aviso del stream, la verificación periódica sale de offline', () async {
+      fakeConnectivity = FakeConnectivitySource(initialConnection: false);
+      monitor = ServiceAvailabilityMonitor(
+        connectivitySource: fakeConnectivity,
+        healthCheck: fakeHealthCheck,
+        offlineDebounceDuration: testDebounce,
+        periodicCheckInterval: const Duration(milliseconds: 30),
+      );
+
+      await monitor.initialize();
+      expect(monitor.currentStatus, ServiceAvailability.offline);
+
+      fakeConnectivity.setConnectionSilently(true);
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+
+      expect(fakeHealthCheck.callCount, 1);
+      expect(monitor.currentStatus, ServiceAvailability.online);
     });
 
     test(

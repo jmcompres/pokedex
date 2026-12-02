@@ -213,9 +213,10 @@ class ServiceAvailabilityMonitor {
 
   void _onPeriodicTick() {
     if (_isDisposed) return;
+    if (_currentStatus == ServiceAvailability.verifying) return;
 
-    if (_currentStatus == ServiceAvailability.offline ||
-        _currentStatus == ServiceAvailability.verifying) {
+    if (_currentStatus == ServiceAvailability.offline) {
+      unawaited(_checkNetworkWhileOffline());
       return;
     }
 
@@ -242,5 +243,15 @@ class ServiceAvailabilityMonitor {
     }
 
     await _verifyEndpointHealth(announce: false);
+  }
+
+  Future<void> _checkNetworkWhileOffline() async {
+    final hasNetwork = await _safeCheckNetworkConnection();
+    if (_isDisposed ||
+        !hasNetwork ||
+        _currentStatus != ServiceAvailability.offline) {
+      return;
+    }
+    await _verifyEndpointHealth();
   }
 }
