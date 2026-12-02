@@ -20,10 +20,9 @@ ProviderContainer createBootstrapContainer({
   late final ProviderContainer container;
   container = ProviderContainer(
     overrides: [
-      onServiceReconnectedProvider.overrideWithValue(() async {
-        await container.read(catalogSyncCoordinatorProvider).syncCatalog();
-        await container.read(catalogVerifierProvider).verifyCatalog();
-      }),
+      onServiceReconnectedProvider.overrideWithValue(
+        () => container.read(catalogSyncCoordinatorProvider).refresh(),
+      ),
       globalSyncStatusProvider.overrideWith((ref) {
         return ref.watch(catalogSyncStatusProvider);
       }),
@@ -57,17 +56,18 @@ Future<void> bootstrap(Widget Function() builder) async {
 
   binding.addPostFrameCallback((_) {
     container.read(serviceAvailabilityMonitorProvider);
-    unawaited(_syncAndVerifyOnStart(container));
+    unawaited(_syncOnStart(container));
     container.read(catalogVerifierProvider).start();
   });
 }
 
-Future<void> _syncAndVerifyOnStart(ProviderContainer container) async {
-  await container.read(catalogSyncCoordinatorProvider).syncCatalog();
-
+Future<void> _syncOnStart(ProviderContainer container) async {
   final monitor = container.read(serviceAvailabilityMonitorProvider);
-  if (monitor.currentStatus == ServiceAvailability.verifying) {
-    await monitor.statusStream
+  final coordinator = container.read(catalogSyncCoordinatorProvider);
+
+  var status = monitor.currentStatus;
+  if (status == ServiceAvailability.verifying) {
+    status = await monitor.statusStream
         .firstWhere((s) => s != ServiceAvailability.verifying)
         .timeout(
           const Duration(seconds: 10),
@@ -75,5 +75,9 @@ Future<void> _syncAndVerifyOnStart(ProviderContainer container) async {
         );
   }
 
-  await container.read(catalogVerifierProvider).verifyCatalog();
+  if (status == ServiceAvailability.online) {
+    await coordinator.refresh(); //forzado
+  } else {
+    await coordinator.syncCatalog(); //no forzado
+  }
 }

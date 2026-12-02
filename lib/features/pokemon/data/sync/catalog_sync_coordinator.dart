@@ -31,6 +31,8 @@ class CatalogSyncCoordinator {
     this.tickInterval = const Duration(seconds: 1),
     this.delayFn,
     this.onSyncFailed,
+    this.refreshPageSize =
+        200, //al principio limit es 50 pero luego esto para reducir llamadas
   }) {
     if (isConnectedStream != null) {
       _connectivitySub = isConnectedStream.listen(
@@ -47,6 +49,7 @@ class CatalogSyncCoordinator {
   final Duration tickInterval;
   final Future<void> Function(Duration)? delayFn;
   final Future<void> Function()? onSyncFailed;
+  final int refreshPageSize;
 
   late final _writer = CatalogPageWriter(pokemonDao);
 
@@ -79,6 +82,8 @@ class CatalogSyncCoordinator {
     }
     return _running ??= _run(force).whenComplete(() => _running = null);
   }
+
+  Future<Result<void, Failure>> refresh() => syncCatalog(force: true);
 
   Future<void> dispose() async {
     _disposed = true;
@@ -137,10 +142,16 @@ class CatalogSyncCoordinator {
           activeResource = SyncResourceKeys.catalog;
           final total = await remote.fetchPokemonCount();
           var offset = _resumeOffset(catalog);
+          final limit = catalog?.lastSuccessAt == null
+              ? PokemonRemoteDataSource.defaultPageSize
+              : refreshPageSize;
           _emit(SyncInProgress(synced: offset, total: total));
 
           while (offset < total) {
-            final page = await remote.fetchPokemonPage(offset: offset);
+            final page = await remote.fetchPokemonPage(
+              limit: limit,
+              offset: offset,
+            );
             if (page.isEmpty) break;
             final localPage = await page.toCatalogPageAsync();
             offset += page.length;

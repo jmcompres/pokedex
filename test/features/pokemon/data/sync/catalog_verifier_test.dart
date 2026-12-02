@@ -206,45 +206,6 @@ void main() {
     });
   });
 
-  group('verifyCatalog (al iniciar y al reconectar, OF-20)', () {
-    test('recorre todas las páginas y restaura nombres y tipos', () async {
-      await catalogoDescargado();
-      await alterarNombre(2, 'alterado');
-      await alterarNombre(5, 'otro');
-      await (db.update(db.pokemonTypesTable)
-            ..where((t) => t.pokemonId.equals(3)))
-          .write(const PokemonTypesTableCompanion(typeId: Value(2)));
-
-      await verifier.verifyCatalog();
-
-      expect(api.llamadas, ['reference', 'page:0', 'page:2', 'page:4']);
-      expect(await nombre(2), 'pokemon-2');
-      expect(await nombre(5), 'pokemon-5');
-      final tipos = await (db.select(
-        db.pokemonTypesTable,
-      )..where((t) => t.pokemonId.equals(3))).get();
-      expect(tipos.map((t) => t.typeId), [1]);
-    });
-
-    test('no verifica si el catálogo se acaba de descargar', () async {
-      await catalogoDescargado(hace: const Duration(minutes: 1));
-
-      await verifier.verifyCatalog();
-
-      expect(api.llamadas, isEmpty);
-    });
-
-    test('se detiene en la página que falla y avisa del fallo', () async {
-      await catalogoDescargado();
-      api.fallo = const NetworkFailure();
-
-      await verifier.verifyCatalog();
-
-      expect(api.llamadas, ['reference', 'page:0']);
-      expect(fallosAvisados, 2);
-    });
-  });
-
   group('turno periódico (OF-20)', () {
     test(
       'avanza página por página, da la vuelta y no toca la vigencia',
@@ -277,6 +238,7 @@ void main() {
       await verifier.runTurn();
 
       expect(api.llamadas, ['page:0', 'page:2', 'page:2']);
+      expect(fallosAvisados, 1);
     });
   });
 
@@ -332,7 +294,6 @@ void main() {
 
         await alterarNombre(1, 'alterado');
         await verifier.verifyPokemon(1);
-        await verifier.verifyCatalog();
         await verifier.runTurn();
 
         expect(await nombre(1), 'pokemon-1');
