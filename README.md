@@ -134,7 +134,7 @@ flutter test
 | `drift_dev` + `build_runner` *(dev)* | Generación de código de Drift | Drift genera las clases de filas, *companions* y DAOs a partir de las tablas escritas en Dart. |
 | `graphql` | Cliente de la API GraphQL de PokeAPI | Cliente maduro, con soporte de variables y manejo de errores de red y de GraphQL. Se usa **sin caché** (`FetchPolicy.noCache`), porque la caché real es Drift. |
 | `flutter_riverpod` | Estado e inyección de dependencias | Los *providers* conectan las capas sin que una cree las dependencias de otra, permiten sustituir implementaciones en pruebas y exponen *streams* a la interfaz. Ver [ADR-0002](docs/adr/0002-riverpod-para-estado-e-inyeccion.md). |
-| `go_router` | Navegación | Rutas declarativas, listas para las pantallas de la entrega final (detalle, favoritos, trivia). |
+| `go_router` | Navegación | Rutas declarativas con una pila de navegación por pestaña (`StatefulShellRoute`), que conserva lo que había en cada pestaña al cambiar entre ellas. El detalle recibe el Pokémon de la tarjeta en `extra` para la animación `Hero`, y la URL lleva solo el id. |
 | `connectivity_plus` | Detectar cambios de la interfaz de red | Avisa al instante cuando se pierde o recupera la red. Como tener Wi-Fi no garantiza que la API responda, se combina con una verificación real de la API. Ver [ADR-0006](docs/adr/0006-disponibilidad-real-del-servicio.md). |
 | `cached_network_image` + `flutter_cache_manager` | Caché de imágenes en disco y memoria | Guarda las imágenes ya descargadas y las sirve sin conexión, con límite de espacio y limpieza automática. Ver [ADR-0004](docs/adr/0004-cache-de-imagenes.md). |
 | `share_plus` | Hoja de compartir del sistema | Compartir es una función del sistema operativo (en Android, un `Intent.ACTION_SEND` con un `FileProvider` para que otra app lea el archivo), y Flutter no la trae. Es el *plugin* de Flutter Community Plus, mantenido y el más usado, y funciona en Android, iOS, web y escritorio. Permite compartir bytes en memoria (`XFile.fromData`) sin escribir el archivo a mano, con nombre y texto. No requirió cambios en la configuración de Android. |
@@ -151,8 +151,8 @@ El código está organizado **por funcionalidad** y, dentro de cada una, **por c
 | Capa | Responsabilidad | Depende de |
 |---|---|---|
 | **presentation** | Pantallas, widgets y controladores. Observa *streams* y convierte su estado en lo que se dibuja. | domain |
-| **domain** | Entidades (`Pokemon`, `PokemonType`, `BaseStats`, `PokemonImages`), contrato `PokemonRepository` y estados de sincronización. **Dart puro**: no conoce Flutter, Drift ni GraphQL. | nada |
-| **data** | Implementa el contrato: DAOs de Drift, cliente GraphQL, DTOs, mappers y el coordinador de sincronización. | domain |
+| **domain** | Entidades de cada funcionalidad (`Pokemon`, `PokemonDetail`, `CatalogQuery`, `TriviaQuestion`, `Achievement`…), contratos de repositorio (`PokemonRepository`, `FavoritesRepository`, `TriviaRepository`, `SettingsRepository`), casos de uso con lógica propia y estados de sincronización. **Dart puro**: no conoce Flutter, Drift ni GraphQL. | nada |
+| **data** | Implementa los contratos: DAOs de Drift, cliente GraphQL, DTOs, mappers y la sincronización (coordinador del catálogo, verificador, `CatalogPageWriter` y coordinador del detalle). | domain |
 
 `test/architecture/layer_imports_test.dart` y `test/architecture_test.dart` revisan los
 `import` de cada archivo y fallan si el dominio importa Flutter, Drift o GraphQL, o si la
@@ -161,37 +161,45 @@ presentación accede a la base o a la API.
 ```mermaid
 flowchart LR
     subgraph P[presentation]
-        UI[PokemonCatalogScreen<br/>ConnectivityBanner]
-        CTRL[catalog_controller<br/>connectivity_banner_state]
+        SCR[Pantallas<br/>catálogo · detalle · favoritos<br/>trivia · ajustes]
+        CTRL[Controladores<br/>y providers]
+        IND[ConnectivityBanner]
     end
     subgraph D[domain]
-        REPO[[PokemonRepository<br/>contrato]]
-        ENT[Entidades<br/>SyncStatus · LastSync]
+        REPOS[[Contratos de repositorio<br/>Pokemon · Favorites · Trivia · Settings]]
+        UC[Casos de uso<br/>CalculateTypeMatchups<br/>GenerateTriviaQuestion<br/>EvaluateAchievements]
     end
     subgraph DATA[data]
-        IMPL[PokemonRepositoryImpl]
-        COORD[CatalogSyncCoordinator]
-        DAO[PokemonDao<br/>SyncMetadataDao]
-        REMOTE[PokemonRemoteDataSource]
+        IMPL[Implementaciones<br/>de los repositorios]
+        SYNC[CatalogSyncCoordinator<br/>CatalogVerifier<br/>DetailSyncCoordinator]
+        WRITER[CatalogPageWriter]
+        DAO[DAOs de Drift]
+        REMOTE[PokemonRemoteDataSource<br/>GraphQLService]
     end
     subgraph CORE[core/network]
         MON[ServiceAvailabilityMonitor]
     end
+    APP[app/bootstrap<br/>raíz de composición]
     DB[(SQLite<br/>Drift)]
     API[(PokeAPI<br/>GraphQL)]
 
-    UI --> CTRL
-    CTRL -- watch --> REPO
-    CTRL -- watch --> MON
-    IMPL -. implementa .-> REPO
+    SCR --> CTRL
+    CTRL -- watch --> REPOS
+    CTRL --> UC
+    CTRL -- estado del servicio --> MON
+    IND -- estado del servicio --> MON
+    IMPL -. implementa .-> REPOS
     IMPL -- lee --> DAO
-    IMPL -- refrescar --> COORD
-    COORD -- pide páginas --> REMOTE
-    COORD -- escribe --> DAO
+    IMPL -- pide --> SYNC
+    SYNC -- consultas --> REMOTE
+    SYNC -- catálogo --> WRITER
+    SYNC -- detalle --> DAO
+    WRITER -- compara y escribe --> DAO
     DAO <--> DB
     REMOTE --> API
     MON -- health check --> API
-    MON -- al reconectar --> COORD
+    MON -- onReconnected --> APP
+    APP -- inicio y reconexión --> SYNC
 ```
 
 **Recorrido de un dato, desde PokeAPI hasta la pantalla:**
@@ -199,7 +207,8 @@ flowchart LR
 1. `CatalogSyncCoordinator` pide una página a `PokemonRemoteDataSource`.
 2. El datasource ejecuta la consulta GraphQL, valida la respuesta y devuelve DTOs.
 3. Un mapper convierte los DTOs en filas de Drift (*companions*).
-4. `PokemonDao.upsertCatalogPage` las guarda en una sola transacción.
+4. `CatalogPageWriter` compara con lo que hay guardado, registra en consola los datos
+   alterados, y `PokemonDao.upsertCatalogPage` guarda la página en una sola transacción.
 5. Drift detecta el cambio y `watchCatalog()` emite la lista nueva.
 6. `PokemonRepositoryImpl` convierte esas filas en entidades `Pokemon`.
 7. `catalogStateProvider` combina la lista con el estado de la sincronización y produce un
@@ -208,44 +217,58 @@ flowchart LR
 
 La interfaz nunca recibe una respuesta de GraphQL. Solo ve lo que hay en la base.
 
-No hay casos de uso (*use cases*) entre la presentación y el repositorio. En el avance serían
-clases que solo reenvían la llamada; ver [ADR-0005](docs/adr/0005-sin-casos-de-uso-de-paso.md).
+Solo hay casos de uso (*use cases*) donde hay lógica de negocio propia: `CalculateTypeMatchups`
+(debilidades y resistencias), `GenerateTriviaQuestion` y `EvaluateAchievements`. Donde serían
+clases que solo reenvían la llamada al repositorio, la presentación usa el contrato
+directamente; ver [ADR-0005](docs/adr/0005-sin-casos-de-uso-de-paso.md).
+
+`app/bootstrap/bootstrap.dart` es la **raíz de composición**: conecta las implementaciones
+de `data` con los contratos que usa la presentación (*overrides* de Riverpod) y une el
+monitor de conectividad con la sincronización, para que `core` no dependa de `features`.
 
 ## 6. Estructura del proyecto
 
 ```text
 lib/
-├── main.dart                       # PokedexApp (MaterialApp.router)
+├── main.dart                       # PokedexApp (MaterialApp.router, temas e idioma)
 ├── app/
-│   ├── bootstrap/bootstrap.dart    # Inicializa providers, caché y la primera sync
-│   └── router/app_router.dart      # Rutas (go_router)
+│   ├── bootstrap/bootstrap.dart    # Raíz de composición: providers, monitor y sync al iniciar
+│   ├── l10n/                       # app_es.arb, app_en.arb y AppLocalizations generado
+│   ├── router/app_router.dart      # Rutas (go_router, StatefulShellRoute con 4 pestañas)
+│   ├── shell/main_shell.dart       # Barra de navegación inferior
+│   └── theme/app_theme.dart        # Temas claro y oscuro, PokedexPalette, tema por tipo
 ├── core/                           # Compartido entre funcionalidades
-│   ├── database/                   # AppDatabase, 21 tablas (catalog/, user/, sync/)
+│   ├── database/                   # AppDatabase, 22 tablas (catalog/, user/, sync/) y migraciones
 │   ├── errors/failures.dart        # Jerarquía sellada de errores (Failure)
-│   ├── images/                     # Configuración de la caché de imágenes
-│   ├── network/                    # Cliente GraphQL, conectividad y health check
-│   ├── presentation/connectivity/  # Indicador global de conectividad
-│   ├── sync/                       # SyncStatus, LastSync, metadatos de sincronización
+│   ├── images/                     # Caché de imágenes y reintento de carga
+│   ├── network/                    # GraphQLService, health check, monitor y simulación de API caída
+│   ├── presentation/               # Indicador de conectividad, PokedexScaffold, motion, breakpoints
+│   ├── router/                     # Nombres de las rutas
+│   ├── sync/                       # SyncStatus, LastSync, RetryPolicy y metadatos de sincronización
 │   └── utils/result.dart           # Result<T, E> = Ok | Err
 └── features/
-    ├── pokemon/
-    │   ├── domain/                 # entities/, repositories/ (contrato)
+    ├── pokemon/                    # Catálogo, detalle, búsqueda y filtros, Pokémon Card
+    │   ├── domain/                 # entities/, repositories/ (contrato), usecases/
     │   ├── data/
-    │   │   ├── datasources/local/  # PokemonDao y modelos de lectura/escritura
+    │   │   ├── datasources/local/  # PokemonDao, PokemonDetailDao y modelos de lectura/escritura
     │   │   ├── datasources/remote/ # Consultas GraphQL, DTOs, datasource remoto
     │   │   ├── mappers/            # DTO → fila de Drift → entidad
     │   │   ├── repositories/       # PokemonRepositoryImpl
-    │   │   └── sync/               # CatalogSyncCoordinator, CatalogVerifier, CatalogPageWriter
-    │   └── presentation/           # controllers/, screens/, widgets/
-    ├── favorites/                  # (entrega final)
-    ├── trivia/                     # Trivia offline: GenerateTriviaQuestion, TriviaDao, TriviaController y TriviaScreen
-    └── settings/                   # Preferencias persistentes (user_setting) y herramientas debug (PA-08)
-test/                               # Misma estructura que lib/
+    │   │   └── sync/               # CatalogSyncCoordinator, CatalogVerifier, CatalogPageWriter, DetailSyncCoordinator
+    │   └── presentation/           # controllers/, screens/, widgets/, share/, theme/
+    ├── favorites/                  # Favoritos: FavoritesDao, repositorio, pantalla y botón
+    ├── trivia/                     # Trivia offline: preguntas, puntuación, ranking y logros
+    └── settings/                   # Preferencias (user_setting): tema, idioma, juego preferido; herramientas debug (PA-08)
+test/                               # Misma estructura que lib/, más:
+├── accessibility/                  # Pruebas de accesibilidad (guidelines, 200 %, semántica)
+├── architecture/                   # Reglas de dependencia entre capas
+├── drift/                          # Esquemas guardados para probar las migraciones
+└── helpers/                        # Repositorios falsos y en memoria para las pruebas
 docs/
 ├── modelo-datos.md                 # Diagrama entidad-relación completo e índices
-├── demo-restauracion.md            # Procedimiento para alterar y restaurar datos
-├── guia-demo.md                    # Guía de demostración (PA-08 / IND-02 / IND-03)
-└── adr/                            # Architecture Decision Records
+├── demo-restauracion.md            # Alterar y restaurar datos del catálogo (PA-16)
+├── guia-demo.md                    # Guía de demostración (PA-08, favoritos, card, animaciones, Online-Preferred, accesibilidad)
+└── adr/                            # Architecture Decision Records (0001 a 0007)
 ```
 
 ## 7. Estrategia Offline-First
@@ -298,6 +321,15 @@ viendo lo que ya tenía, y el indicador global informa que está offline.
       páginas hay.
     - `GetPokemonPage($limit, $offset)`: una página de Pokémon ordenada por `id`, con su
       especie, formas, tipos, estadísticas base y URLs de imágenes.
+    - `GetPokemonById($id)`: los mismos campos que una página, para un solo Pokémon. Lo usa
+      la verificación al abrir el detalle.
+    - `GetPokemonDetail($id)`: habilidades (nombre en español, efecto y si es oculta),
+      movimientos por grupo de versiones y método de aprendizaje, grupos huevo y la cadena
+      evolutiva con sus disparadores. Se pide bajo demanda, al abrir el detalle.
+- **Comprobación de salud** (`graphql_health_check.dart`): `query HealthCheck { __typename }`,
+  con un tiempo límite de 4 s. Solo confirma que la API responde.
+- **Nombres en español:** las consultas filtran las traducciones con `language_id: 7`
+  (español) en la misma petición, así que no hace falta una consulta por idioma.
 - **Paginación por *offset*** con páginas de **50** Pokémon en la primera descarga y de
   **200** en los refrescos, ordenadas por `id` para que el orden sea estable entre
   peticiones (RF-CAT-02). Se eligió *offset* porque es lo que
@@ -407,8 +439,9 @@ la sincronización espera el `Retry-After` (RNF-RES-05).
   privado de la app. Las fechas se guardan como enteros (segundos desde 1970), el formato por defecto de Drift.
 - **Integridad:** claves foráneas activadas (`PRAGMA foreign_keys = ON`) cada vez que se abre
   la base.
-- **22 tablas** en tres grupos: catálogo, usuario y sincronización. Algunas tablas (habilidades,
-  movimientos, evoluciones) ya están creadas pero se llenan en la entrega final.
+- **22 tablas** en tres grupos: catálogo (16), usuario (5) y sincronización (1). Las del
+  detalle (habilidades, movimientos, evoluciones, grupos huevo) se llenan bajo demanda, al
+  abrir cada Pokémon. Ver [docs/modelo-datos.md](docs/modelo-datos.md).
 - **Índices** en las columnas usadas para buscar, filtrar y ordenar (`RNF-REN-02`, `PFL-26`):
   - `idx_pokemon_name` (`pokemon.name`): búsqueda de texto con SQL `LIKE` y ordenación alfabética.
   - `idx_pokemon_species` (`pokemon.species_id`): *join* con `species` y ordenación por número de Pokédex.
