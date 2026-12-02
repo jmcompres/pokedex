@@ -56,12 +56,12 @@ Future<void> bootstrap(Widget Function() builder) async {
 
   binding.addPostFrameCallback((_) {
     container.read(serviceAvailabilityMonitorProvider);
-    unawaited(_syncOnStart(container));
+    unawaited(syncOnStart(container));
     container.read(catalogVerifierProvider).start();
   });
 }
 
-Future<void> _syncOnStart(ProviderContainer container) async {
+Future<void> syncOnStart(ProviderContainer container) async {
   final monitor = container.read(serviceAvailabilityMonitorProvider);
   final coordinator = container.read(catalogSyncCoordinatorProvider);
 

@@ -10,8 +10,8 @@ import 'package:pokedex/core/sync/sync_resource_keys.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/remote/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_remote_mappers.dart';
-import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
 import 'package:pokedex/features/pokemon/data/sync/catalog_page_writer.dart';
+import 'package:pokedex/features/pokemon/data/sync/detail_sync_coordinator.dart';
 
 class CatalogVerifier {
   CatalogVerifier({
