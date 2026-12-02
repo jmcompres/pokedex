@@ -4,7 +4,7 @@ import 'package:pokedex/core/database/database_providers.dart';
 
 const debugTrackedTables = <String>[
   'pokemon',
-  'pokemon_species',
+  'species',
   'type',
   'pokemon_type',
   'generation',
@@ -12,7 +12,7 @@ const debugTrackedTables = <String>[
   'move',
   'favorite',
   'trivia_result',
-  'user_achievement',
+  'achievement_unlocked',
   'user_setting',
   'sync_metadata',
 ];

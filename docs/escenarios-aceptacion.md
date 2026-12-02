@@ -148,7 +148,7 @@ Este documento centraliza la lista de verificación de los **16 escenarios de ac
 ### `PA-13` — Tres sincronizaciones seguidas sin duplicación
 - **Preparación:** App corriendo en modo debug con el catálogo ya sincronizado y al menos un favorito guardado.
 - **Pasos:**
-  1. Ir a **Ajustes → Herramientas de depuración → Conteo de tablas SQLite (PA-13)** y anotar el número de filas de `pokemon`, `pokemon_species`, `pokemon_type`, `type`, `favorite`.
+  1. Ir a **Ajustes → Herramientas de depuración → Conteo de tablas SQLite (PA-13)** y anotar el número de filas de `pokemon`, `species`, `pokemon_type`, `type`, `favorite`.
   2. Volver al Catálogo y realizar **3 refrescos completos** seguidos (*pull-to-refresh*).
   3. Volver a Ajustes y pulsar **Actualizar conteos**.
 - **Resultado esperado:** El conteo por tabla es **exactamente idéntico** tras las 3 sincronizaciones y los favoritos no se alteran.
@@ -199,7 +199,7 @@ Este documento centraliza la lista de verificación de los **16 escenarios de ac
 3. Ejecutar:
    ```sql
    SELECT 'pokemon' AS tbl, COUNT(*) FROM pokemon
-   UNION ALL SELECT 'pokemon_species', COUNT(*) FROM pokemon_species
+   UNION ALL SELECT 'species', COUNT(*) FROM species
    UNION ALL SELECT 'pokemon_type', COUNT(*) FROM pokemon_type
    UNION ALL SELECT 'type', COUNT(*) FROM type
    UNION ALL SELECT 'favorite', COUNT(*) FROM favorite
