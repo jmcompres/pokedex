@@ -80,6 +80,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Datos locales · sin sincronización previa';
 
   @override
+  String connectivityRemoteDataUpdated(String time) {
+    return 'Datos remotos · actualizado $time';
+  }
+
+  @override
   String get connectivityNoLocalData => 'Sin datos locales';
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokedex/core/database/app_database.dart';
@@ -135,7 +136,7 @@ void main() {
     expect(await sync.syncCatalog(force: true), isA<Err<void, Failure>>());
     api.llamadas.clear();
     await sync.syncCatalog();
-    expect(api.llamadas, ['page:0', 'page:50', 'page:100']);
+    expect(api.llamadas, ['page:0']);
   });
 
   test('PA-01: primera ejecución emite lotes progresivos en Drift y registra last_success_at al completarse', () async {
@@ -207,16 +208,13 @@ void main() {
     );
     addTearDown(sync.dispose);
 
-    // Primera sincronización para completar referencia y catálogo
     expect(await sync.syncCatalog(), isA<Ok<void, Failure>>());
     expect(api.llamadas, contains('reference'));
 
-    // Sincronización normal sin force: no debe pedir referencia porque está fresca (30 días)
     api.llamadas.clear();
     expect(await sync.syncCatalog(force: false), isA<Ok<void, Failure>>());
     expect(api.llamadas, isEmpty);
 
-    // Sincronización forzada con force: true: DEBE volver a pedir la referencia
     api.llamadas.clear();
     expect(await sync.syncCatalog(force: true), isA<Ok<void, Failure>>());
     expect(api.llamadas, contains('reference'));
@@ -242,12 +240,10 @@ void main() {
     final metaRef = await metadataDao.get(SyncResourceKeys.reference);
     final metaCat = await metadataDao.get(SyncResourceKeys.catalog);
 
-    // El error debe estar registrado en 'reference'
     expect(metaRef, isNotNull);
     expect(metaRef?.status, SyncStatusDb.failed);
     expect(metaRef?.lastError, contains('Fallo simulado en referencia'));
 
-    // El catálogo ni siquiera debió ser marcado como fallido
     expect(metaCat, isNull);
   });
 
@@ -445,12 +441,10 @@ void main() {
       final primeraSync = sync.syncCatalog();
       await esperaIniciada.future;
 
-      // Se pierde la red mientras espera: cancela sin hacer un segundo intento offline
       connectivity.add(false);
       expect(await primeraSync, isA<Err<void, Failure>>());
       expect(api.countCalls, 1);
 
-      // Al reconectar, reinicia desde el intento 1 (espera 2 s, no 4 s)
       connectivity.add(true);
       await Future<void>.delayed(Duration.zero);
       expect(await sync.syncCatalog(), isA<Ok<void, Failure>>());
@@ -588,5 +582,71 @@ void main() {
       expect(result, isA<Err<void, Failure>>());
       expect(syncFailedCalls, 0);
     });
+  });
+
+  test('PFL-38: refresh() pide todo aunque esté vigente, con páginas grandes, y actualiza lastSuccessAt', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final metadataDao = SyncMetadataDao(db);
+    final api = _PokeApiFalsa();
+    final sync = CatalogSyncCoordinator(
+      remote: api,
+      pokemonDao: PokemonDao(db),
+      syncMetadataDao: metadataDao,
+    );
+    addTearDown(sync.dispose);
+
+    expect(await sync.syncCatalog(), isA<Ok<void, Failure>>());
+    expect(api.llamadas, ['reference', 'page:0', 'page:50', 'page:100']);
+
+    api.llamadas.clear();
+    expect(await sync.syncCatalog(), isA<Ok<void, Failure>>());
+    expect(api.llamadas, isEmpty);
+
+    final haceUnaHora = DateTime.now().subtract(const Duration(hours: 1));
+    await metadataDao.save(
+      SyncMetadataTableCompanion(
+        resourceKey: const Value(SyncResourceKeys.catalog),
+        status: const Value(SyncStatusDb.completed),
+        nextOffset: const Value(120),
+        totalCount: const Value(120),
+        lastAttemptAt: Value(haceUnaHora),
+        lastSuccessAt: Value(haceUnaHora),
+      ),
+    );
+
+    expect(await sync.refresh(), isA<Ok<void, Failure>>());
+    expect(api.llamadas, ['reference', 'page:0']);
+
+    final meta = await metadataDao.get(SyncResourceKeys.catalog);
+    expect(meta?.status, SyncStatusDb.completed);
+    expect(meta!.lastSuccessAt!.isAfter(haceUnaHora), isTrue);
+  });
+
+  test('PFL-38: refresh() restaura datos alterados sin duplicar (OF-19, PA-13, PA-16)', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final dao = PokemonDao(db);
+    final sync = CatalogSyncCoordinator(
+      remote: _PokeApiFalsa(),
+      pokemonDao: dao,
+      syncMetadataDao: SyncMetadataDao(db),
+    );
+    addTearDown(sync.dispose);
+
+    expect(await sync.syncCatalog(), isA<Ok<void, Failure>>());
+    await (db.update(db.pokemonTable)..where((p) => p.id.equals(7))).write(
+      const PokemonTableCompanion(name: Value('alterado'), hp: Value(999)),
+    );
+    final antes = await dao.countByTable();
+
+    expect(await sync.refresh(), isA<Ok<void, Failure>>());
+
+    final fila = await (db.select(
+      db.pokemonTable,
+    )..where((p) => p.id.equals(7))).getSingle();
+    expect(fila.name, 'pokemon-7');
+    expect(fila.hp, 50);
+    expect(await dao.countByTable(), antes);
   });
 }

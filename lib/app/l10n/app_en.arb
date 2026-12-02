@@ -23,6 +23,7 @@
   "connectivitySyncing": "Syncing...",
   "connectivityLocalDataLastSync": "Local data · last sync {time}",
   "connectivityLocalDataNoSync": "Local data · no previous sync",
+  "connectivityRemoteDataUpdated": "Remote data · updated {time}",
   "connectivityNoLocalData": "No local data",
   "connectivityApiNoResponse": "Internet available · API unresponsive",
   "connectivityApiNoResponseRetry": "Internet available · API unresponsive · retry in {seconds} s",

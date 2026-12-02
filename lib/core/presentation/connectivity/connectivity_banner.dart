@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner_state.dart';
 import 'package:pokedex/core/presentation/motion.dart';
+import 'package:pokedex/core/sync/domain/last_sync.dart';
 
 class ConnectivityBanner extends ConsumerWidget {
   const ConnectivityBanner({super.key, this.compact = false});
@@ -290,18 +291,25 @@ class _BannerCopy {
       case ConnectivityBannerMode.online:
         final title = l10n?.connectivityOnline ?? 'Online';
         final String subtitle;
-        if (formattedTime != null) {
-          subtitle =
-              l10n?.connectivityLocalDataLastSync(formattedTime) ??
-              'Datos locales · última sincronización $formattedTime';
-        } else {
+        final String compactSubtitle;
+        if (formattedTime == null) {
           subtitle =
               l10n?.connectivityLocalDataNoSync ??
               'Datos locales · sin sincronización previa';
+          compactSubtitle = isEnglish ? 'Local · no sync' : 'Local · sin sync';
+        } else if (state.dataOrigin == DataOrigin.remote) {
+          subtitle =
+              l10n?.connectivityRemoteDataUpdated(formattedTime) ??
+              'Datos remotos · actualizado $formattedTime';
+          compactSubtitle = isEnglish
+              ? 'Remote · $formattedTime'
+              : 'Remoto · $formattedTime';
+        } else {
+          subtitle =
+              l10n?.connectivityLocalDataLastSync(formattedTime) ??
+              'Datos locales · última sincronización $formattedTime';
+          compactSubtitle = 'Local · $formattedTime';
         }
-        final compactSubtitle = formattedTime != null
-            ? 'Local · $formattedTime'
-            : (isEnglish ? 'Local · no sync' : 'Local · sin sync');
         return _BannerCopy(
           title: title,
           subtitle: subtitle,

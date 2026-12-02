@@ -207,7 +207,7 @@ lib/
     │   │   ├── datasources/remote/ # Consultas GraphQL, DTOs, datasource remoto
     │   │   ├── mappers/            # DTO → fila de Drift → entidad
     │   │   ├── repositories/       # PokemonRepositoryImpl
-    │   │   └── sync/               # CatalogSyncCoordinator
+    │   │   └── sync/               # CatalogSyncCoordinator, CatalogVerifier, CatalogPageWriter
     │   └── presentation/           # controllers/, screens/, widgets/
     ├── favorites/                  # (entrega final)
     ├── trivia/                     # Trivia offline: GenerateTriviaQuestion, TriviaDao, TriviaController y TriviaScreen
@@ -224,9 +224,14 @@ docs/
 
 La regla central: **la base local es la única fuente de lectura de la interfaz** (OF-16, OF-17).
 
-- **Una sola vía de escritura.** Solo `CatalogSyncCoordinator` escribe el catálogo. La
-  interfaz no espera a la red: observa la base, y cuando la sincronización escribe, la
-  pantalla se actualiza sola.
+- **Una sola vía de escritura.** El catálogo solo lo escribe la sincronización
+  (`CatalogSyncCoordinator` y `CatalogVerifier`), y siempre a través de
+  `CatalogPageWriter`. La interfaz no espera a la red: observa la base, y cuando la
+  sincronización escribe, la pantalla se actualiza sola.
+- **Online-Preferred (P-02, OF-01).** Con servicio, al iniciar y al reconectar se vuelve a
+  pedir todo a PokeAPI aunque los datos estén vigentes. La respuesta se valida, se guarda y
+  llega a la pantalla a través de la base. Ver
+  [ADR-0007](docs/adr/0007-online-preferred-refresco-al-iniciar-y-reconectar.md).
 - **Abre de inmediato (OF-03, PA-01).** `bootstrap()` dibuja la aplicación primero, y
   después del primer cuadro (`addPostFrameCallback`) arranca el monitor de conectividad y
   la sincronización en segundo plano (`unawaited`), sin esperarlos. Si ya hay datos
@@ -265,8 +270,9 @@ viendo lo que ya tenía, y el indicador global informa que está offline.
       páginas hay.
     - `GetPokemonPage($limit, $offset)`: una página de Pokémon ordenada por `id`, con su
       especie, formas, tipos, estadísticas base y URLs de imágenes.
-- **Paginación por *offset*** con páginas de **50** Pokémon, ordenadas por `id` para que el
-  orden sea estable entre peticiones (RF-CAT-02). Se eligió *offset* porque es lo que
+- **Paginación por *offset*** con páginas de **50** Pokémon en la primera descarga y de
+  **200** en los refrescos, ordenadas por `id` para que el orden sea estable entre
+  peticiones (RF-CAT-02). Se eligió *offset* porque es lo que
   ofrece la API de PokeAPI (Hasura), y porque guardar el *offset* permite reanudar.
   Ver [ADR-0003](docs/adr/0003-paginacion-por-offset-con-reanudacion.md).
 - **Validación (OF-04).** El datasource rechaza con `ValidationFailure` cualquier página con
@@ -280,18 +286,22 @@ viendo lo que ya tenía, y el indicador global informa que está offline.
 
 ```mermaid
 flowchart TD
-    START([Disparador:<br/>inicio · reconexión · deslizar/Reintentar]) --> RUN{¿Ya hay una<br/>sync en curso?}
+    START([Disparador:<br/>inicio · reconexión · deslizar/Reintentar]) --> SVC{¿Inicio o reconexión<br/>con servicio, o manual?}
+    SVC -- sí --> REFRESH[refresh: forzada,<br/>Online-Preferred]
+    SVC -- no --> NORMAL[syncCatalog: según vigencia]
+    REFRESH --> RUN{¿Ya hay una<br/>sync en curso?}
+    NORMAL --> RUN
     RUN -- sí --> JOIN[Se reutiliza la misma<br/>sincronización]
     RUN -- no --> FRESH{¿Datos vigentes<br/>y no es forzada?}
     FRESH -- sí --> END0([Nada que hacer])
-    FRESH -- no --> REF{¿Referencia vencida?<br/>más de 30 días}
+    FRESH -- no --> REF{¿Forzada o referencia<br/>vencida, más de 30 días?}
     REF -- sí --> DLREF[Descargar tipos, generaciones,<br/>efectividades… y guardarlos]
     REF -- no --> COUNT
     DLREF --> COUNT[Pedir el total de Pokémon]
     COUNT --> OFF[Offset inicial:<br/>nextOffset si quedó cortada, si no 0]
     OFF --> LOOP{offset menor que total?}
-    LOOP -- sí --> PAGE[Pedir página de 50]
-    PAGE --> TX[Transacción: upsert de la página<br/>+ guardar nextOffset]
+    LOOP -- sí --> PAGE[Pedir página:<br/>50 primera descarga · 200 refresco]
+    PAGE --> TX[CatalogPageWriter: comparar y registrar<br/>diferencias · transacción con upsert<br/>+ nextOffset]
     TX --> EMIT[Emitir progreso<br/>X de Y]
     EMIT --> LOOP
     LOOP -- no --> DONE[Marcar completed<br/>y lastSuccessAt]
@@ -303,36 +313,41 @@ flowchart TD
 
 | Decisión (§11) | Cómo se resolvió |
 |---|---|
-| **PS-02 Carga inicial** | En la primera ejecución se descargan los datos de referencia y **todo el catálogo** (todas las páginas), para que funcione sin conexión. Los datos de detalle (habilidades, movimientos, evoluciones) quedan para la entrega final y se descargarán bajo demanda. |
-| **PS-03 Vigencia** | El catálogo se considera vigente durante **24 h** desde su última sincronización exitosa, y los datos de referencia durante **30 días**. Dentro de ese plazo, abrir la app no descarga nada. |
-| **PS-04 Disparadores** | (1) Al iniciar la app, si los datos están vencidos. (2) Al recuperar la conexión (de *Offline* a *Online*). (3) Manualmente, deslizando la lista o con «Reintentar», que fuerza la descarga aunque los datos estén vigentes. |
+| **PS-02 Carga inicial** | En la primera ejecución se descargan los datos de referencia y **todo el catálogo** (todas las páginas), para que funcione sin conexión. Los datos de detalle (habilidades, movimientos, evoluciones) se descargan bajo demanda, al abrir cada Pokémon. |
+| **PS-03 Vigencia** | El catálogo se considera vigente durante **24 h** desde su última sincronización exitosa, la referencia durante **30 días** y el detalle de cada Pokémon durante **7 días**. La vigencia es **informativa** (ADR-0007): se muestra en el indicador y decide la primera descarga y la reanudación cuando no hay servicio confirmado. Con servicio, la app prioriza la versión remota aunque los datos estén vigentes (P-02). |
+| **PS-04 Disparadores** | (1) **Al iniciar la app:** se espera a saber si hay servicio; con servicio, refresco completo aunque esté vigente; sin servicio, solo lo que la vigencia pida. (2) **Al recuperar el servicio** (de *Offline* o *Servicio no disponible* a *Online*): refresco completo. (3) **Manual:** deslizando la lista o con «Reintentar». (4) **Comprobación periódica** del verificador, cada 2 min con servicio. |
 | **PS-05 Identificación** | Se usan los ids de PokeAPI como claves primarias: `species.id` es el número de Pokédex, `pokemon.id` identifica cada Pokémon (incluidas las formas regionales) y `pokemon_form.id` cada forma. Son estables entre sincronizaciones. |
 | **PS-06 Sin duplicados** | `insertAllOnConflictUpdate` (*upsert*): si la fila ya existe, se actualizan todas sus columnas. Para los tipos de cada Pokémon se borran los anteriores y se insertan los nuevos dentro de la misma transacción. Las claves primarias impiden duplicados. |
 | **PS-07 Interrupciones** | Cada página se guarda en una transacción junto con el `nextOffset`. Si la app se cierra o falla la red a mitad, la página en curso no se guarda a medias, y la próxima sincronización **continúa desde `nextOffset`**. |
-| **PS-09 Última sincronización** | `sync_metadata` guarda, por recurso (`reference`, `catalog`), el estado, `lastSuccessAt`, `lastAttemptAt`, `nextOffset`, `totalCount` y `lastError`. El indicador muestra la hora de `lastSuccessAt`. |
+| **PS-09 Última sincronización** | `sync_metadata` guarda, por recurso (`reference`, `catalog`), el estado, `lastSuccessAt`, `lastAttemptAt`, `nextOffset`, `totalCount` y `lastError`. El indicador muestra la hora de `lastSuccessAt` y la procedencia: «Datos remotos» si se confirmaron contra PokeAPI en esta sesión, «Datos locales» si no. |
 | **PS-10 Fallos** | Cada error queda registrado en `sync_metadata` (`failed`, mensaje, hora). La política de reintentos (`RetryPolicy`) usa *backoff* exponencial con espera inicial de **2 s**, factor **2**, tope de **60 s**, *jitter* de **±20 %** y un máximo de **5 intentos totales** (1 inicial + hasta 4 reintentos). Se reintentan `NetworkFailure`, `TimeoutFailure`, `ServerFailure` 5xx (o fallo de transporte sin código) y `RateLimitFailure` (esperando al menos su `Retry-After`); no se reintentan `ValidationFailure`, `GraphQLFailure`, `CacheFailure` ni `ServerFailure` 4xx. Si se pierde la red se cancela la espera y el contador se reinicia al reconectar o refrescar manualmente. El esquema está en la versión 1, con su estrategia de migración ya declarada en `AppDatabase`. |
 | **PS-11 Datos del usuario** | La sincronización y la verificación de alteraciones nunca escriben en `favorite`, `trivia_*`, `achievement_unlocked` ni `user_setting`. La clave foránea de `favorite` **no tiene borrado en cascada**: la base impide borrar un Pokémon que esté en favoritos. Hay pruebas para ambas cosas. |
-| **PS-12 Alteraciones** | **Sobrescritura en cada comprobación**: el `CatalogVerifier` vuelve a descargar los datos del catálogo y los escribe con el mismo *upsert* de la sincronización, que actualiza todas las columnas y reinserta las relaciones. Antes de escribir compara lo local con lo remoto y registra en consola cada diferencia (`[Verificación] bulbasaur (#1): name <<alterado>> -> <<bulbasaur>>`). Frecuencia: al abrir un detalle (ese Pokémon y su detalle), al iniciar y al reconectar (todo el catálogo) y cada **2 min** (una página de 200, rotando). Ver la sección siguiente y [docs/demo-restauracion.md](docs/demo-restauracion.md). |
+| **PS-12 Alteraciones** | **Sobrescritura en cada comprobación.** Cada página que llega de PokeAPI se escribe con `CatalogPageWriter`: primero compara las filas locales con las remotas y registra en consola cada diferencia (`[Verificación] bulbasaur (#1): name <<alterado>> -> <<bulbasaur>>`), y después hace el *upsert*, que actualiza todas las columnas y reinserta las relaciones. La comparación solo informa; la restauración la garantiza la sobrescritura completa, aunque el campo alterado no esté entre los comparados. El detalle de un Pokémon se restaura sobrescribiéndolo completo al abrirlo, sin registro campo por campo. Frecuencia: al iniciar y al reconectar (refresco completo), al abrir un detalle y cada **2 min** (una página de 200, rotando). Ver la sección siguiente y [docs/demo-restauracion.md](docs/demo-restauracion.md). |
 
 **Concurrencia.** Si se piden varias sincronizaciones a la vez (por ejemplo, al iniciar y al
 reconectar), todas reciben el mismo `Future` y solo se ejecuta una.
 
 ### Verificación de datos del catálogo (PS-12, OF-19, OF-20)
 
-`CatalogVerifier` (`lib/features/pokemon/data/sync/catalog_verifier.dart`) es independiente
-de `CatalogSyncCoordinator`. El coordinador se encarga de **tener** el catálogo (vigencia,
-reanudación, reintentos, indicador). El verificador comprueba que **siga igual** a PokeAPI.
+La comprobación se reparte entre dos piezas, que escriben por el mismo camino
+(`CatalogPageWriter`). `CatalogSyncCoordinator` hace el refresco completo (con reanudación,
+reintentos e indicador). `CatalogVerifier`
+(`lib/features/pokemon/data/sync/catalog_verifier.dart`) hace las comprobaciones puntuales.
 
-| Cuándo | Qué descarga y sobrescribe | Llamadas |
-|---|---|---|
-| Al abrir un detalle | El catálogo de ese Pokémon (`GetPokemonById`) y su detalle, forzado | 2 |
-| Al iniciar y al reconectar | Datos de referencia y todas las páginas, aunque estén vigentes. Se omite si el coordinador acaba de descargar el catálogo (hace menos de 5 min) | ~8 |
-| Cada 2 min, con servicio | Una página de 200. El avance se guarda en `sync_metadata` con la clave `catalog_verification`, en la misma transacción que la página | 1 |
+| Cuándo (OF-20) | Quién | Qué descarga y sobrescribe | Llamadas |
+|---|---|---|---|
+| Al iniciar, con servicio | Coordinador (`refresh()`) | Datos de referencia y todas las páginas de 200, aunque estén vigentes | ~9 |
+| Al recuperar el servicio | Coordinador (`refresh()`) | Lo mismo | ~9 |
+| Al abrir un detalle | Verificador | El catálogo de ese Pokémon (`GetPokemonById`) y su detalle, forzado | 2 |
+| Cada 2 min, con servicio | Verificador | Una página de 200. El avance se guarda en `sync_metadata` con la clave `catalog_verification`, en la misma transacción que la página | 1 |
 
-- **Sin servicio se pausa.** Si no hay servicio, la comprobación periódica se salta y abrir
-  un detalle hace lo mismo que antes (descargarlo solo si falta o venció).
+- **Sin servicio se pausa.** Si no hay servicio, no hay refresco, la comprobación periódica
+  se salta y abrir un detalle solo lo descarga si falta o venció.
+- **Sin trabajo duplicado.** Mientras el coordinador sincroniza, el turno periódico se salta
+  (RNF-RES-03).
 - **No toca la vigencia.** El verificador nunca escribe las claves `catalog` ni
-  `reference`: la vigencia de 24 h y el indicador siguen dependiendo solo del coordinador.
+  `reference`: la hora que muestra el indicador depende solo del coordinador, que la
+  actualiza al terminar cada refresco.
 - **Sin reintentos propios.** Una página que falla no mueve el avance y se repite en el
   siguiente turno. No se usa `RetryPolicy`, para no multiplicar las llamadas justo cuando
   la API falla, por el límite de PokeAPI de **100 llamadas por hora por IP**. Si falla
@@ -340,6 +355,22 @@ reanudación, reintentos, indicador). El verificador comprueba que **siga igual*
 - **Sin reconstrucciones innecesarias.** Drift avisa a las consultas observadas aunque los
   valores no cambien, así que `watchCatalog` usa `distinct` con `listEquals`: si la lista es
   igual, la pantalla no se entera.
+
+### Presupuesto de llamadas a PokeAPI
+
+PokeAPI GraphQL permite **100 llamadas por hora por IP**. Con la app abierta:
+
+| Origen | Cuándo | Llamadas |
+|---|---|---|
+| *Health check* del monitor | Cada 3 min en *Online* | ~20 por hora |
+| Turno del verificador | Cada 2 min, una página de 200 | ~30 por hora |
+| Refresco Online-Preferred | Cada inicio o reconexión con servicio | ~9 (referencia, total y 7 páginas) |
+| Detalle | Al abrir un Pokémon con servicio | 2 (catálogo y detalle) |
+
+El gasto fijo es de unas 50 llamadas por hora en *Online*, lo que deja margen para unos 5
+inicios o reconexiones, o unos 25 detalles, en la misma hora. En *Servicio no disponible*
+solo se gastan las comprobaciones de salud (cada 30 s). Si aun así PokeAPI responde 429,
+la sincronización espera el `Retry-After` (RNF-RES-05).
 
 ## 10. Persistencia local
 
@@ -538,24 +569,31 @@ responda**:
 ```mermaid
 stateDiagram-v2
     [*] --> verifying
-    verifying --> online: health check OK (dispara sync si venía de offline/caída)
+    verifying --> online: health check OK (dispara el refresco si venía de offline/caída)
     verifying --> serviceUnavailable: health check falla
     verifying --> offline: no hay red
     online --> offline: se pierde la red (tras 1,5 s)
-    online --> verifying: verificación periódica (30 s) o fallo de sync
+    online --> verifying: fallo de sync (recheck)
+    online --> serviceUnavailable: comprobación periódica silenciosa falla (cada 3 min)
     serviceUnavailable --> offline: se pierde la red (tras 1,5 s)
-    serviceUnavailable --> verifying: verificación periódica (30 s) o recheck manual
+    serviceUnavailable --> verifying: recheck manual o simulación (PA-08)
+    serviceUnavailable --> online: comprobación periódica silenciosa OK (cada 30 s), dispara el refresco
     offline --> verifying: vuelve la red
 ```
 
 - **Sin parpadeos (IND-06).** La pérdida de red espera 1,5 s antes de mostrarse. Si la red
   vuelve antes, el indicador no cambia.
 - **Reconexión (OF-11, OF-12).** Al pasar de *Offline* o *Servicio no disponible* a *Online*,
-  el monitor dispara la sincronización pendiente.
-- **Verificación periódica y tras fallo de sincronización (IND-03).** Con la red activa,
-  `ServiceAvailabilityMonitor` revalida la API cada **30 s** (`periodicCheckInterval`) cuando
-  está en *Online* o *Servicio no disponible*, y `CatalogSyncCoordinator` también solicita un
-  `recheck()` si una sincronización falla teniendo red (`onSyncFailed`).
+  el monitor dispara el refresco Online-Preferred del catálogo (`refresh()`, conectado en
+  `bootstrap.dart`).
+- **Comprobación periódica según el estado (IND-03).** Con la red activa, el temporizador
+  del monitor despierta cada **30 s** (`periodicCheckInterval`). En *Servicio no disponible*
+  comprueba en cada turno, para notar rápido cuando vuelve la API. En *Online* solo comprueba
+  si pasaron **3 min** desde la última comprobación (`onlineCheckInterval`), por el límite de
+  llamadas de PokeAPI. Esta comprobación es **silenciosa**: no pasa por *Verificando*, así
+  que el indicador solo cambia si el estado cambia (IND-06). Además,
+  `CatalogSyncCoordinator` y `CatalogVerifier` piden un `recheck()` si una petición falla
+  teniendo red (`onSyncFailed`, `onFailed`), así que una caída se detecta en ese momento.
 - **Simulación de API caída en modo debug (PA-08).** Cuando `kDebugMode` es `true`, la pestaña
   **Ajustes** muestra el interruptor «Simular API caída» (`simulateApiOutageProvider`), que hace
   fallar tanto `PokeApiGraphQLHealthCheck` como `GraphQLService` (con `ServerFailure` 503) sin
@@ -564,8 +602,10 @@ stateDiagram-v2
 - **Indicador global** (`ConnectivityBanner`). Muestra un estado por vez, con icono, texto y
   etiqueta para lectores de pantalla (IND-05). Las prioridades: sin red → *Offline*; sync en
   curso → *Sincronizando* (con "X de Y"); API caída → *Servicio no disponible*; si no →
-  *Online*. Siempre muestra que los datos son locales y la hora de la última
-  sincronización (IND-04).
+  *Online*. La segunda línea muestra la procedencia y la hora de la última sincronización
+  (IND-04): en *Online*, «Datos remotos · actualizado HH:MM» si se confirmaron contra
+  PokeAPI en esta sesión, o «Datos locales · última sincronización HH:MM» si no; sin
+  servicio, siempre «Datos locales».
 
 ## 12. Trivia «¿Quién es este Pokémon?» (PFL-27)
 
@@ -591,25 +631,25 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
 
 ## 13. Limitaciones conocidas
 
-- No hay reintentos automáticos con *backoff*: tras un error, se vuelve a intentar al
-  reconectar o manualmente. El estado `SyncWaitingRetry` está definido pero el coordinador
-  todavía no lo emite.
-- La actualización manual vuelve a descargar **todo** el catálogo (unas 28 páginas). Tarda
-  unos segundos con buena conexión, pero el catálogo sigue visible mientras tanto.
+- Cada refresco (al iniciar, al reconectar o manual) vuelve a descargar **todo** el
+  catálogo, unas 7 páginas de 200. Tarda unos segundos con buena conexión, pero el catálogo
+  sigue visible mientras tanto. Muchas reconexiones seguidas en una misma hora pueden
+  acercarse al límite de PokeAPI (ver «Presupuesto de llamadas»).
+- Al iniciar, la sincronización espera a que el monitor confirme si hay servicio
+  (normalmente menos de un segundo, como máximo 10 s). La interfaz no se bloquea mientras
+  tanto.
 - Los datos del **detalle** (habilidades, movimientos, evoluciones) se verifican solo al
   abrir el detalle de cada Pokémon: verificarlos todos de forma periódica serían unas 1.300
-  consultas. Como solo se ven en esa pantalla, abrirla basta para restaurarlos.
+  consultas. Como solo se ven en esa pantalla, abrirla basta para restaurarlos. Se
+  restauran sobrescribiéndolos completos, sin registrar en consola qué campo cambió.
 - La verificación restaura los datos que existen en PokeAPI (modificados o borrados), pero
   **no elimina** filas inventadas que PokeAPI no tiene: podrían tener favoritos del usuario
   (OF-21) y la clave foránea de `favorite` lo impide.
-- La comprobación de salud del monitor sigue cada 30 s también en *Online*. Sumada a la
-  verificación, se acerca al límite de 100 llamadas por hora de PokeAPI. Una mejora
-  pendiente es espaciarla cuando todo va bien.
+- Estando *Online*, si la API se cae y no se hace ninguna petición, la caída se detecta en
+  la siguiente comprobación de salud, en hasta 3 min.
 - La caché de imágenes está en el directorio de caché del sistema: si el usuario o Android
   la vacían, las imágenes se vuelven a descargar cuando hay conexión. Sin conexión, se
   muestra un icono de reemplazo.
-- El indicador está en la pantalla del catálogo, que por ahora es la única. Cuando haya más
-  pantallas, se moverá al nivel de la aplicación para que esté en todas (IND-01).
 - La trivia, la barra de navegación, los ajustes, el indicador global y los datos localizados de PokeAPI (tipos, habilidades, efectos y movimientos) ya soportan español e inglés con selector persistente en Ajustes (`PFL-29`); algunos textos secundarios heredados del catálogo aún pueden ampliarse a `.arb`.
 - Un favorito marcado **sin conexión** no descarga su detalle ni sus imágenes después,
   cuando vuelve la red. Se descargan la próxima vez que se abre su detalle con conexión.
@@ -642,6 +682,7 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
 | [0004](docs/adr/0004-cache-de-imagenes.md) | Caché de imágenes con `cached_network_image` |
 | [0005](docs/adr/0005-sin-casos-de-uso-de-paso.md) | Sin casos de uso que solo reenvían llamadas |
 | [0006](docs/adr/0006-disponibilidad-real-del-servicio.md) | Disponibilidad real del servicio: red + *health check* |
+| [0007](docs/adr/0007-online-preferred-refresco-al-iniciar-y-reconectar.md) | Online-Preferred: refresco al iniciar y al reconectar; la vigencia es informativa |
 
 ## 15. Uso de IA y código de terceros
 

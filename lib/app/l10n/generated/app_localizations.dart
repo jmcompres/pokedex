@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Datos locales · sin sincronización previa'**
   String get connectivityLocalDataNoSync;
 
+  /// No description provided for @connectivityRemoteDataUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos remotos · actualizado {time}'**
+  String connectivityRemoteDataUpdated(String time);
+
   /// No description provided for @connectivityNoLocalData.
   ///
   /// In es, this message translates to:

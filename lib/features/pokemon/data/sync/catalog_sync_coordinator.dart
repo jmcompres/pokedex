@@ -13,6 +13,7 @@ import 'package:pokedex/core/utils/result.dart';
 import 'package:pokedex/features/pokemon/data/datasources/local/pokemon_dao.dart';
 import 'package:pokedex/features/pokemon/data/datasources/remote/pokemon_remote_datasource.dart';
 import 'package:pokedex/features/pokemon/data/mappers/pokemon_remote_mappers.dart';
+import 'package:pokedex/features/pokemon/data/sync/catalog_page_writer.dart';
 
 const _ok = Ok<void, Failure>(null);
 
@@ -30,6 +31,8 @@ class CatalogSyncCoordinator {
     this.tickInterval = const Duration(seconds: 1),
     this.delayFn,
     this.onSyncFailed,
+    this.refreshPageSize =
+        200, //al principio limit es 50 pero luego esto para reducir llamadas
   }) {
     if (isConnectedStream != null) {
       _connectivitySub = isConnectedStream.listen(
@@ -46,6 +49,9 @@ class CatalogSyncCoordinator {
   final Duration tickInterval;
   final Future<void> Function(Duration)? delayFn;
   final Future<void> Function()? onSyncFailed;
+  final int refreshPageSize;
+
+  late final _writer = CatalogPageWriter(pokemonDao);
 
   static const _catalogMaxAge = Duration(hours: 24);
   static const _referenceMaxAge = Duration(days: 30);
@@ -75,6 +81,11 @@ class CatalogSyncCoordinator {
       activeWait.complete(_WaitOutcome.manualRestart);
     }
     return _running ??= _run(force).whenComplete(() => _running = null);
+  }
+
+  Future<Result<void, Failure>> refresh() {
+    debugPrint('[Sync] refresco Online-Preferred; se pide todo a PokeAPI');
+    return syncCatalog(force: true);
   }
 
   Future<void> dispose() async {
@@ -134,14 +145,20 @@ class CatalogSyncCoordinator {
           activeResource = SyncResourceKeys.catalog;
           final total = await remote.fetchPokemonCount();
           var offset = _resumeOffset(catalog);
+          final limit = catalog?.lastSuccessAt == null
+              ? PokemonRemoteDataSource.defaultPageSize
+              : refreshPageSize;
           _emit(SyncInProgress(synced: offset, total: total));
 
           while (offset < total) {
-            final page = await remote.fetchPokemonPage(offset: offset);
+            final page = await remote.fetchPokemonPage(
+              limit: limit,
+              offset: offset,
+            );
             if (page.isEmpty) break;
             final localPage = await page.toCatalogPageAsync();
             offset += page.length;
-            await pokemonDao.upsertCatalogPage(
+            await _writer.write(
               localPage,
               progress: _meta(
                 SyncResourceKeys.catalog,

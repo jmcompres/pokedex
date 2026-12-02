@@ -307,5 +307,31 @@ void main() {
         }
       },
     );
+
+    testWidgets(
+      'en Online con datos confirmados en esta sesión muestra la procedencia remota; sin conexión, local (IND-04)',
+      (tester) async {
+        final remota = LastSync(at: sampleSyncTime, origin: DataOrigin.remote);
+
+        await tester.pumpWidget(
+          buildTestWidget(
+            availability: ServiceAvailability.online,
+            lastSync: remota,
+          ),
+        );
+        expect(find.text('Datos remotos · actualizado 09:15'), findsOneWidget);
+
+        await tester.pumpWidget(
+          buildTestWidget(
+            availability: ServiceAvailability.offline,
+            lastSync: remota,
+          ),
+        );
+        expect(
+          find.text('Datos locales · última sincronización 09:15'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

@@ -36,9 +36,9 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
 
 - `recheck()` ejecuta una nueva comprobación GraphQL real (`__typename`).
 - El monitor pasa por `verifying` y recupera el estado **Online**.
-- Al pasar de `serviceUnavailable` a `online`, `ServiceAvailabilityMonitor` invoca `onReconnected` para reanudar cualquier sincronización pendiente.
+- Al pasar de `serviceUnavailable` a `online`, `ServiceAvailabilityMonitor` invoca `onReconnected`, que lanza el refresco Online-Preferred del catálogo: el indicador pasa por **Sincronizando** y termina en **Online · Datos remotos · actualizado HH:MM**.
 
-> **Nota sobre caídas reales:** si PokeAPI falla temporalmente en producción (sin usar el interruptor de debug), `CatalogSyncCoordinator` llama a `onSyncFailed` para ejecutar `recheck()` al fallar la sincronización, y `ServiceAvailabilityMonitor` vuelve a comprobar el servicio automáticamente cada **30 segundos** (`periodicCheckInterval`) mientras haya red activa hasta detectar la recuperación.
+> **Nota sobre caídas reales:** si PokeAPI falla temporalmente (sin usar el interruptor de debug), `CatalogSyncCoordinator` y `CatalogVerifier` piden un `recheck()` en cuanto falla una petición. Además, el monitor comprueba el servicio de forma periódica según el estado: cada **30 s** en *Servicio no disponible*, para notar rápido cuando vuelve, y cada **3 min** en *Online*. La comprobación periódica es silenciosa: no pasa por *Verificando*, así que el indicador no parpadea mientras todo va bien (IND-06).
 
 ---
 
@@ -99,3 +99,30 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
 - Con animaciones reducidas no hay transiciones.
 - Durante la sincronización la interacción responde sin bloqueos (con el *overlay* de
   rendimiento activado en modo *profile*, las barras quedan bajo la línea de 16 ms).
+
+---
+
+## 6. Online-Preferred al iniciar y al reconectar (P-02, PA-01, PA-07)
+
+1. Con conexión y el catálogo ya descargado, cerrar la aplicación por completo y volver a
+   abrirla.
+2. Navegar de inmediato por el catálogo, sin esperar.
+3. Con la app abierta, activar el modo avión y, unos segundos después, desactivarlo sin
+   tocar la app.
+4. Dejar la app abierta en **Online** un par de minutos y observar el indicador.
+
+### Resultado esperado
+
+- Al abrir, el indicador pasa por **Sincronizando** y termina en **Online · Datos remotos
+  · actualizado HH:MM**, con la hora actual, aunque los datos estuvieran vigentes. La
+  consola muestra `[Sync] refresco Online-Preferred…`. La navegación no se bloquea.
+- Con el modo avión, el indicador muestra **Offline · Datos locales · última
+  sincronización HH:MM**.
+- Al quitarlo, sin ninguna acción, el indicador pasa por **Sincronizando** y vuelve a
+  **Online · Datos remotos** con la hora nueva.
+- En **Online**, el indicador no cambia por sí solo: la comprobación de salud periódica
+  es silenciosa (IND-06).
+
+> El presupuesto de llamadas a PokeAPI y el motivo de estos intervalos están en el README
+> («Presupuesto de llamadas a PokeAPI») y en
+> [ADR-0007](adr/0007-online-preferred-refresco-al-iniciar-y-reconectar.md).
