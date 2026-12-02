@@ -774,7 +774,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailStatSpeed => 'Speed';
 
   @override
+  String detailStatSemantics(String stat, int value, String percent, int max) {
+    return '$stat: $value, $percent percent of the maximum of $max';
+  }
+
+  @override
   String get detailShinyToggleTooltip => 'Toggle shiny form';
+
+  @override
+  String detailArtworkSemantics(String name) {
+    return 'Artwork of $name';
+  }
+
+  @override
+  String detailArtworkShinySemantics(String name) {
+    return 'Shiny artwork of $name';
+  }
 
   @override
   String get cardScreenTitle => 'Shareable card';

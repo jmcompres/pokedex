@@ -462,7 +462,28 @@
   "detailStatSpAtk": "At. Esp.",
   "detailStatSpDef": "Def. Esp.",
   "detailStatSpeed": "Velocidad",
+  "detailStatSemantics": "{stat}: {value}, {percent} por ciento del máximo de {max}",
+  "@detailStatSemantics": {
+    "placeholders": {
+      "stat": { "type": "String" },
+      "value": { "type": "int" },
+      "percent": { "type": "String" },
+      "max": { "type": "int" }
+    }
+  },
   "detailShinyToggleTooltip": "Ver forma variocolor",
+  "detailArtworkSemantics": "Ilustración de {name}",
+  "@detailArtworkSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "detailArtworkShinySemantics": "Ilustración variocolor de {name}",
+  "@detailArtworkShinySemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "cardScreenTitle": "Tarjeta para compartir",
   "cardPreparingSemantics": "Preparando la tarjeta",
   "cardShareButton": "Compartir",

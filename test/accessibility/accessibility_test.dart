@@ -277,6 +277,14 @@ Future<void> _startGame(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
+Future<void> _finishGame(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(seconds: 16));
+    await tester.pump(const Duration(seconds: 2));
+  }
+  await tester.pump();
+}
+
 void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -376,13 +384,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byKey(const Key('trivia_tab_achievements')));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-
       await tester.tap(find.byKey(const Key('trivia_tab_play')));
       await tester.pumpAndSettle();
       await _startGame(tester);
+      expect(tester.takeException(), isNull);
+
+      await _finishGame(tester);
       expect(tester.takeException(), isNull);
     });
   });
@@ -446,6 +453,56 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('^Imagen de ')), findsOneWidget);
 
       await tester.pump(const Duration(seconds: 2));
+      handle.dispose();
+    });
+
+    testWidgets('las estadísticas se leen con un decimal y en el idioma', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      _phone(tester);
+      await _pumpDetail(tester, ThemeMode.light);
+      expect(
+        find.bySemanticsLabel('PS: 45, 17,6 por ciento del máximo de 255'),
+        findsOneWidget,
+      );
+      expect(find.text('17,6%'), findsNWidgets(2));
+      handle.dispose();
+    });
+
+    testWidgets('el contador y el final de la partida se anuncian solos', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      _phone(tester);
+      await _pumpTrivia(tester, ThemeMode.light);
+      await _startGame(tester);
+
+      expect(
+        tester.getSemantics(find.byKey(const Key('trivia_question_counter'))),
+        isSemantics(isLiveRegion: true),
+      );
+
+      await _finishGame(tester);
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byKey(const Key('trivia_result_title'))),
+        isSemantics(isLiveRegion: true),
+      );
+      handle.dispose();
+    });
+  });
+
+  group('Semántica del detalle (RNF-ACC-01)', () {
+    testWidgets('la ilustración se describe con el nombre del Pokémon', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      _phone(tester);
+      await _pumpDetail(tester, ThemeMode.light);
+
+      expect(find.bySemanticsLabel('Ilustración de Bulbasaur'), findsOneWidget);
       handle.dispose();
     });
   });

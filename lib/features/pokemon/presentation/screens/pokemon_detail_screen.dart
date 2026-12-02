@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
@@ -505,6 +506,15 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
                     key: ValueKey('${pokemon.id}-${_shiny && canShiny}'),
                     images: pokemon.images,
                     shiny: _shiny && canShiny,
+                    semanticsLabel: _shiny && canShiny
+                        ? (AppLocalizations.of(context)?.detailArtworkSemantics(
+                                displayName(pokemon.name),
+                              ) ??
+                              'Ilutración shiny de ${displayName(pokemon.name)}')
+                        : (AppLocalizations.of(context)?.detailArtworkSemantics(
+                                displayName(pokemon.name),
+                              ) ??
+                              'Ilutración de ${displayName(pokemon.name)}'),
                   ),
                 ),
               ),
@@ -617,9 +627,16 @@ class _StatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final percent = ((value / max) * 100);
+    final percentText = NumberFormat(
+      '0.0',
+      Localizations.localeOf(context).toLanguageTag(),
+    ).format(percent);
 
     return Semantics(
-      label: '$label: $value, $percent por ciento del máximo $max',
+      label:
+          AppLocalizations.of(context)
+              ?.detailStatSemantics(label, value, percentText, max) ??
+          '$label: $value, $percentText por ciento del máximo de $max',
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 5),
@@ -650,7 +667,7 @@ class _StatRow extends StatelessWidget {
             SizedBox(
               width: 40,
               child: Text(
-                '${percent.toStringAsFixed(1)}%',
+                '$percentText%',
                 textAlign: TextAlign.end,
                 style: TextStyle(
                   fontSize: 12,

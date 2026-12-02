@@ -1400,11 +1400,29 @@ abstract class AppLocalizations {
   /// **'Velocidad'**
   String get detailStatSpeed;
 
+  /// No description provided for @detailStatSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{stat}: {value}, {percent} por ciento del máximo de {max}'**
+  String detailStatSemantics(String stat, int value, String percent, int max);
+
   /// No description provided for @detailShinyToggleTooltip.
   ///
   /// In es, this message translates to:
   /// **'Ver forma variocolor'**
   String get detailShinyToggleTooltip;
+
+  /// No description provided for @detailArtworkSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustración de {name}'**
+  String detailArtworkSemantics(String name);
+
+  /// No description provided for @detailArtworkShinySemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustración variocolor de {name}'**
+  String detailArtworkShinySemantics(String name);
 
   /// No description provided for @cardScreenTitle.
   ///

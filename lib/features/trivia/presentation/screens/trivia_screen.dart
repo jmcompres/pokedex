@@ -418,16 +418,21 @@ class _TriviaPlayingView extends StatelessWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            Text(
-              l10n.triviaQuestionCounter(
-                state.questionIndex + 1,
-                state.totalQuestions,
-              ),
-              key: const Key('trivia_question_counter'),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
+            Semantics(
+              key: ValueKey('trivia_counter_${state.questionIndex}'),
+              container: true,
+              liveRegion: true,
+              child: Text(
+                l10n.triviaQuestionCounter(
+                  state.questionIndex + 1,
+                  state.totalQuestions,
+                ),
+                key: const Key('trivia_question_counter'),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
             Text(
@@ -564,6 +569,7 @@ class _RevealFeedback extends StatelessWidget {
 
     return Semantics(
       key: const Key('trivia_feedback'),
+      container: true,
       liveRegion: true,
       child: Row(
         children: [
