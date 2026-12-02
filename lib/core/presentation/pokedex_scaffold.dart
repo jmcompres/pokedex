@@ -24,6 +24,7 @@ class PokedexScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasCustomAppBar = appBar != null;
     final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar:
@@ -35,6 +36,9 @@ class PokedexScaffold extends StatelessWidget {
             foregroundColor: palette.headerForeground,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
+            shape: isDark
+                ? Border(bottom: BorderSide(color: palette.cardBorder))
+                : null,
             title: titleWidget ?? Text(title!),
             actions: [
               ...?actions,

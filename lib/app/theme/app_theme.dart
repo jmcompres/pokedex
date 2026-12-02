@@ -29,7 +29,7 @@ class PokedexPalette extends ThemeExtension<PokedexPalette> {
   );
 
   static const dark = PokedexPalette(
-    headerBackground: Color(0xFF111827),
+    headerBackground: Color(0xFF172338),
     headerForeground: Color(0xFFF8FAFC),
     headerSubtitle: Color(0xFF93C5FD),
     cardBackground: Color(0xFF1E293B),
@@ -145,7 +145,7 @@ abstract final class AppTheme {
     final headerBg = isDark
         ? Color.alphaBlend(
             seedColor.withValues(alpha: 0.28),
-            const Color(0xFF111827),
+            const Color(0xFF172338),
           )
         : Color.alphaBlend(
             seedColor.withValues(alpha: 0.82),
