@@ -1,11 +1,10 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/features/trivia/domain/entities/achievement.dart';
 import 'package:pokedex/features/trivia/domain/entities/trivia_game_result.dart';
 import 'package:pokedex/features/trivia/presentation/widgets/achievement_unlock_banner.dart';
-
-const _buttonBlue = Color(0xFF344E7D);
 
 class TriviaResultView extends StatelessWidget {
   const TriviaResultView({
@@ -30,12 +29,21 @@ class TriviaResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final localeName = Localizations.localeOf(context).toLanguageTag();
     final formattedScore = NumberFormat.decimalPattern(localeName)
         .format(result.score);
     final accuracyPercent = result.totalQuestions > 0
         ? ((result.correctAnswers / result.totalQuestions) * 100).round()
         : 0;
+    final successColor = isDark
+        ? const Color(0xFF86EFAC)
+        : const Color(0xFF15803D);
+    final errorColor = isDark
+        ? const Color(0xFFFCA5A5)
+        : const Color(0xFFB91C1C);
 
     return Center(
       child: SingleChildScrollView(
@@ -54,33 +62,33 @@ class TriviaResultView extends StatelessWidget {
               Container(
                 width: 76,
                 height: 76,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE7EFFA),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.emoji_events_outlined,
                   size: 40,
-                  color: _buttonBlue,
+                  color: colorScheme.onPrimaryContainer,
                 ),
               ),
               const SizedBox(height: 14),
               Text(
                 l10n.triviaResultTitle,
                 key: const Key('trivia_result_title'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1F2B42),
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
               Text(
                 l10n.triviaResultAccuracy(accuracyPercent),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF51647F),
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 20),
@@ -125,9 +133,9 @@ class TriviaResultView extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       l10n.triviaResultSaving,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: Color(0xFF64748B),
+                        color: palette.mutedText,
                       ),
                     ),
                   ],
@@ -135,28 +143,25 @@ class TriviaResultView extends StatelessWidget {
               else if (saveError != null)
                 Text(
                   l10n.triviaResultSaveError,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: Color(0xFFB91C1C),
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: errorColor),
                 )
               else
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle_outline,
                       size: 16,
-                      color: Color(0xFF15803D),
+                      color: successColor,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       l10n.triviaResultSaved,
                       key: const Key('trivia_result_saved_label'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF15803D),
+                        color: successColor,
                       ),
                     ),
                   ],
@@ -166,7 +171,7 @@ class TriviaResultView extends StatelessWidget {
                 key: const Key('trivia_play_again_button'),
                 onPressed: onPlayAgain,
                 style: FilledButton.styleFrom(
-                  backgroundColor: _buttonBlue,
+                  backgroundColor: palette.accentButton,
                   minimumSize: const Size(200, 48),
                 ),
                 icon: const Icon(Icons.replay, size: 19),
@@ -223,31 +228,33 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: palette.cardBackground,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: palette.cardBorder),
       ),
       child: Column(
         children: [
           Text(
             value,
             key: valueKey,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF1F2B42),
+              color: colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF64748B),
+              color: palette.mutedText,
             ),
           ),
         ],

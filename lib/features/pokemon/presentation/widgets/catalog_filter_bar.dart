@@ -1,16 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
 import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/catalog_query_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
-
-const _barBackground = Color(0xFFFFFFFF);
-const _barBorder = Color(0xFFE2E6EE);
-const _accentNavy = Color(0xFF274C7F);
-const _chipBackground = Color(0xFFF3F6FA);
 
 class CatalogFilterBar extends ConsumerStatefulWidget {
   const CatalogFilterBar({super.key});
@@ -51,7 +48,7 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.pokedexPalette.cardBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -65,15 +62,20 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
       _syncControllerText(next.searchQuery);
     });
 
+    final l10n = AppLocalizations.of(context);
     final query = ref.watch(catalogQueryProvider);
     final activeFilterCount = query.typeIds.length + query.generationIds.length;
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fieldBorderColor = isDark ? colorScheme.outline : palette.cardBorder;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-      decoration: const BoxDecoration(
-        color: _barBackground,
-        border: Border(bottom: BorderSide(color: _barBorder)),
+      decoration: BoxDecoration(
+        color: palette.cardBackground,
+        border: Border(bottom: BorderSide(color: palette.cardBorder)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -88,20 +90,19 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
               ref.read(catalogQueryProvider.notifier).setSearchQuery(value);
             },
             decoration: InputDecoration(
-              hintText: 'Buscar Pokémon por nombre...',
-              hintStyle: const TextStyle(
-                color: Color(0xFF7B8499),
-                fontSize: 13,
-              ),
-              prefixIcon: const Icon(
+              hintText:
+                  l10n?.catalogSearchHint ?? 'Buscar Pokémon por nombre...',
+              hintStyle: TextStyle(color: palette.mutedText, fontSize: 13),
+              prefixIcon: Icon(
                 Icons.search,
                 size: 20,
-                color: Color(0xFF5A657D),
+                color: colorScheme.onSurfaceVariant,
               ),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       key: const Key('catalog_search_clear_button'),
-                      tooltip: 'Limpiar búsqueda',
+                      tooltip:
+                          l10n?.catalogSearchClearTooltip ?? 'Limpiar búsqueda',
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () {
                         _searchController.clear();
@@ -113,15 +114,25 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                     )
                   : null,
               filled: true,
-              fillColor: _chipBackground,
+              fillColor: isDark
+                  ? colorScheme.surface
+                  : colorScheme.surfaceContainer,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 10,
               ),
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-                borderSide: BorderSide.none,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: fieldBorderColor),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: fieldBorderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
               ),
             ),
           ),
@@ -134,8 +145,9 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                   key: const Key('catalog_filters_button'),
                   icon: Icons.tune,
                   label: activeFilterCount > 0
-                      ? 'Filtros ($activeFilterCount)'
-                      : 'Filtros',
+                      ? (l10n?.catalogFiltersButtonCount(activeFilterCount) ??
+                            'Filtros ($activeFilterCount)')
+                      : (l10n?.catalogFiltersButton ?? 'Filtros'),
                   highlighted: activeFilterCount > 0,
                   onTap: _openFiltersSheet,
                 ),
@@ -146,7 +158,7 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                   _ActionChipButton(
                     key: const Key('catalog_quick_clear_filters'),
                     icon: Icons.filter_alt_off,
-                    label: 'Limpiar',
+                    label: l10n?.catalogQuickClear ?? 'Limpiar',
                     highlighted: false,
                     onTap: () {
                       _searchController.clear();
@@ -180,12 +192,25 @@ class CatalogPartialBanner extends StatelessWidget {
         ? (progress.synced / progress.total).clamp(0.0, 1.0)
         : null;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF2E220D) : const Color(0xFFFFF8E7);
+    final borderColor = isDark
+        ? const Color(0xFF664B1C)
+        : const Color(0xFFF3DFB3);
+    final fgColor = isDark ? const Color(0xFFFCD34D) : const Color(0xFF7A4100);
+    final progressColor = isDark
+        ? const Color(0xFFF59E0B)
+        : const Color(0xFFD97706);
+    final progressBg = isDark
+        ? const Color(0xFF453314)
+        : const Color(0xFFFDE68A);
+
     return Container(
       key: const Key('catalog_partial_banner'),
       width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Color(0xFFFFF8E7),
-        border: Border(bottom: BorderSide(color: Color(0xFFF3DFB3))),
+      decoration: BoxDecoration(
+        color: bgColor,
+        border: Border(bottom: BorderSide(color: borderColor)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -197,14 +222,18 @@ class CatalogPartialBanner extends StatelessWidget {
                 Icon(
                   isSyncing ? Icons.sync : Icons.info_outline,
                   size: 15,
-                  color: const Color(0xFF7A4100),
+                  color: fgColor,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
-                    style: const TextStyle(
-                      color: Color(0xFF7A4100),
+                    AppLocalizations.of(context)?.catalogPartialBanner(
+                          progress.synced,
+                          progress.total,
+                        ) ??
+                        'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
+                    style: TextStyle(
+                      color: fgColor,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -217,8 +246,8 @@ class CatalogPartialBanner extends StatelessWidget {
             LinearProgressIndicator(
               value: ratio,
               minHeight: 3,
-              color: const Color(0xFFD97706),
-              backgroundColor: const Color(0xFFFDE68A),
+              color: progressColor,
+              backgroundColor: progressBg,
             ),
         ],
       ),
@@ -242,9 +271,18 @@ class _ActionChipButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = highlighted ? const Color(0xFFE7EFFA) : _chipBackground;
-    final border = highlighted ? _accentNavy : const Color(0xFFD5DCE8);
-    final fg = highlighted ? _accentNavy : const Color(0xFF3A4458);
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = highlighted
+        ? colorScheme.primaryContainer
+        : (isDark ? colorScheme.surface : colorScheme.surfaceContainer);
+    final border = highlighted
+        ? colorScheme.primary
+        : (isDark ? colorScheme.outline : palette.cardBorder);
+    final fg = highlighted
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurfaceVariant;
 
     return Material(
       color: bg,
@@ -279,71 +317,73 @@ class _ActionChipButton extends StatelessWidget {
   }
 }
 
-typedef _SortOption = ({
-  CatalogSortField field,
-  SortDirection direction,
-  String label,
-});
+typedef _SortOption = ({CatalogSortField field, SortDirection direction});
 
 const _sortOptions = <_SortOption>[
-  (
-    field: CatalogSortField.number,
-    direction: SortDirection.asc,
-    label: 'Número (ascendente)',
-  ),
-  (
-    field: CatalogSortField.number,
-    direction: SortDirection.desc,
-    label: 'Número (descendente)',
-  ),
-  (
-    field: CatalogSortField.name,
-    direction: SortDirection.asc,
-    label: 'Nombre (A → Z)',
-  ),
-  (
-    field: CatalogSortField.name,
-    direction: SortDirection.desc,
-    label: 'Nombre (Z → A)',
-  ),
-  (
-    field: CatalogSortField.baseStatTotal,
-    direction: SortDirection.desc,
-    label: 'Total base (mayor a menor)',
-  ),
-  (
-    field: CatalogSortField.baseStatTotal,
-    direction: SortDirection.asc,
-    label: 'Total base (menor a mayor)',
-  ),
+  (field: CatalogSortField.number, direction: SortDirection.asc),
+  (field: CatalogSortField.number, direction: SortDirection.desc),
+  (field: CatalogSortField.name, direction: SortDirection.asc),
+  (field: CatalogSortField.name, direction: SortDirection.desc),
+  (field: CatalogSortField.baseStatTotal, direction: SortDirection.desc),
+  (field: CatalogSortField.baseStatTotal, direction: SortDirection.asc),
 ];
+
+String _sortOptionLabel(AppLocalizations? l10n, _SortOption option) {
+  return switch ((option.field, option.direction)) {
+    (CatalogSortField.number, SortDirection.asc) =>
+      l10n?.catalogSortNumberAsc ?? 'Número (ascendente)',
+    (CatalogSortField.number, SortDirection.desc) =>
+      l10n?.catalogSortNumberDesc ?? 'Número (descendente)',
+    (CatalogSortField.name, SortDirection.asc) =>
+      l10n?.catalogSortNameAsc ?? 'Nombre (A → Z)',
+    (CatalogSortField.name, SortDirection.desc) =>
+      l10n?.catalogSortNameDesc ?? 'Nombre (Z → A)',
+    (CatalogSortField.baseStatTotal, SortDirection.desc) =>
+      l10n?.catalogSortStatsDesc ?? 'Total base (mayor a menor)',
+    (CatalogSortField.baseStatTotal, SortDirection.asc) =>
+      l10n?.catalogSortStatsAsc ?? 'Total base (menor a mayor)',
+  };
+}
 
 class _SortMenuButton extends ConsumerWidget {
   const _SortMenuButton({required this.query});
 
   final CatalogQuery query;
 
-  String _shortLabel() {
+  String _shortLabel(AppLocalizations? l10n) {
     final arrow = query.sortDirection == SortDirection.asc ? '↑' : '↓';
     return switch (query.sortField) {
-      CatalogSortField.number => 'Número $arrow',
-      CatalogSortField.name => 'Nombre $arrow',
-      CatalogSortField.baseStatTotal => 'Total base $arrow',
+      CatalogSortField.number =>
+        l10n?.catalogSortShortNumber(arrow) ?? 'Número $arrow',
+      CatalogSortField.name =>
+        l10n?.catalogSortShortName(arrow) ?? 'Nombre $arrow',
+      CatalogSortField.baseStatTotal =>
+        l10n?.catalogSortShortStats(arrow) ?? 'Total base $arrow',
     };
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isCustomSort =
         query.sortField != CatalogSortField.number ||
         query.sortDirection != SortDirection.asc;
-    final bg = isCustomSort ? const Color(0xFFE7EFFA) : _chipBackground;
-    final border = isCustomSort ? _accentNavy : const Color(0xFFD5DCE8);
-    final fg = isCustomSort ? _accentNavy : const Color(0xFF3A4458);
+    final bg = isCustomSort
+        ? colorScheme.primaryContainer
+        : (isDark ? colorScheme.surface : colorScheme.surfaceContainer);
+    final border = isCustomSort
+        ? colorScheme.primary
+        : (isDark ? colorScheme.outline : palette.cardBorder);
+    final fg = isCustomSort
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurfaceVariant;
 
     return PopupMenuButton<_SortOption>(
       key: const Key('catalog_sort_button'),
-      tooltip: 'Ordenar catálogo',
+      tooltip: l10n?.catalogSortTooltip ?? 'Ordenar catálogo',
       onSelected: (option) {
         ref
             .read(catalogQueryProvider.notifier)
@@ -364,13 +404,13 @@ class _SortMenuButton extends ConsumerWidget {
                   color:
                       query.sortField == option.field &&
                           query.sortDirection == option.direction
-                      ? _accentNavy
-                      : const Color(0xFF7B8499),
+                      ? colorScheme.primary
+                      : palette.mutedText,
                 ),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    option.label,
+                    _sortOptionLabel(l10n, option),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13),
                   ),
@@ -392,7 +432,7 @@ class _SortMenuButton extends ConsumerWidget {
             Icon(Icons.sort, size: 16, color: fg),
             const SizedBox(width: 6),
             Text(
-              _shortLabel(),
+              _shortLabel(l10n),
               style: TextStyle(
                 color: fg,
                 fontSize: 12,
@@ -413,21 +453,25 @@ class _FiltersBottomSheet extends ConsumerWidget {
     return localizedName(context, fallbackEn: type.name, spanish: type.nameEs);
   }
 
-  String _generationLabel(GenerationOption gen) {
+  String _generationLabel(AppLocalizations? l10n, GenerationOption gen) {
     final region = gen.mainRegion;
     if (region != null && region.isNotEmpty) {
       final capRegion = '${region[0].toUpperCase()}${region.substring(1)}';
-      return 'Gen ${gen.id} · $capRegion';
+      return l10n?.catalogGenerationWithRegion(gen.id, capRegion) ??
+          'Gen ${gen.id} · $capRegion';
     }
-    return 'Generación ${gen.id}';
+    return l10n?.catalogGenerationNumber(gen.id) ?? 'Generación ${gen.id}';
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final query = ref.watch(catalogQueryProvider);
     final types = ref.watch(availableTypesProvider).value ?? const [];
     final generations =
         ref.watch(availableGenerationsProvider).value ?? const [];
+    final colorScheme = Theme.of(context).colorScheme;
+    final palette = context.pokedexPalette;
 
     return SafeArea(
       child: DraggableScrollableSheet(
@@ -442,13 +486,13 @@ class _FiltersBottomSheet extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 14, 12, 8),
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Filtrar catálogo',
+                        l10n?.catalogFilterSheetTitle ?? 'Filtrar catálogo',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1F2B42),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -459,14 +503,11 @@ class _FiltersBottomSheet extends ConsumerWidget {
                               .read(catalogQueryProvider.notifier)
                               .clearFilters();
                         },
-                        child: const Text('Limpiar'),
+                        child: Text(l10n?.catalogFilterClear ?? 'Limpiar'),
                       ),
                     FilledButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _accentNavy,
-                      ),
-                      child: const Text('Listo'),
+                      child: Text(l10n?.catalogFilterDone ?? 'Listo'),
                     ),
                   ],
                 ),
@@ -479,21 +520,22 @@ class _FiltersBottomSheet extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Tipos',
+                      Text(
+                        l10n?.catalogFilterTypesTitle ?? 'Tipos',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF3A4458),
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 8),
                       if (types.isEmpty)
-                        const Text(
-                          'Aún no hay tipos descargados.',
+                        Text(
+                          l10n?.catalogFilterNoTypes ??
+                              'Aún no hay tipos descargados.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF7B8499),
+                            color: palette.mutedText,
                           ),
                         )
                       else
@@ -514,21 +556,22 @@ class _FiltersBottomSheet extends ConsumerWidget {
                           ],
                         ),
                       const SizedBox(height: 18),
-                      const Text(
-                        'Generación',
+                      Text(
+                        l10n?.catalogFilterGenerationsTitle ?? 'Generación',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF3A4458),
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: 8),
                       if (generations.isEmpty)
-                        const Text(
-                          'Aún no hay generaciones descargadas.',
+                        Text(
+                          l10n?.catalogFilterNoGenerations ??
+                              'Aún no hay generaciones descargadas.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF7B8499),
+                            color: palette.mutedText,
                           ),
                         )
                       else
@@ -538,7 +581,7 @@ class _FiltersBottomSheet extends ConsumerWidget {
                           children: [
                             for (final gen in generations)
                               FilterChip(
-                                label: Text(_generationLabel(gen)),
+                                label: Text(_generationLabel(l10n, gen)),
                                 selected: query.generationIds.contains(gen.id),
                                 onSelected: (_) {
                                   ref

@@ -11,7 +11,10 @@ class TypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = typeColorsOf(type.name);
+    final colors = typeColorsOf(
+      type.name,
+      brightness: Theme.of(context).brightness,
+    );
     final label = localizedName(
       context,
       fallbackEn: type.name,

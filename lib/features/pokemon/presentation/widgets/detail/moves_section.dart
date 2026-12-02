@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
 import 'package:pokedex/features/pokemon/presentation/controllers/moves_filter.dart';
@@ -27,8 +28,18 @@ class MovesHeader extends StatelessWidget {
   final ValueChanged<MoveSort> onSortChanged;
   final int count;
 
+  String _methodLabel(AppLocalizations? l10n, MoveMethodFilter m) {
+    return switch (m) {
+      MoveMethodFilter.levelUp => l10n?.detailMovesMethodLevelUp ?? m.label,
+      MoveMethodFilter.machine => l10n?.detailMovesMethodMachine ?? m.label,
+      MoveMethodFilter.egg => l10n?.detailMovesMethodEgg ?? m.label,
+      MoveMethodFilter.tutor => l10n?.detailMovesMethodTutor ?? m.label,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -50,7 +61,7 @@ class MovesHeader extends StatelessWidget {
           children: [
             for (final m in MoveMethodFilter.values)
               ChoiceChip(
-                label: Text(m.label),
+                label: Text(_methodLabel(l10n, m)),
                 selected: m == method,
                 onSelected: (_) => onMethodChanged(m),
               ),
@@ -61,14 +72,25 @@ class MovesHeader extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '$count ${count == 1 ? 'movimiento' : 'movimientos'}',
-                style: const TextStyle(color: Color(0xFF555E6D)),
+                count == 1
+                    ? (l10n?.detailMovesCountSingle ?? '1 movimiento')
+                    : (l10n?.detailMovesCountPlural(count) ??
+                          '$count movimientos'),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
             SegmentedButton(
-              segments: const [
-                ButtonSegment(value: MoveSort.level, label: Text('Nivel')),
-                ButtonSegment(value: MoveSort.name, label: Text('Nombre')),
+              segments: [
+                ButtonSegment(
+                  value: MoveSort.level,
+                  label: Text(l10n?.detailMovesSortLevel ?? 'Nivel'),
+                ),
+                ButtonSegment(
+                  value: MoveSort.name,
+                  label: Text(l10n?.detailMovesSortName ?? 'Nombre'),
+                ),
               ],
               selected: {sort},
               onSelectionChanged: (s) => onSortChanged(s.first),
@@ -97,10 +119,11 @@ class MoveTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final clase = switch (move.damageClass) {
-      'physical' => 'Físico',
-      'special' => 'Especial',
-      'status' => 'Estado',
+      'physical' => l10n?.detailMoveClassPhysical ?? 'Físico',
+      'special' => l10n?.detailMoveClassSpecial ?? 'Especial',
+      'status' => l10n?.detailMoveClassStatus ?? 'Estado',
       _ => null,
     };
 
@@ -109,13 +132,17 @@ class MoveTile extends StatelessWidget {
       fallbackEn: move.name,
       spanish: move.nameEs,
     );
+    final powerValue = '${move.power ?? '—'}';
+    final accuracyValue = move.accuracy == null ? '—' : '${move.accuracy}%';
     final detalles = [
       ?clase,
-      'Poder ${move.power ?? '—'}',
-      'Precisión ${move.accuracy == null ? '—' : '${move.accuracy}%'}',
+      l10n?.detailMovePower(powerValue) ?? 'Poder $powerValue',
+      l10n?.detailMoveAccuracy(accuracyValue) ?? 'Precisión $accuracyValue',
       'PP ${move.pp ?? '—'}',
     ].join(' · ');
-    final nivel = move.level == 0 ? 'Inicial' : 'Nv. ${move.level}';
+    final nivel = move.level == 0
+        ? (l10n?.detailMoveInitialLevel ?? 'Inicial')
+        : (l10n?.detailMoveLevel(move.level) ?? 'Nv. ${move.level}');
 
     return Semantics(
       label: [if (showLevel) nivel, nombre, detalles].join(', '),
@@ -150,9 +177,9 @@ class MoveTile extends StatelessWidget {
                     detalles,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF555E6D),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

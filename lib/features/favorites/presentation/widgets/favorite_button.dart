@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/features/favorites/presentation/controllers/favorites_controller.dart';
 
@@ -18,8 +19,11 @@ class FavoriteButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final isFavorite = ref.watch(isFavoriteProvider(pokemonId));
-    final label = isFavorite ? 'Quitar de favoritos' : 'Agregar a favoritos';
+    final label = isFavorite
+        ? (l10n?.favoriteRemoveLabel ?? 'Quitar de favoritos')
+        : (l10n?.favoriteAddLabel ?? 'Agregar a favoritos');
     void onToggle() => unawaited(toggleFavorite(ref, pokemonId));
 
     return Semantics(

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/presentation/share/card_artwork.dart';
 import 'package:pokedex/features/pokemon/presentation/share/card_capture.dart';
@@ -42,9 +44,13 @@ class _PokemonCardScreenState extends ConsumerState<PokemonCardScreen> {
     } catch (error) {
       debugPrint('[Compartir] no se pudo compartir la tarjeta: $error');
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo generar la imagen. Inténtalo de nuevo.'),
+          SnackBar(
+            content: Text(
+              l10n?.cardShareError ??
+                  'No se pudo generar la imagen. Inténtalo de nuevo.',
+            ),
           ),
         );
       }
@@ -55,14 +61,15 @@ class _PokemonCardScreenState extends ConsumerState<PokemonCardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = context.pokedexPalette;
     final pokemon = widget.pokemon;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF9F9FC),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1F2B42),
-        foregroundColor: Colors.white,
-        title: const Text('Tarjeta para compartir'),
+        backgroundColor: palette.headerBackground,
+        foregroundColor: palette.headerForeground,
+        title: Text(l10n?.cardScreenTitle ?? 'Tarjeta para compartir'),
       ),
       body: FutureBuilder<ImageProvider?>(
         future: _artwork,
@@ -90,8 +97,10 @@ class _PokemonCardScreenState extends ConsumerState<PokemonCardScreen> {
                               ),
                             ),
                           )
-                        : const CircularProgressIndicator(
-                            semanticsLabel: 'Preparando la tarjeta',
+                        : CircularProgressIndicator(
+                            semanticsLabel:
+                                l10n?.cardPreparingSemantics ??
+                                'Preparando la tarjeta',
                           ),
                   ),
                 ),
@@ -106,7 +115,9 @@ class _PokemonCardScreenState extends ConsumerState<PokemonCardScreen> {
                       onPressed: ready && !_sharing ? _share : null,
                       icon: const Icon(Icons.share),
                       label: Text(
-                        _sharing ? 'Preparando…' : 'Compartir imagen',
+                        _sharing
+                            ? (l10n?.cardPreparingSemantics ?? 'Preparando…')
+                            : (l10n?.cardShareButton ?? 'Compartir imagen'),
                       ),
                     ),
                   ),

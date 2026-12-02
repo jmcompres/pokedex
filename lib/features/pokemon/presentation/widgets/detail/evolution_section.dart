@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/pokemon/domain/entities/evolution_tree.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
@@ -12,12 +13,13 @@ class EvolutionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (!detail.isDownloaded && !detail.hasEvolutions) {
-      return const Text('Pendiente de descarga');
+      return Text(l10n?.detailPendingDownload ?? 'Pendiente de descarga');
     }
     final tree = detail.evolutionTree;
     if (tree == null || !detail.hasEvolutions) {
-      return const Text('No evoluciona');
+      return Text(l10n?.detailNoEvolutions ?? 'No evoluciona');
     }
     return _Branch(
       node: tree,
@@ -41,7 +43,7 @@ class _Branch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const methodColor = Color(0xFF555E6D);
+    final methodColor = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Padding(
       padding: EdgeInsets.only(left: depth == 0 ? 0 : 20),
@@ -54,7 +56,7 @@ class _Branch extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    const WidgetSpan(
+                    WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
                       child: Icon(
                         Icons.subdirectory_arrow_right,
@@ -66,7 +68,7 @@ class _Branch extends StatelessWidget {
                     TextSpan(text: evolutionMethodText(node.steps)),
                   ],
                 ),
-                style: const TextStyle(fontSize: 13, color: methodColor),
+                style: TextStyle(fontSize: 13, color: methodColor),
               ),
             ),
           _SpeciesTile(
@@ -93,12 +95,16 @@ class _SpeciesTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final number = '#${species.id.toString().padLeft(4, '0')}';
     final name = displayName(species.name);
 
     return Semantics(
       button: !isCurrent,
-      label: isCurrent ? '$name, el Pokémon actual' : 'Abrir $name',
+      label: isCurrent
+          ? (l10n?.detailEvolutionCurrentSemantics(name) ??
+                '$name, el Pokémon actual')
+          : (l10n?.detailEvolutionOpenSemantics(name) ?? 'Abrir $name'),
       excludeSemantics: true,
       child: InkWell(
         onTap: isCurrent ? null : () => _openDetail(context, species.id),
@@ -110,7 +116,12 @@ class _SpeciesTile extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(number, style: const TextStyle(color: Color(0xFF818A9A))),
+                Text(
+                  number,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(width: 8),
                 Text(
                   name,

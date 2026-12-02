@@ -128,6 +128,30 @@ abstract class AppLocalizations {
   /// **'Ajustes'**
   String get navSettings;
 
+  /// No description provided for @settingsThemeSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get settingsThemeSection;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get settingsThemeDark;
+
   /// No description provided for @settingsLanguageSection.
   ///
   /// In es, this message translates to:
@@ -637,6 +661,732 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Acumula 5 000 puntos en total'**
   String get achievementScore5000Requirement;
+
+  /// No description provided for @catalogEyebrow.
+  ///
+  /// In es, this message translates to:
+  /// **'POKÉDEX NACIONAL'**
+  String get catalogEyebrow;
+
+  /// No description provided for @catalogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo Pokémon'**
+  String get catalogTitle;
+
+  /// No description provided for @catalogLoadingSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando catálogo'**
+  String get catalogLoadingSemantics;
+
+  /// No description provided for @catalogSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar Pokémon por nombre...'**
+  String get catalogSearchHint;
+
+  /// No description provided for @catalogSearchClearTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get catalogSearchClearTooltip;
+
+  /// No description provided for @catalogFiltersButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get catalogFiltersButton;
+
+  /// No description provided for @catalogFiltersButtonCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros ({count})'**
+  String catalogFiltersButtonCount(int count);
+
+  /// No description provided for @catalogQuickClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get catalogQuickClear;
+
+  /// No description provided for @catalogSortTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar catálogo'**
+  String get catalogSortTooltip;
+
+  /// No description provided for @catalogSortNumberAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Número (ascendente)'**
+  String get catalogSortNumberAsc;
+
+  /// No description provided for @catalogSortNumberDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Número (descendente)'**
+  String get catalogSortNumberDesc;
+
+  /// No description provided for @catalogSortNameAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (A → Z)'**
+  String get catalogSortNameAsc;
+
+  /// No description provided for @catalogSortNameDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (Z → A)'**
+  String get catalogSortNameDesc;
+
+  /// No description provided for @catalogSortStatsDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Total base (mayor a menor)'**
+  String get catalogSortStatsDesc;
+
+  /// No description provided for @catalogSortStatsAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Total base (menor a mayor)'**
+  String get catalogSortStatsAsc;
+
+  /// No description provided for @catalogSortShortNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Número {arrow}'**
+  String catalogSortShortNumber(String arrow);
+
+  /// No description provided for @catalogSortShortName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre {arrow}'**
+  String catalogSortShortName(String arrow);
+
+  /// No description provided for @catalogSortShortStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Total base {arrow}'**
+  String catalogSortShortStats(String arrow);
+
+  /// No description provided for @catalogPartialBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo parcial: {synced} de {total} descargados'**
+  String catalogPartialBanner(int synced, int total);
+
+  /// No description provided for @catalogFilterSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar catálogo'**
+  String get catalogFilterSheetTitle;
+
+  /// No description provided for @catalogFilterClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get catalogFilterClear;
+
+  /// No description provided for @catalogFilterDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get catalogFilterDone;
+
+  /// No description provided for @catalogFilterTypesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipos'**
+  String get catalogFilterTypesTitle;
+
+  /// No description provided for @catalogFilterNoTypes.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay tipos descargados.'**
+  String get catalogFilterNoTypes;
+
+  /// No description provided for @catalogFilterGenerationsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Generación'**
+  String get catalogFilterGenerationsTitle;
+
+  /// No description provided for @catalogFilterNoGenerations.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay generaciones descargadas.'**
+  String get catalogFilterNoGenerations;
+
+  /// No description provided for @catalogGenerationWithRegion.
+  ///
+  /// In es, this message translates to:
+  /// **'Gen {id} · {region}'**
+  String catalogGenerationWithRegion(int id, String region);
+
+  /// No description provided for @catalogGenerationNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Generación {id}'**
+  String catalogGenerationNumber(int id);
+
+  /// No description provided for @catalogNoResultsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get catalogNoResultsLabel;
+
+  /// No description provided for @catalogNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontraron Pokémon'**
+  String get catalogNoResultsTitle;
+
+  /// No description provided for @catalogNoResultsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba ajustando el texto de búsqueda o quitando alguno de los filtros activos.'**
+  String get catalogNoResultsMessage;
+
+  /// No description provided for @catalogClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar filtros'**
+  String get catalogClearFilters;
+
+  /// No description provided for @catalogEmptyOfflineLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get catalogEmptyOfflineLabel;
+
+  /// No description provided for @catalogEmptyOfflineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Conéctate a Internet para descargar el catálogo'**
+  String get catalogEmptyOfflineTitle;
+
+  /// No description provided for @catalogEmptyOfflineMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay Pokémon guardados en este dispositivo. Cuando vuelvas a tener conexión, el catálogo se descargará automáticamente.'**
+  String get catalogEmptyOfflineMessage;
+
+  /// No description provided for @catalogEmptyOnlineLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos'**
+  String get catalogEmptyOnlineLabel;
+
+  /// No description provided for @catalogEmptyOnlineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el catálogo'**
+  String get catalogEmptyOnlineTitle;
+
+  /// No description provided for @catalogEmptyOnlineMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Intenta de nuevo para descargar los Pokémon desde PokeAPI.'**
+  String get catalogEmptyOnlineMessage;
+
+  /// No description provided for @catalogErrorLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Error de carga'**
+  String get catalogErrorLabel;
+
+  /// No description provided for @catalogErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el catálogo'**
+  String get catalogErrorTitle;
+
+  /// No description provided for @catalogWaitingConnection.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando conexión'**
+  String get catalogWaitingConnection;
+
+  /// No description provided for @catalogRetryNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar ahora'**
+  String get catalogRetryNow;
+
+  /// No description provided for @catalogRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get catalogRetry;
+
+  /// No description provided for @catalogFailureNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión a Internet.'**
+  String get catalogFailureNetwork;
+
+  /// No description provided for @catalogFailureTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'PokeAPI tardó demasiado en responder.'**
+  String get catalogFailureTimeout;
+
+  /// No description provided for @catalogFailureRateLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'PokeAPI limitó las peticiones. Espera un momento.'**
+  String get catalogFailureRateLimit;
+
+  /// No description provided for @catalogFailureServer.
+  ///
+  /// In es, this message translates to:
+  /// **'PokeAPI no está disponible en este momento.'**
+  String get catalogFailureServer;
+
+  /// No description provided for @catalogFailureGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error al descargar los datos.'**
+  String get catalogFailureGeneric;
+
+  /// No description provided for @pokemonTileSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, número {number}, tipo {types}'**
+  String pokemonTileSemantics(String name, int number, String types);
+
+  /// No description provided for @favoritesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes favoritos'**
+  String get favoritesEmptyTitle;
+
+  /// No description provided for @favoritesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el corazón de un Pokémon en el catálogo o en su detalle para guardarlo aquí. Tus favoritos se pueden ver sin conexión.'**
+  String get favoritesEmptyMessage;
+
+  /// No description provided for @favoritesExploreCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Explorar el catálogo'**
+  String get favoritesExploreCatalog;
+
+  /// No description provided for @favoritesLoadErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los favoritos'**
+  String get favoritesLoadErrorTitle;
+
+  /// No description provided for @favoritesLoadErrorMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error al leer los datos guardados'**
+  String get favoritesLoadErrorMessage;
+
+  /// No description provided for @favoritesLoadingSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando favoritos'**
+  String get favoritesLoadingSemantics;
+
+  /// No description provided for @favoritesCountSingle.
+  ///
+  /// In es, this message translates to:
+  /// **'1 favorito'**
+  String get favoritesCountSingle;
+
+  /// No description provided for @favoritesCountPlural.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} favoritos'**
+  String favoritesCountPlural(int count);
+
+  /// No description provided for @favoriteAddLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a favoritos'**
+  String get favoriteAddLabel;
+
+  /// No description provided for @favoriteRemoveLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get favoriteRemoveLabel;
+
+  /// No description provided for @detailShareCardTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir tarjeta'**
+  String get detailShareCardTooltip;
+
+  /// No description provided for @detailLoadingSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando Pokémon'**
+  String get detailLoadingSemantics;
+
+  /// No description provided for @detailOfflineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos offline'**
+  String get detailOfflineTitle;
+
+  /// No description provided for @detailOfflineMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Este Pokémon todavía no está guardado en el dispositivo. Conéctate a internet para descargarlo.'**
+  String get detailOfflineMessage;
+
+  /// No description provided for @detailUnavailableTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pokémon no disponible'**
+  String get detailUnavailableTitle;
+
+  /// No description provided for @detailUnavailableMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Este Pokémon todavía no está en el catálogo local.'**
+  String get detailUnavailableMessage;
+
+  /// No description provided for @detailErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar el detalle'**
+  String get detailErrorTitle;
+
+  /// No description provided for @detailErrorMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error al leer los datos guardados.'**
+  String get detailErrorMessage;
+
+  /// No description provided for @detailSectionForms.
+  ///
+  /// In es, this message translates to:
+  /// **'Formas'**
+  String get detailSectionForms;
+
+  /// No description provided for @detailSectionStats.
+  ///
+  /// In es, this message translates to:
+  /// **'Estadísticas base'**
+  String get detailSectionStats;
+
+  /// No description provided for @detailStatsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total: {total}'**
+  String detailStatsTotal(int total);
+
+  /// No description provided for @detailSectionAbilities.
+  ///
+  /// In es, this message translates to:
+  /// **'Habilidades'**
+  String get detailSectionAbilities;
+
+  /// No description provided for @detailAbilityHidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Oculta'**
+  String get detailAbilityHidden;
+
+  /// No description provided for @detailNoAbilities.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin habilidades registradas.'**
+  String get detailNoAbilities;
+
+  /// No description provided for @detailSectionMatchups.
+  ///
+  /// In es, this message translates to:
+  /// **'Debilidades'**
+  String get detailSectionMatchups;
+
+  /// No description provided for @detailSectionEvolutions.
+  ///
+  /// In es, this message translates to:
+  /// **'Evoluciones'**
+  String get detailSectionEvolutions;
+
+  /// No description provided for @detailNoEvolutions.
+  ///
+  /// In es, this message translates to:
+  /// **'No evoluciona.'**
+  String get detailNoEvolutions;
+
+  /// No description provided for @detailEvolutionCurrentSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{name}, el Pokémon actual'**
+  String detailEvolutionCurrentSemantics(String name);
+
+  /// No description provided for @detailEvolutionOpenSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir {name}'**
+  String detailEvolutionOpenSemantics(String name);
+
+  /// No description provided for @detailSectionMetadata.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get detailSectionMetadata;
+
+  /// No description provided for @detailMetadataHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Altura'**
+  String get detailMetadataHeight;
+
+  /// No description provided for @detailMetadataWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get detailMetadataWeight;
+
+  /// No description provided for @detailMetadataBaseExperience.
+  ///
+  /// In es, this message translates to:
+  /// **'Experiencia base'**
+  String get detailMetadataBaseExperience;
+
+  /// No description provided for @detailMetadataCaptureRate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ratio de captura'**
+  String get detailMetadataCaptureRate;
+
+  /// No description provided for @detailMetadataBaseHappiness.
+  ///
+  /// In es, this message translates to:
+  /// **'Felicidad base'**
+  String get detailMetadataBaseHappiness;
+
+  /// No description provided for @detailMetadataEggGroups.
+  ///
+  /// In es, this message translates to:
+  /// **'Grupos huevo'**
+  String get detailMetadataEggGroups;
+
+  /// No description provided for @detailSectionGames.
+  ///
+  /// In es, this message translates to:
+  /// **'Juegos'**
+  String get detailSectionGames;
+
+  /// No description provided for @detailSectionMoves.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos'**
+  String get detailSectionMoves;
+
+  /// No description provided for @detailPendingDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente de descarga'**
+  String get detailPendingDownload;
+
+  /// No description provided for @detailNoMoves.
+  ///
+  /// In es, this message translates to:
+  /// **'Este Pokémon no tiene movimientos registrados.'**
+  String get detailNoMoves;
+
+  /// No description provided for @detailNoMovesForMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin movimientos con este método en este juego.'**
+  String get detailNoMovesForMethod;
+
+  /// No description provided for @detailMovesCountSingle.
+  ///
+  /// In es, this message translates to:
+  /// **'1 movimiento'**
+  String get detailMovesCountSingle;
+
+  /// No description provided for @detailMovesCountPlural.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} movimientos'**
+  String detailMovesCountPlural(int count);
+
+  /// No description provided for @detailMovesMethodLevelUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Por nivel'**
+  String get detailMovesMethodLevelUp;
+
+  /// No description provided for @detailMovesMethodMachine.
+  ///
+  /// In es, this message translates to:
+  /// **'MT / MO'**
+  String get detailMovesMethodMachine;
+
+  /// No description provided for @detailMovesMethodEgg.
+  ///
+  /// In es, this message translates to:
+  /// **'Huevo'**
+  String get detailMovesMethodEgg;
+
+  /// No description provided for @detailMovesMethodTutor.
+  ///
+  /// In es, this message translates to:
+  /// **'Tutor'**
+  String get detailMovesMethodTutor;
+
+  /// No description provided for @detailMovesSortLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nivel'**
+  String get detailMovesSortLevel;
+
+  /// No description provided for @detailMovesSortName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get detailMovesSortName;
+
+  /// No description provided for @detailMoveClassPhysical.
+  ///
+  /// In es, this message translates to:
+  /// **'Físico'**
+  String get detailMoveClassPhysical;
+
+  /// No description provided for @detailMoveClassSpecial.
+  ///
+  /// In es, this message translates to:
+  /// **'Especial'**
+  String get detailMoveClassSpecial;
+
+  /// No description provided for @detailMoveClassStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get detailMoveClassStatus;
+
+  /// No description provided for @detailMovePower.
+  ///
+  /// In es, this message translates to:
+  /// **'Poder {value}'**
+  String detailMovePower(String value);
+
+  /// No description provided for @detailMoveAccuracy.
+  ///
+  /// In es, this message translates to:
+  /// **'Precisión {value}'**
+  String detailMoveAccuracy(String value);
+
+  /// No description provided for @detailMoveInitialLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicial'**
+  String get detailMoveInitialLevel;
+
+  /// No description provided for @detailMoveLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nv. {level}'**
+  String detailMoveLevel(int level);
+
+  /// No description provided for @detailMatchupWeak4.
+  ///
+  /// In es, this message translates to:
+  /// **'×4 Muy débil'**
+  String get detailMatchupWeak4;
+
+  /// No description provided for @detailMatchupWeak2.
+  ///
+  /// In es, this message translates to:
+  /// **'×2 Débil'**
+  String get detailMatchupWeak2;
+
+  /// No description provided for @detailMatchupResistHalf.
+  ///
+  /// In es, this message translates to:
+  /// **'×½ Resiste'**
+  String get detailMatchupResistHalf;
+
+  /// No description provided for @detailMatchupResistQuarter.
+  ///
+  /// In es, this message translates to:
+  /// **'×¼ Resiste mucho'**
+  String get detailMatchupResistQuarter;
+
+  /// No description provided for @detailMatchupImmune.
+  ///
+  /// In es, this message translates to:
+  /// **'×0 Inmune'**
+  String get detailMatchupImmune;
+
+  /// No description provided for @detailStatHp.
+  ///
+  /// In es, this message translates to:
+  /// **'PS'**
+  String get detailStatHp;
+
+  /// No description provided for @detailStatAttack.
+  ///
+  /// In es, this message translates to:
+  /// **'Ataque'**
+  String get detailStatAttack;
+
+  /// No description provided for @detailStatDefense.
+  ///
+  /// In es, this message translates to:
+  /// **'Defensa'**
+  String get detailStatDefense;
+
+  /// No description provided for @detailStatSpAtk.
+  ///
+  /// In es, this message translates to:
+  /// **'At. Esp.'**
+  String get detailStatSpAtk;
+
+  /// No description provided for @detailStatSpDef.
+  ///
+  /// In es, this message translates to:
+  /// **'Def. Esp.'**
+  String get detailStatSpDef;
+
+  /// No description provided for @detailStatSpeed.
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad'**
+  String get detailStatSpeed;
+
+  /// No description provided for @detailShinyToggleTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver forma variocolor'**
+  String get detailShinyToggleTooltip;
+
+  /// No description provided for @cardScreenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta para compartir'**
+  String get cardScreenTitle;
+
+  /// No description provided for @cardPreparingSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando la tarjeta'**
+  String get cardPreparingSemantics;
+
+  /// No description provided for @cardShareButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get cardShareButton;
+
+  /// No description provided for @cardShareError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo generar la imagen. Inténtalo de nuevo.'**
+  String get cardShareError;
 }
 
 class _AppLocalizationsDelegate

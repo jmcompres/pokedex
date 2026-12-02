@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 
@@ -9,7 +10,10 @@ class AbilitiesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!detail.isDownloaded) return const Text('Pendiente de descarga');
+    final l10n = AppLocalizations.of(context);
+    if (!detail.isDownloaded) {
+      return Text(l10n?.detailPendingDownload ?? 'Pendiente de descarga');
+    }
     if (detail.abilities.isEmpty) return const Text('—');
 
     return Column(
@@ -65,7 +69,9 @@ class _AbilityTile extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               summarize(efecto),
-              style: const TextStyle(color: Color(0xFF555E6D)),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ],
@@ -79,15 +85,20 @@ class _HiddenBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFECECEE),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: const Text(
-        'Oculta',
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      child: Text(
+        AppLocalizations.of(context)?.detailAbilityHidden ?? 'Oculta',
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

@@ -14,6 +14,23 @@ class AchievementUnlockBanner extends StatelessWidget {
     if (achievements.isEmpty) return const SizedBox.shrink();
 
     final l10n = context.l10n;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF2E220D) : const Color(0xFFFFFBEB);
+    final borderColor = isDark
+        ? const Color(0xFFD97706)
+        : const Color(0xFFF59E0B);
+    final iconColor = isDark
+        ? const Color(0xFFFBBF24)
+        : const Color(0xFFB45309);
+    final titleColor = isDark
+        ? const Color(0xFFFDE68A)
+        : const Color(0xFF92400E);
+    final itemTitleColor = isDark
+        ? const Color(0xFFFEF3C7)
+        : const Color(0xFF78350F);
+    final itemDescColor = isDark
+        ? const Color(0xFFFCD34D)
+        : const Color(0xFF92400E);
     final heading = achievements.length == 1
         ? l10n.triviaAchievementUnlockedSingle
         : l10n.triviaAchievementUnlockedMultiple(achievements.length);
@@ -37,27 +54,23 @@ class AchievementUnlockBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFBEB),
+          color: bgColor,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFF59E0B), width: 1.5),
+          border: Border.all(color: borderColor, width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.workspace_premium,
-                  size: 20,
-                  color: Color(0xFFB45309),
-                ),
+                Icon(Icons.workspace_premium, size: 20, color: iconColor),
                 const SizedBox(width: 8),
                 Text(
                   heading,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF92400E),
+                    color: titleColor,
                   ),
                 ),
               ],
@@ -68,12 +81,12 @@ class AchievementUnlockBanner extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
                     child: Icon(
                       Icons.star_rounded,
                       size: 16,
-                      color: Color(0xFFD97706),
+                      color: borderColor,
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -83,18 +96,15 @@ class AchievementUnlockBanner extends StatelessWidget {
                       children: [
                         Text(
                           achievements[i].titleFor(l10n),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF78350F),
+                            color: itemTitleColor,
                           ),
                         ),
                         Text(
                           achievements[i].descriptionFor(l10n),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF92400E),
-                          ),
+                          style: TextStyle(fontSize: 12, color: itemDescColor),
                         ),
                       ],
                     ),
