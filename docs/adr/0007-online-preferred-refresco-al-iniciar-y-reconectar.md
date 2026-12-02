@@ -36,6 +36,8 @@
    `CatalogPageWriter`: lee las filas locales, registra en consola cada diferencia y
    sobrescribe con el *upsert* (PS-12). El verificador conserva la comprobación al abrir el
    detalle y el turno periódico; se elimina su pasada completa (`verifyCatalog`).
+   Cada página incluye también los tipos que usan sus Pokémon, así que el *writer* restaura
+   y compara los nombres de los tipos (PFL-43).
 6. ***Health check* según el estado** (ver ADR-0006): cada 3 min en *Online*, en silencio;
    cada 30 s en *Servicio no disponible*.
 7. **Procedencia en el indicador.** En *Online*, si los datos se confirmaron contra PokeAPI
@@ -91,3 +93,5 @@ salud.
   interfaz no se bloquea mientras tanto.
 - Los datos del detalle (habilidades, movimientos, evoluciones) se restauran
   sobrescribiéndolos al abrir el detalle, sin registrar las diferencias campo por campo.
+- Los tipos se restauran con cualquier página del catálogo; el resto de la referencia, solo
+  con el refresco completo. Las respuestas del catálogo crecen un poco, sin llamadas extra.
