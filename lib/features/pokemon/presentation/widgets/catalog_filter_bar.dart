@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/features/pokemon/domain/entities/catalog_query.dart';
 import 'package:pokedex/features/pokemon/domain/entities/generation_option.dart';
@@ -61,6 +62,7 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
       _syncControllerText(next.searchQuery);
     });
 
+    final l10n = AppLocalizations.of(context);
     final query = ref.watch(catalogQueryProvider);
     final activeFilterCount = query.typeIds.length + query.generationIds.length;
     final colorScheme = Theme.of(context).colorScheme;
@@ -88,7 +90,8 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
               ref.read(catalogQueryProvider.notifier).setSearchQuery(value);
             },
             decoration: InputDecoration(
-              hintText: 'Buscar Pokémon por nombre...',
+              hintText:
+                  l10n?.catalogSearchHint ?? 'Buscar Pokémon por nombre...',
               hintStyle: TextStyle(color: palette.mutedText, fontSize: 13),
               prefixIcon: Icon(
                 Icons.search,
@@ -98,7 +101,8 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
                       key: const Key('catalog_search_clear_button'),
-                      tooltip: 'Limpiar búsqueda',
+                      tooltip:
+                          l10n?.catalogSearchClearTooltip ?? 'Limpiar búsqueda',
                       icon: const Icon(Icons.close, size: 18),
                       onPressed: () {
                         _searchController.clear();
@@ -141,8 +145,9 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                   key: const Key('catalog_filters_button'),
                   icon: Icons.tune,
                   label: activeFilterCount > 0
-                      ? 'Filtros ($activeFilterCount)'
-                      : 'Filtros',
+                      ? (l10n?.catalogFiltersButtonCount(activeFilterCount) ??
+                            'Filtros ($activeFilterCount)')
+                      : (l10n?.catalogFiltersButton ?? 'Filtros'),
                   highlighted: activeFilterCount > 0,
                   onTap: _openFiltersSheet,
                 ),
@@ -153,7 +158,7 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                   _ActionChipButton(
                     key: const Key('catalog_quick_clear_filters'),
                     icon: Icons.filter_alt_off,
-                    label: 'Limpiar',
+                    label: l10n?.catalogQuickClear ?? 'Limpiar',
                     highlighted: false,
                     onTap: () {
                       _searchController.clear();
@@ -222,7 +227,11 @@ class CatalogPartialBanner extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
+                    AppLocalizations.of(context)?.catalogPartialBanner(
+                          progress.synced,
+                          progress.total,
+                        ) ??
+                        'Catálogo parcial: ${progress.synced} de ${progress.total} descargados',
                     style: TextStyle(
                       color: fgColor,
                       fontSize: 11.5,
@@ -308,61 +317,54 @@ class _ActionChipButton extends StatelessWidget {
   }
 }
 
-typedef _SortOption = ({
-  CatalogSortField field,
-  SortDirection direction,
-  String label,
-});
+typedef _SortOption = ({CatalogSortField field, SortDirection direction});
 
 const _sortOptions = <_SortOption>[
-  (
-    field: CatalogSortField.number,
-    direction: SortDirection.asc,
-    label: 'Número (ascendente)',
-  ),
-  (
-    field: CatalogSortField.number,
-    direction: SortDirection.desc,
-    label: 'Número (descendente)',
-  ),
-  (
-    field: CatalogSortField.name,
-    direction: SortDirection.asc,
-    label: 'Nombre (A → Z)',
-  ),
-  (
-    field: CatalogSortField.name,
-    direction: SortDirection.desc,
-    label: 'Nombre (Z → A)',
-  ),
-  (
-    field: CatalogSortField.baseStatTotal,
-    direction: SortDirection.desc,
-    label: 'Total base (mayor a menor)',
-  ),
-  (
-    field: CatalogSortField.baseStatTotal,
-    direction: SortDirection.asc,
-    label: 'Total base (menor a mayor)',
-  ),
+  (field: CatalogSortField.number, direction: SortDirection.asc),
+  (field: CatalogSortField.number, direction: SortDirection.desc),
+  (field: CatalogSortField.name, direction: SortDirection.asc),
+  (field: CatalogSortField.name, direction: SortDirection.desc),
+  (field: CatalogSortField.baseStatTotal, direction: SortDirection.desc),
+  (field: CatalogSortField.baseStatTotal, direction: SortDirection.asc),
 ];
+
+String _sortOptionLabel(AppLocalizations? l10n, _SortOption option) {
+  return switch ((option.field, option.direction)) {
+    (CatalogSortField.number, SortDirection.asc) =>
+      l10n?.catalogSortNumberAsc ?? 'Número (ascendente)',
+    (CatalogSortField.number, SortDirection.desc) =>
+      l10n?.catalogSortNumberDesc ?? 'Número (descendente)',
+    (CatalogSortField.name, SortDirection.asc) =>
+      l10n?.catalogSortNameAsc ?? 'Nombre (A → Z)',
+    (CatalogSortField.name, SortDirection.desc) =>
+      l10n?.catalogSortNameDesc ?? 'Nombre (Z → A)',
+    (CatalogSortField.baseStatTotal, SortDirection.desc) =>
+      l10n?.catalogSortStatsDesc ?? 'Total base (mayor a menor)',
+    (CatalogSortField.baseStatTotal, SortDirection.asc) =>
+      l10n?.catalogSortStatsAsc ?? 'Total base (menor a mayor)',
+  };
+}
 
 class _SortMenuButton extends ConsumerWidget {
   const _SortMenuButton({required this.query});
 
   final CatalogQuery query;
 
-  String _shortLabel() {
+  String _shortLabel(AppLocalizations? l10n) {
     final arrow = query.sortDirection == SortDirection.asc ? '↑' : '↓';
     return switch (query.sortField) {
-      CatalogSortField.number => 'Número $arrow',
-      CatalogSortField.name => 'Nombre $arrow',
-      CatalogSortField.baseStatTotal => 'Total base $arrow',
+      CatalogSortField.number =>
+        l10n?.catalogSortShortNumber(arrow) ?? 'Número $arrow',
+      CatalogSortField.name =>
+        l10n?.catalogSortShortName(arrow) ?? 'Nombre $arrow',
+      CatalogSortField.baseStatTotal =>
+        l10n?.catalogSortShortStats(arrow) ?? 'Total base $arrow',
     };
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final palette = context.pokedexPalette;
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -381,7 +383,7 @@ class _SortMenuButton extends ConsumerWidget {
 
     return PopupMenuButton<_SortOption>(
       key: const Key('catalog_sort_button'),
-      tooltip: 'Ordenar catálogo',
+      tooltip: l10n?.catalogSortTooltip ?? 'Ordenar catálogo',
       onSelected: (option) {
         ref
             .read(catalogQueryProvider.notifier)
@@ -408,7 +410,7 @@ class _SortMenuButton extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    option.label,
+                    _sortOptionLabel(l10n, option),
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 13),
                   ),
@@ -430,7 +432,7 @@ class _SortMenuButton extends ConsumerWidget {
             Icon(Icons.sort, size: 16, color: fg),
             const SizedBox(width: 6),
             Text(
-              _shortLabel(),
+              _shortLabel(l10n),
               style: TextStyle(
                 color: fg,
                 fontSize: 12,
@@ -451,17 +453,19 @@ class _FiltersBottomSheet extends ConsumerWidget {
     return localizedName(context, fallbackEn: type.name, spanish: type.nameEs);
   }
 
-  String _generationLabel(GenerationOption gen) {
+  String _generationLabel(AppLocalizations? l10n, GenerationOption gen) {
     final region = gen.mainRegion;
     if (region != null && region.isNotEmpty) {
       final capRegion = '${region[0].toUpperCase()}${region.substring(1)}';
-      return 'Gen ${gen.id} · $capRegion';
+      return l10n?.catalogGenerationWithRegion(gen.id, capRegion) ??
+          'Gen ${gen.id} · $capRegion';
     }
-    return 'Generación ${gen.id}';
+    return l10n?.catalogGenerationNumber(gen.id) ?? 'Generación ${gen.id}';
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final query = ref.watch(catalogQueryProvider);
     final types = ref.watch(availableTypesProvider).value ?? const [];
     final generations =
@@ -484,7 +488,7 @@ class _FiltersBottomSheet extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Filtrar catálogo',
+                        l10n?.catalogFilterSheetTitle ?? 'Filtrar catálogo',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -499,11 +503,11 @@ class _FiltersBottomSheet extends ConsumerWidget {
                               .read(catalogQueryProvider.notifier)
                               .clearFilters();
                         },
-                        child: const Text('Limpiar'),
+                        child: Text(l10n?.catalogFilterClear ?? 'Limpiar'),
                       ),
                     FilledButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Listo'),
+                      child: Text(l10n?.catalogFilterDone ?? 'Listo'),
                     ),
                   ],
                 ),
@@ -517,7 +521,7 @@ class _FiltersBottomSheet extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tipos',
+                        l10n?.catalogFilterTypesTitle ?? 'Tipos',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -527,7 +531,8 @@ class _FiltersBottomSheet extends ConsumerWidget {
                       const SizedBox(height: 8),
                       if (types.isEmpty)
                         Text(
-                          'Aún no hay tipos descargados.',
+                          l10n?.catalogFilterNoTypes ??
+                              'Aún no hay tipos descargados.',
                           style: TextStyle(
                             fontSize: 12,
                             color: palette.mutedText,
@@ -552,7 +557,7 @@ class _FiltersBottomSheet extends ConsumerWidget {
                         ),
                       const SizedBox(height: 18),
                       Text(
-                        'Generación',
+                        l10n?.catalogFilterGenerationsTitle ?? 'Generación',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -562,7 +567,8 @@ class _FiltersBottomSheet extends ConsumerWidget {
                       const SizedBox(height: 8),
                       if (generations.isEmpty)
                         Text(
-                          'Aún no hay generaciones descargadas.',
+                          l10n?.catalogFilterNoGenerations ??
+                              'Aún no hay generaciones descargadas.',
                           style: TextStyle(
                             fontSize: 12,
                             color: palette.mutedText,
@@ -575,7 +581,7 @@ class _FiltersBottomSheet extends ConsumerWidget {
                           children: [
                             for (final gen in generations)
                               FilterChip(
-                                label: Text(_generationLabel(gen)),
+                                label: Text(_generationLabel(l10n, gen)),
                                 selected: query.generationIds.contains(gen.id),
                                 onSelected: (_) {
                                   ref

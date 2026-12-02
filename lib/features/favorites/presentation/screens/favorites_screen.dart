@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
 import 'package:pokedex/core/presentation/responsive/breakpoints.dart';
@@ -17,30 +18,38 @@ class FavoritesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final favorites = ref.watch(favoritesListProvider);
 
     return PokedexScaffold(
-      title: 'Favoritos',
+      title: l10n?.navFavorites ?? 'Favoritos',
       body: switch (favorites) {
         AsyncData(:final value) when value.isEmpty => PlaceholderView(
           icon: Icons.favorite_border,
-          title: 'Aún no tienes favoritos',
-          message: 'Toca el corazón de un Pokémon en el catálogo o en su detalle para guardarlo aquí. Tus favoritos se pueden ver sin conexión.',
+          title: l10n?.favoritesEmptyTitle ?? 'Aún no tienes favoritos',
+          message: l10n?.favoritesEmptyMessage ?? 'Toca el corazón de un Pokémon en el catálogo o en su detalle para guardarlo aquí. Tus favoritos se pueden ver sin conexión.',
           action: FilledButton.icon(
             onPressed: () => context.go(AppRoutes.catalog),
             icon: const Icon(Icons.catching_pokemon),
-            label: const Text('Explorar el catálogo'),
+            label: Text(
+              l10n?.favoritesExploreCatalog ?? 'Explorar el catálogo',
+            ),
           ),
         ),
         AsyncData(:final value) => _FavoritesList(pokemon: value),
-        AsyncError() => const PlaceholderView(
+        AsyncError() => PlaceholderView(
           icon: Icons.error_outline,
-          title: 'No se pudieron cargar los favoritos',
-          message: 'Ocurrió un error al leer los datos guardados',
+          title:
+              l10n?.favoritesLoadErrorTitle ??
+              'No se pudieron cargar los favoritos',
+          message:
+              l10n?.favoritesLoadErrorMessage ??
+              'Ocurrió un error al leer los datos guardados',
         ),
-        _ => const Center(
+        _ => Center(
           child: CircularProgressIndicator(
-            semanticsLabel: 'Cargando favoritos',
+            semanticsLabel:
+                l10n?.favoritesLoadingSemantics ?? 'Cargando favoritos',
           ),
         ),
       },
@@ -138,12 +147,15 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 12),
       child: Semantics(
         header: true,
         child: Text(
-          count == 1 ? '1 favorito' : '$count favoritos',
+          count == 1
+              ? (l10n?.favoritesCountSingle ?? '1 favorito')
+              : (l10n?.favoritesCountPlural(count) ?? '$count favoritos'),
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 13,

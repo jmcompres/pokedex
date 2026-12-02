@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/images/image_retry_provider.dart';
 import 'package:pokedex/core/images/pokemon_image_cache.dart';
@@ -52,8 +53,14 @@ class PokemonListTile extends StatelessWidget {
       );
     }
 
+    final l10n = AppLocalizations.of(context);
+    final typesJoined = types.join(', ');
+    final semanticsLabel =
+        l10n?.pokemonTileSemantics(name, number, typesJoined) ??
+        '$name, número $number, tipo ${types.join(' y ')}';
+
     final info = Semantics(
-      label: '$name, número $number, tipo ${types.join(' y ')}',
+      label: semanticsLabel,
       button: onTap != null,
       onTap: onTap,
       excludeSemantics: true,
@@ -210,7 +217,10 @@ class PokemonListTile extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: '$name, número $number, tipo ${types.join(' y ')}',
+            label:
+                AppLocalizations.of(context)
+                    ?.pokemonTileSemantics(name, number, types.join(', ')) ??
+                '$name, número $number, tipo ${types.join(' y ')}',
             button: onTap != null,
             onTap: onTap,
             excludeSemantics: true,
