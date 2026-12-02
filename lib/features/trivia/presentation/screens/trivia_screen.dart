@@ -138,7 +138,7 @@ class _TriviaSectionBar extends StatelessWidget {
     final palette = context.pokedexPalette;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       decoration: BoxDecoration(
         color: palette.cardBackground,
         border: Border(bottom: BorderSide(color: palette.cardBorder)),
@@ -149,6 +149,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_play'),
               icon: Icons.quiz_outlined,
+              selectedIcon: Icons.quiz,
               label: l10n.triviaTabPlay,
               selected: selected == _TriviaSection.play,
               onTap: () => onChanged(_TriviaSection.play),
@@ -159,6 +160,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_ranking'),
               icon: Icons.leaderboard_outlined,
+              selectedIcon: Icons.leaderboard,
               label: l10n.triviaTabRanking,
               selected: selected == _TriviaSection.ranking,
               onTap: () => onChanged(_TriviaSection.ranking),
@@ -169,6 +171,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_achievements'),
               icon: Icons.emoji_events_outlined,
+              selectedIcon: Icons.emoji_events,
               label: l10n.triviaTabAchievements,
               selected: selected == _TriviaSection.achievements,
               onTap: () => onChanged(_TriviaSection.achievements),
@@ -184,12 +187,14 @@ class _SectionTabButton extends StatelessWidget {
   const _SectionTabButton({
     super.key,
     required this.icon,
+    required this.selectedIcon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -200,31 +205,38 @@ class _SectionTabButton extends StatelessWidget {
     final bg = selected ? colorScheme.primary : colorScheme.surfaceContainer;
     final fg = selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: bg,
         borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 16, color: fg),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: fg,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(selected ? selectedIcon : icon, size: 16, color: fg),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -396,8 +408,11 @@ class _TriviaPlayingView extends StatelessWidget {
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
             Text(
               l10n.triviaQuestionCounter(

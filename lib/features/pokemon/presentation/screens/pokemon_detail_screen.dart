@@ -180,7 +180,11 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       child: Container(
         color: colors.background,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-        child: _IdentifyHeader(pokemon: pokemon, heroTag: widget.heroTag),
+        child: _IdentifyHeader(
+          pokemon: pokemon,
+          heroTag: widget.heroTag,
+          colors: colors,
+        ),
       ),
     );
 
@@ -285,6 +289,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                         child: _IdentifyHeader(
                           pokemon: pokemon,
                           heroTag: widget.heroTag,
+                          colors: colors,
                         ),
                       ),
                       if (detail != null) ...[
@@ -449,10 +454,15 @@ class _SliverMessage extends StatelessWidget {
 }
 
 class _IdentifyHeader extends StatefulWidget {
-  const _IdentifyHeader({required this.pokemon, required this.heroTag});
+  const _IdentifyHeader({
+    required this.pokemon,
+    required this.heroTag,
+    required this.colors,
+  });
 
   final Pokemon pokemon;
   final Object heroTag;
+  final TypeColors colors;
 
   @override
   State<_IdentifyHeader> createState() => _IdentifyHeaderState();
@@ -523,13 +533,7 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
           ],
         ),
         const SizedBox(height: 12),
-        Text(
-          number,
-          style: TextStyle(
-            fontSize: 14,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
+        Text(number, style: TextStyle(fontSize: 14, color: widget.colors.text)),
         Text(
           displayName(pokemon.name),
           style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
