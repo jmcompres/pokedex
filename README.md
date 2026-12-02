@@ -93,6 +93,26 @@ base actualizada.
   táctiles miden al menos 48 × 48 dp y la interfaz se adapta al texto del sistema al
   200 %. Se puede jugar una partida completa de trivia con TalkBack.
 
+### Capturas (ENT-11)
+
+| Catálogo | Filtros | Detalle | Estadísticas |
+|---|---|---|---|
+| <img src="docs/capturas/01-catalogo.png" width="180" alt="Catálogo"> | <img src="docs/capturas/02-catalogo-filtros.png" width="180" alt="Catálogo con filtros"> | <img src="docs/capturas/03-detalle.png" width="180" alt="Detalle"> | <img src="docs/capturas/04-detalle-estadisticas.png" width="180" alt="Estadísticas y debilidades"> |
+
+| Movimientos | Favoritos | Trivia | Resultado |
+|---|---|---|---|
+| <img src="docs/capturas/05-detalle-movimientos.png" width="180" alt="Movimientos"> | <img src="docs/capturas/06-favoritos.png" width="180" alt="Favoritos"> | <img src="docs/capturas/07-trivia-partida.png" width="180" alt="Partida de trivia"> | <img src="docs/capturas/08-trivia-resultado.png" width="180" alt="Resultado de la trivia"> |
+
+| Logros | Pokémon Card | Ajustes | Tema oscuro |
+|---|---|---|---|
+| <img src="docs/capturas/09-trivia-logros.png" width="180" alt="Logros"> | <img src="docs/capturas/10-pokemon-card.png" width="180" alt="Pokémon Card"> | <img src="docs/capturas/11-ajustes.png" width="180" alt="Ajustes"> | <img src="docs/capturas/12-tema-oscuro.png" width="180" alt="Tema oscuro"> |
+
+**El indicador global en sus cuatro estados**, en la misma pantalla:
+
+| Online | Offline | Servicio no disponible | Sincronizando |
+|---|---|---|---|
+| <img src="docs/capturas/indicador-online.png" width="180" alt="Indicador Online"> | <img src="docs/capturas/indicador-offline.png" width="180" alt="Indicador Offline"> | <img src="docs/capturas/indicador-servicio-no-disponible.png" width="180" alt="Indicador Servicio no disponible"> | <img src="docs/capturas/indicador-sincronizando.png" width="180" alt="Indicador Sincronizando"> |
+
 ## 2. Requisitos de ejecución
 
 | Requisito | Versión |
