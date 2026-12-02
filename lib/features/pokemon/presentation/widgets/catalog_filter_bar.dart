@@ -65,6 +65,8 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
     final activeFilterCount = query.typeIds.length + query.generationIds.length;
     final colorScheme = Theme.of(context).colorScheme;
     final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fieldBorderColor = isDark ? colorScheme.outline : palette.cardBorder;
 
     return Container(
       width: double.infinity,
@@ -108,19 +110,25 @@ class _CatalogFilterBarState extends ConsumerState<CatalogFilterBar> {
                     )
                   : null,
               filled: true,
-              fillColor: colorScheme.surfaceContainer,
+              fillColor: isDark
+                  ? colorScheme.surface
+                  : colorScheme.surfaceContainer,
               isDense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 10,
               ),
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-                borderSide: BorderSide.none,
+              border: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: fieldBorderColor),
               ),
-              enabledBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-                borderSide: BorderSide.none,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: fieldBorderColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
+                borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
               ),
             ),
           ),
@@ -256,10 +264,13 @@ class _ActionChipButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = highlighted
         ? colorScheme.primaryContainer
-        : colorScheme.surfaceContainer;
-    final border = highlighted ? colorScheme.primary : palette.cardBorder;
+        : (isDark ? colorScheme.surface : colorScheme.surfaceContainer);
+    final border = highlighted
+        ? colorScheme.primary
+        : (isDark ? colorScheme.outline : palette.cardBorder);
     final fg = highlighted
         ? colorScheme.onPrimaryContainer
         : colorScheme.onSurfaceVariant;
@@ -354,13 +365,16 @@ class _SortMenuButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final palette = context.pokedexPalette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isCustomSort =
         query.sortField != CatalogSortField.number ||
         query.sortDirection != SortDirection.asc;
     final bg = isCustomSort
         ? colorScheme.primaryContainer
-        : colorScheme.surfaceContainer;
-    final border = isCustomSort ? colorScheme.primary : palette.cardBorder;
+        : (isDark ? colorScheme.surface : colorScheme.surfaceContainer);
+    final border = isCustomSort
+        ? colorScheme.primary
+        : (isDark ? colorScheme.outline : palette.cardBorder);
     final fg = isCustomSort
         ? colorScheme.onPrimaryContainer
         : colorScheme.onSurfaceVariant;

@@ -346,4 +346,411 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get achievementScore5000Requirement => 'Accumulate 5,000 total points';
+
+  @override
+  String get catalogEyebrow => 'NATIONAL POKÉDEX';
+
+  @override
+  String get catalogTitle => 'Pokémon Catalog';
+
+  @override
+  String get catalogLoadingSemantics => 'Loading catalog';
+
+  @override
+  String get catalogSearchHint => 'Search Pokémon by name...';
+
+  @override
+  String get catalogSearchClearTooltip => 'Clear search';
+
+  @override
+  String get catalogFiltersButton => 'Filters';
+
+  @override
+  String catalogFiltersButtonCount(int count) {
+    return 'Filters ($count)';
+  }
+
+  @override
+  String get catalogQuickClear => 'Clear';
+
+  @override
+  String get catalogSortTooltip => 'Sort catalog';
+
+  @override
+  String get catalogSortNumberAsc => 'Number (ascending)';
+
+  @override
+  String get catalogSortNumberDesc => 'Number (descending)';
+
+  @override
+  String get catalogSortNameAsc => 'Name (A → Z)';
+
+  @override
+  String get catalogSortNameDesc => 'Name (Z → A)';
+
+  @override
+  String get catalogSortStatsDesc => 'Base stat total (high to low)';
+
+  @override
+  String get catalogSortStatsAsc => 'Base stat total (low to high)';
+
+  @override
+  String catalogSortShortNumber(String arrow) {
+    return 'Number $arrow';
+  }
+
+  @override
+  String catalogSortShortName(String arrow) {
+    return 'Name $arrow';
+  }
+
+  @override
+  String catalogSortShortStats(String arrow) {
+    return 'Base total $arrow';
+  }
+
+  @override
+  String catalogPartialBanner(int synced, int total) {
+    return 'Partial catalog: $synced of $total downloaded';
+  }
+
+  @override
+  String get catalogFilterSheetTitle => 'Filter catalog';
+
+  @override
+  String get catalogFilterClear => 'Clear';
+
+  @override
+  String get catalogFilterDone => 'Done';
+
+  @override
+  String get catalogFilterTypesTitle => 'Types';
+
+  @override
+  String get catalogFilterNoTypes => 'No types downloaded yet.';
+
+  @override
+  String get catalogFilterGenerationsTitle => 'Generation';
+
+  @override
+  String get catalogFilterNoGenerations => 'No generations downloaded yet.';
+
+  @override
+  String catalogGenerationWithRegion(int id, String region) {
+    return 'Gen $id · $region';
+  }
+
+  @override
+  String catalogGenerationNumber(int id) {
+    return 'Generation $id';
+  }
+
+  @override
+  String get catalogNoResultsLabel => 'No results';
+
+  @override
+  String get catalogNoResultsTitle => 'No Pokémon found';
+
+  @override
+  String get catalogNoResultsMessage =>
+      'Try adjusting your search text or removing some active filters.';
+
+  @override
+  String get catalogClearFilters => 'Clear filters';
+
+  @override
+  String get catalogEmptyOfflineLabel => 'Offline';
+
+  @override
+  String get catalogEmptyOfflineTitle =>
+      'Connect to the Internet to download the catalog';
+
+  @override
+  String get catalogEmptyOfflineMessage =>
+      'No Pokémon are saved on this device yet. When you are back online, the catalog will download automatically.';
+
+  @override
+  String get catalogEmptyOnlineLabel => 'No data';
+
+  @override
+  String get catalogEmptyOnlineTitle => 'Could not load the catalog';
+
+  @override
+  String get catalogEmptyOnlineMessage =>
+      'Try again to download Pokémon from PokeAPI.';
+
+  @override
+  String get catalogErrorLabel => 'Loading error';
+
+  @override
+  String get catalogErrorTitle => 'Could not load the catalog';
+
+  @override
+  String get catalogWaitingConnection => 'Waiting for connection';
+
+  @override
+  String get catalogRetryNow => 'Retry now';
+
+  @override
+  String get catalogRetry => 'Retry';
+
+  @override
+  String get catalogFailureNetwork => 'No Internet connection.';
+
+  @override
+  String get catalogFailureTimeout => 'PokeAPI took too long to respond.';
+
+  @override
+  String get catalogFailureRateLimit =>
+      'PokeAPI rate-limited requests. Please wait a moment.';
+
+  @override
+  String get catalogFailureServer => 'PokeAPI is currently unavailable.';
+
+  @override
+  String get catalogFailureGeneric =>
+      'An error occurred while downloading data.';
+
+  @override
+  String pokemonTileSemantics(String name, int number, String types) {
+    return '$name, number $number, type $types';
+  }
+
+  @override
+  String get favoritesEmptyTitle => 'No favorites yet';
+
+  @override
+  String get favoritesEmptyMessage =>
+      'Tap the heart on a Pokémon in the catalog or detail view to save it here. Your favorites are available offline.';
+
+  @override
+  String get favoritesExploreCatalog => 'Explore catalog';
+
+  @override
+  String get favoritesLoadErrorTitle => 'Could not load favorites';
+
+  @override
+  String get favoritesLoadErrorMessage =>
+      'An error occurred while reading saved data';
+
+  @override
+  String get favoritesLoadingSemantics => 'Loading favorites';
+
+  @override
+  String get favoritesCountSingle => '1 favorite';
+
+  @override
+  String favoritesCountPlural(int count) {
+    return '$count favorites';
+  }
+
+  @override
+  String get favoriteAddLabel => 'Add to favorites';
+
+  @override
+  String get favoriteRemoveLabel => 'Remove from favorites';
+
+  @override
+  String get detailShareCardTooltip => 'Share card';
+
+  @override
+  String get detailLoadingSemantics => 'Loading Pokémon';
+
+  @override
+  String get detailOfflineTitle => 'No offline data';
+
+  @override
+  String get detailOfflineMessage =>
+      'This Pokémon is not saved on the device yet. Connect to the Internet to download it.';
+
+  @override
+  String get detailUnavailableTitle => 'Pokémon unavailable';
+
+  @override
+  String get detailUnavailableMessage =>
+      'This Pokémon is not in the local catalog yet.';
+
+  @override
+  String get detailErrorTitle => 'Could not load details';
+
+  @override
+  String get detailErrorMessage =>
+      'An error occurred while reading saved data.';
+
+  @override
+  String get detailSectionForms => 'Forms';
+
+  @override
+  String get detailSectionStats => 'Base stats';
+
+  @override
+  String detailStatsTotal(int total) {
+    return 'Total: $total';
+  }
+
+  @override
+  String get detailSectionAbilities => 'Abilities';
+
+  @override
+  String get detailAbilityHidden => 'Hidden';
+
+  @override
+  String get detailNoAbilities => 'No abilities recorded.';
+
+  @override
+  String get detailSectionMatchups => 'Weaknesses';
+
+  @override
+  String get detailSectionEvolutions => 'Evolutions';
+
+  @override
+  String get detailNoEvolutions => 'Does not evolve.';
+
+  @override
+  String detailEvolutionCurrentSemantics(String name) {
+    return '$name, current Pokémon';
+  }
+
+  @override
+  String detailEvolutionOpenSemantics(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String get detailSectionMetadata => 'Details';
+
+  @override
+  String get detailMetadataHeight => 'Height';
+
+  @override
+  String get detailMetadataWeight => 'Weight';
+
+  @override
+  String get detailMetadataBaseExperience => 'Base experience';
+
+  @override
+  String get detailMetadataCaptureRate => 'Capture rate';
+
+  @override
+  String get detailMetadataBaseHappiness => 'Base happiness';
+
+  @override
+  String get detailMetadataEggGroups => 'Egg groups';
+
+  @override
+  String get detailSectionGames => 'Games';
+
+  @override
+  String get detailSectionMoves => 'Moves';
+
+  @override
+  String get detailPendingDownload => 'Pending download';
+
+  @override
+  String get detailNoMoves => 'This Pokémon has no recorded moves.';
+
+  @override
+  String get detailNoMovesForMethod =>
+      'No moves with this method in this game.';
+
+  @override
+  String get detailMovesCountSingle => '1 move';
+
+  @override
+  String detailMovesCountPlural(int count) {
+    return '$count moves';
+  }
+
+  @override
+  String get detailMovesMethodLevelUp => 'Level up';
+
+  @override
+  String get detailMovesMethodMachine => 'TM / HM';
+
+  @override
+  String get detailMovesMethodEgg => 'Egg';
+
+  @override
+  String get detailMovesMethodTutor => 'Tutor';
+
+  @override
+  String get detailMovesSortLevel => 'Level';
+
+  @override
+  String get detailMovesSortName => 'Name';
+
+  @override
+  String get detailMoveClassPhysical => 'Physical';
+
+  @override
+  String get detailMoveClassSpecial => 'Special';
+
+  @override
+  String get detailMoveClassStatus => 'Status';
+
+  @override
+  String detailMovePower(String value) {
+    return 'Power $value';
+  }
+
+  @override
+  String detailMoveAccuracy(String value) {
+    return 'Accuracy $value';
+  }
+
+  @override
+  String get detailMoveInitialLevel => 'Start';
+
+  @override
+  String detailMoveLevel(int level) {
+    return 'Lv. $level';
+  }
+
+  @override
+  String get detailMatchupWeak4 => '×4 Very weak';
+
+  @override
+  String get detailMatchupWeak2 => '×2 Weak';
+
+  @override
+  String get detailMatchupResistHalf => '×½ Resists';
+
+  @override
+  String get detailMatchupResistQuarter => '×¼ Strongly resists';
+
+  @override
+  String get detailMatchupImmune => '×0 Immune';
+
+  @override
+  String get detailStatHp => 'HP';
+
+  @override
+  String get detailStatAttack => 'Attack';
+
+  @override
+  String get detailStatDefense => 'Defense';
+
+  @override
+  String get detailStatSpAtk => 'Sp. Atk';
+
+  @override
+  String get detailStatSpDef => 'Sp. Def';
+
+  @override
+  String get detailStatSpeed => 'Speed';
+
+  @override
+  String get detailShinyToggleTooltip => 'Toggle shiny form';
+
+  @override
+  String get cardScreenTitle => 'Shareable card';
+
+  @override
+  String get cardPreparingSemantics => 'Preparing card';
+
+  @override
+  String get cardShareButton => 'Share';
+
+  @override
+  String get cardShareError => 'Could not generate image. Please try again.';
 }
