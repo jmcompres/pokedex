@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/core/router/app_routes.dart';
 import 'package:pokedex/features/pokemon/domain/entities/evolution_tree.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
@@ -12,12 +13,13 @@ class EvolutionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (!detail.isDownloaded && !detail.hasEvolutions) {
-      return const Text('Pendiente de descarga');
+      return Text(l10n?.detailPendingDownload ?? 'Pendiente de descarga');
     }
     final tree = detail.evolutionTree;
     if (tree == null || !detail.hasEvolutions) {
-      return const Text('No evoluciona');
+      return Text(l10n?.detailNoEvolutions ?? 'No evoluciona');
     }
     return _Branch(
       node: tree,
@@ -93,12 +95,16 @@ class _SpeciesTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final number = '#${species.id.toString().padLeft(4, '0')}';
     final name = displayName(species.name);
 
     return Semantics(
       button: !isCurrent,
-      label: isCurrent ? '$name, el Pokémon actual' : 'Abrir $name',
+      label: isCurrent
+          ? (l10n?.detailEvolutionCurrentSemantics(name) ??
+                '$name, el Pokémon actual')
+          : (l10n?.detailEvolutionOpenSemantics(name) ?? 'Abrir $name'),
       excludeSemantics: true,
       child: InkWell(
         onTap: isCurrent ? null : () => _openDetail(context, species.id),

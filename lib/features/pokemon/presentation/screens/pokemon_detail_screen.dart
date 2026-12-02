@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/presentation/motion.dart';
 import 'package:pokedex/core/presentation/placeholder_view.dart';
@@ -46,6 +47,7 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(pokemonDetailStateProvider(_selecteId));
 
     final preview = _selecteId == widget.pokemonId
@@ -64,7 +66,7 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
       actions: [
         if (state is DetailLoaded) ...[
           IconButton(
-            tooltip: 'Compartir tarjeta',
+            tooltip: l10n?.detailShareCardTooltip ?? 'Compartir tarjeta',
             icon: const Icon(Icons.share_outlined),
             onPressed: () => Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute<void>(
@@ -86,8 +88,10 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
           onRefresh: () async => refreshPokemonDetail(ref, _selecteId),
           onVarietySelected: (id) => setState(() => _selecteId = id),
         ),
-        DetailLoading() => const Center(
-          child: CircularProgressIndicator(semanticsLabel: 'Cargando Pokémon'),
+        DetailLoading() => Center(
+          child: CircularProgressIndicator(
+            semanticsLabel: l10n?.detailLoadingSemantics ?? 'Cargando Pokémon',
+          ),
         ),
         DetailLoaded(:final detail, :final matchups) => _DetailContent(
           pokemon: detail.pokemon,
@@ -97,20 +101,24 @@ class _PokemonDetailScreenState extends ConsumerState<PokemonDetailScreen> {
           onRefresh: () async => refreshPokemonDetail(ref, _selecteId),
           onVarietySelected: (id) => setState(() => _selecteId = id),
         ),
-        DetailUnavailable(offline: true) => const PlaceholderView(
+        DetailUnavailable(offline: true) => PlaceholderView(
           icon: Icons.wifi_off_outlined,
-          title: 'Sin datos offline',
-          message: 'Este Pokémon todavía no está guardado en el dispositivo. Conéctate a internet para descargarlo.',
+          title: l10n?.detailOfflineTitle ?? 'Sin datos offline',
+          message: l10n?.detailOfflineMessage ?? 'Este Pokémon todavía no está guardado en el dispositivo. Conéctate a internet para descargarlo.',
         ),
-        DetailUnavailable() => const PlaceholderView(
+        DetailUnavailable() => PlaceholderView(
           icon: Icons.search_off_outlined,
-          title: 'Pokémon no disponible',
-          message: 'Este Pokémon todavía no está en el catálogo local.',
+          title: l10n?.detailUnavailableTitle ?? 'Pokémon no disponible',
+          message:
+              l10n?.detailUnavailableMessage ??
+              'Este Pokémon todavía no está en el catálogo local.',
         ),
-        DetailError() => const PlaceholderView(
+        DetailError() => PlaceholderView(
           icon: Icons.error_outline,
-          title: 'No se pudo cargar el detalle',
-          message: 'Ocurrió un error al leer los datos guardados.',
+          title: l10n?.detailErrorTitle ?? 'No se pudo cargar el detalle',
+          message:
+              l10n?.detailErrorMessage ??
+              'Ocurrió un error al leer los datos guardados.',
         ),
       },
     );
@@ -200,14 +208,18 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
       _ => const <int, PokemonType>{},
     };
 
+    final l10n = AppLocalizations.of(context);
     final movesSlivers = detail == null
         ? const <Widget>[]
         : <Widget>[
             if (!detail.isDownloaded)
-              const _SliverMessage('Pendiente de descarga')
+              _SliverMessage(
+                l10n?.detailPendingDownload ?? 'Pendiente de descarga',
+              )
             else if (versionGroup == null)
-              const _SliverMessage(
-                'Este Pokémon no tiene movimientos registrados.',
+              _SliverMessage(
+                l10n?.detailNoMoves ??
+                    'Este Pokémon no tiene movimientos registrados.',
               )
             else ...[
               SliverPadding(
@@ -227,8 +239,9 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                 ),
               ),
               if (moves.isEmpty)
-                const _SliverMessage(
-                  'Sin movimientos con este método en este juego.',
+                _SliverMessage(
+                  l10n?.detailNoMovesForMethod ??
+                      'Sin movimientos con este método en este juego.',
                 )
               else
                 SliverPadding(
@@ -276,7 +289,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                       ),
                       if (detail != null) ...[
                         if (detail.varieties.length > 1) ...[
-                          const _SectionTitle('Formas'),
+                          _SectionTitle(l10n?.detailSectionForms ?? 'Formas'),
                           _VarietiesSelector(
                             varieties: detail.varieties,
                             selectedId: detail.pokemon.id,
@@ -296,9 +309,11 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
               Expanded(
                 flex: 6,
                 child: detail == null
-                    ? const Center(
+                    ? Center(
                         child: CircularProgressIndicator(
-                          semanticsLabel: 'Cargando Pokémon',
+                          semanticsLabel:
+                              l10n?.detailLoadingSemantics ??
+                              'Cargando Pokémon',
                         ),
                       )
                     : RefreshIndicator(
@@ -314,18 +329,28 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const _SectionTitle('Habilidades'),
+                                    _SectionTitle(
+                                      l10n?.detailSectionAbilities ??
+                                          'Habilidades',
+                                    ),
                                     AbilitiesSection(detail: detail),
                                     _MatchupsSection(matchups: widget.matchups),
-                                    const _SectionTitle('Evoluciones'),
+                                    _SectionTitle(
+                                      l10n?.detailSectionEvolutions ??
+                                          'Evoluciones',
+                                    ),
                                     EvolutionSection(detail: detail),
                                     if (detail.versionGroups.isNotEmpty) ...[
-                                      const _SectionTitle('Juegos'),
+                                      _SectionTitle(
+                                        l10n?.detailSectionGames ?? 'Juegos',
+                                      ),
                                       _GamesSection(
                                         versionGroups: detail.versionGroups,
                                       ),
                                     ],
-                                    const _SectionTitle('Movimientos'),
+                                    _SectionTitle(
+                                      l10n?.detailSectionMoves ?? 'Movimientos',
+                                    ),
                                   ],
                                 ),
                               ),
@@ -349,11 +374,12 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
             slivers: [
               header,
               if (detail == null)
-                const SliverFillRemaining(
+                SliverFillRemaining(
                   hasScrollBody: false,
                   child: Center(
                     child: CircularProgressIndicator(
-                      semanticsLabel: 'Cargando Pokémon',
+                      semanticsLabel:
+                          l10n?.detailLoadingSemantics ?? 'Cargando Pokémon',
                     ),
                   ),
                 )
@@ -365,7 +391,7 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (detail.varieties.length > 1) ...[
-                          const _SectionTitle('Formas'),
+                          _SectionTitle(l10n?.detailSectionForms ?? 'Formas'),
                           _VarietiesSelector(
                             varieties: detail.varieties,
                             selectedId: detail.pokemon.id,
@@ -376,17 +402,23 @@ class _DetailContentState extends ConsumerState<_DetailContent> {
                           stats: detail.pokemon.baseStats,
                           color: colors.text,
                         ),
-                        const _SectionTitle('Habilidades'),
+                        _SectionTitle(
+                          l10n?.detailSectionAbilities ?? 'Habilidades',
+                        ),
                         AbilitiesSection(detail: detail),
                         _MatchupsSection(matchups: widget.matchups),
-                        const _SectionTitle('Evoluciones'),
+                        _SectionTitle(
+                          l10n?.detailSectionEvolutions ?? 'Evoluciones',
+                        ),
                         EvolutionSection(detail: detail),
                         _MetadataSection(detail: detail),
                         if (detail.versionGroups.isNotEmpty) ...[
-                          const _SectionTitle('Juegos'),
+                          _SectionTitle(l10n?.detailSectionGames ?? 'Juegos'),
                           _GamesSection(versionGroups: detail.versionGroups),
                         ],
-                        const _SectionTitle('Movimientos'),
+                        _SectionTitle(
+                          l10n?.detailSectionMoves ?? 'Movimientos',
+                        ),
                       ],
                     ),
                   ),
@@ -472,9 +504,11 @@ class _IdentifyHeaderState extends State<_IdentifyHeader> {
                 top: 0,
                 right: 0,
                 child: IconButton(
-                  tooltip: _shiny
-                      ? 'Ver apariencia normal'
-                      : 'Ver apariencia shiny',
+                  tooltip:
+                      AppLocalizations.of(context)?.detailShinyToggleTooltip ??
+                      (_shiny
+                          ? 'Ver apariencia normal'
+                          : 'Ver apariencia shiny'),
                   isSelected: _shiny,
                   icon: const Icon(Icons.auto_awesome_outlined),
                   selectedIcon: const Icon(Icons.auto_awesome),
@@ -537,24 +571,25 @@ class _StatsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final rows = [
-      ('PS', stats.hp),
-      ('Ataque', stats.attack),
-      ('Defensa', stats.defense),
-      ('At. Esp.', stats.specialAttack),
-      ('Def. Esp.', stats.specialDefense),
-      ('Velocidad', stats.speed),
+      (l10n?.detailStatHp ?? 'PS', stats.hp),
+      (l10n?.detailStatAttack ?? 'Ataque', stats.attack),
+      (l10n?.detailStatDefense ?? 'Defensa', stats.defense),
+      (l10n?.detailStatSpAtk ?? 'At. Esp.', stats.specialAttack),
+      (l10n?.detailStatSpDef ?? 'Def. Esp.', stats.specialDefense),
+      (l10n?.detailStatSpeed ?? 'Velocidad', stats.speed),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('Estadísticas base'),
+        _SectionTitle(l10n?.detailSectionStats ?? 'Estadísticas base'),
         for (final (label, value) in rows)
           _StatRow(label: label, value: value, max: _max, color: color),
         const SizedBox(height: 8),
         Text(
-          'Total: ${stats.total}',
+          l10n?.detailStatsTotal(stats.total) ?? 'Total: ${stats.total}',
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ],
@@ -631,30 +666,34 @@ class _MatchupsSection extends StatelessWidget {
 
   final TypeMatchups? matchups;
 
-  static final _labels = {
-    4.0: ('×4', 'Muy débil'),
-    2.0: ('×2', 'Débil'),
-    0.5: ('×½', 'Resiste'),
-    0.25: ('×¼', 'Resiste mucho'),
-    0.0: ('×0', 'Inmune'),
-  };
+  String _labelFor(AppLocalizations? l10n, double multiplier) {
+    return switch (multiplier) {
+      4.0 => l10n?.detailMatchupWeak4 ?? '×4 Muy débil',
+      2.0 => l10n?.detailMatchupWeak2 ?? '×2 Débil',
+      0.5 => l10n?.detailMatchupResistHalf ?? '×½ Resiste',
+      0.25 => l10n?.detailMatchupResistQuarter ?? '×¼ Resiste mucho',
+      _ => l10n?.detailMatchupImmune ?? '×0 Inmune',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final matchups = this.matchups;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('Debilidades y Resistencias'),
+        _SectionTitle(
+          l10n?.detailSectionMatchups ?? 'Debilidades y Resistencias',
+        ),
         if (matchups == null)
-          const Text('Calculando...')
+          const Text('...')
         else
           for (final multiplier in CalculateTypeMatchups.groups)
             if (matchups.at(multiplier).isNotEmpty)
               _MatchupGroup(
-                badge: _labels[multiplier]!.$1,
-                label: _labels[multiplier]!.$2,
+                label: _labelFor(l10n, multiplier),
                 types: matchups.at(multiplier),
               ),
       ],
@@ -663,13 +702,8 @@ class _MatchupsSection extends StatelessWidget {
 }
 
 class _MatchupGroup extends StatelessWidget {
-  const _MatchupGroup({
-    required this.badge,
-    required this.label,
-    required this.types,
-  });
+  const _MatchupGroup({required this.label, required this.types});
 
-  final String badge;
   final String label;
   final List<PokemonType> types;
 
@@ -680,10 +714,7 @@ class _MatchupGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '$badge $label',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -703,6 +734,7 @@ class _MetadataSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final eggGroups = detail.eggGroups
         .map(
           (g) => localizedName(context, fallbackEn: g.name, spanish: g.nameEs),
@@ -712,16 +744,19 @@ class _MetadataSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionTitle('Datos'),
+        _SectionTitle(l10n?.detailSectionMetadata ?? 'Datos'),
         _MetadataRow(
-          label: 'Altura',
+          label: l10n?.detailMetadataHeight ?? 'Altura',
           value: _formatHeight(detail.height),
-        ), //esto ya venía con el ctalog
-        _MetadataRow(label: 'Peso', value: _formatWeight(detail.weight)),
+        ),
         _MetadataRow(
-          label: 'Grupos huevo',
+          label: l10n?.detailMetadataWeight ?? 'Peso',
+          value: _formatWeight(detail.weight),
+        ),
+        _MetadataRow(
+          label: l10n?.detailMetadataEggGroups ?? 'Grupos huevo',
           value: !detail.isDownloaded
-              ? 'Pendiente de descarga'
+              ? (l10n?.detailPendingDownload ?? 'Pendiente de descarga')
               : (eggGroups.isEmpty ? '-' : eggGroups),
         ),
       ],

@@ -225,5 +225,213 @@
   "achievementScore1000Requirement": "Acumula 1 000 puntos en total",
   "achievementScore5000Title": "Leyenda de la trivia",
   "achievementScore5000Description": "Superaste los 5 000 puntos acumulados.",
-  "achievementScore5000Requirement": "Acumula 5 000 puntos en total"
+  "achievementScore5000Requirement": "Acumula 5 000 puntos en total",
+
+  "catalogEyebrow": "POKÉDEX NACIONAL",
+  "catalogTitle": "Catálogo Pokémon",
+  "catalogLoadingSemantics": "Cargando catálogo",
+  "catalogSearchHint": "Buscar Pokémon por nombre...",
+  "catalogSearchClearTooltip": "Limpiar búsqueda",
+  "catalogFiltersButton": "Filtros",
+  "catalogFiltersButtonCount": "Filtros ({count})",
+  "@catalogFiltersButtonCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "catalogQuickClear": "Limpiar",
+  "catalogSortTooltip": "Ordenar catálogo",
+  "catalogSortNumberAsc": "Número (ascendente)",
+  "catalogSortNumberDesc": "Número (descendente)",
+  "catalogSortNameAsc": "Nombre (A → Z)",
+  "catalogSortNameDesc": "Nombre (Z → A)",
+  "catalogSortStatsDesc": "Total base (mayor a menor)",
+  "catalogSortStatsAsc": "Total base (menor a mayor)",
+  "catalogSortShortNumber": "Número {arrow}",
+  "@catalogSortShortNumber": {
+    "placeholders": {
+      "arrow": { "type": "String" }
+    }
+  },
+  "catalogSortShortName": "Nombre {arrow}",
+  "@catalogSortShortName": {
+    "placeholders": {
+      "arrow": { "type": "String" }
+    }
+  },
+  "catalogSortShortStats": "Total base {arrow}",
+  "@catalogSortShortStats": {
+    "placeholders": {
+      "arrow": { "type": "String" }
+    }
+  },
+  "catalogPartialBanner": "Catálogo parcial: {synced} de {total} descargados",
+  "@catalogPartialBanner": {
+    "placeholders": {
+      "synced": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "catalogFilterSheetTitle": "Filtrar catálogo",
+  "catalogFilterClear": "Limpiar",
+  "catalogFilterDone": "Listo",
+  "catalogFilterTypesTitle": "Tipos",
+  "catalogFilterNoTypes": "Aún no hay tipos descargados.",
+  "catalogFilterGenerationsTitle": "Generación",
+  "catalogFilterNoGenerations": "Aún no hay generaciones descargadas.",
+  "catalogGenerationWithRegion": "Gen {id} · {region}",
+  "@catalogGenerationWithRegion": {
+    "placeholders": {
+      "id": { "type": "int" },
+      "region": { "type": "String" }
+    }
+  },
+  "catalogGenerationNumber": "Generación {id}",
+  "@catalogGenerationNumber": {
+    "placeholders": {
+      "id": { "type": "int" }
+    }
+  },
+  "catalogNoResultsLabel": "Sin resultados",
+  "catalogNoResultsTitle": "No se encontraron Pokémon",
+  "catalogNoResultsMessage": "Prueba ajustando el texto de búsqueda o quitando alguno de los filtros activos.",
+  "catalogClearFilters": "Limpiar filtros",
+  "catalogEmptyOfflineLabel": "Sin conexión",
+  "catalogEmptyOfflineTitle": "Conéctate a Internet para descargar el catálogo",
+  "catalogEmptyOfflineMessage": "Todavía no hay Pokémon guardados en este dispositivo. Cuando vuelvas a tener conexión, el catálogo se descargará automáticamente.",
+  "catalogEmptyOnlineLabel": "Sin datos",
+  "catalogEmptyOnlineTitle": "No se pudo cargar el catálogo",
+  "catalogEmptyOnlineMessage": "Intenta de nuevo para descargar los Pokémon desde PokeAPI.",
+  "catalogErrorLabel": "Error de carga",
+  "catalogErrorTitle": "No se pudo cargar el catálogo",
+  "catalogWaitingConnection": "Esperando conexión",
+  "catalogRetryNow": "Reintentar ahora",
+  "catalogRetry": "Reintentar",
+  "catalogFailureNetwork": "No hay conexión a Internet.",
+  "catalogFailureTimeout": "PokeAPI tardó demasiado en responder.",
+  "catalogFailureRateLimit": "PokeAPI limitó las peticiones. Espera un momento.",
+  "catalogFailureServer": "PokeAPI no está disponible en este momento.",
+  "catalogFailureGeneric": "Ocurrió un error al descargar los datos.",
+  "pokemonTileSemantics": "{name}, número {number}, tipo {types}",
+  "@pokemonTileSemantics": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "number": { "type": "int" },
+      "types": { "type": "String" }
+    }
+  },
+
+  "favoritesEmptyTitle": "Aún no tienes favoritos",
+  "favoritesEmptyMessage": "Toca el corazón de un Pokémon en el catálogo o en su detalle para guardarlo aquí. Tus favoritos se pueden ver sin conexión.",
+  "favoritesExploreCatalog": "Explorar el catálogo",
+  "favoritesLoadErrorTitle": "No se pudieron cargar los favoritos",
+  "favoritesLoadErrorMessage": "Ocurrió un error al leer los datos guardados",
+  "favoritesLoadingSemantics": "Cargando favoritos",
+  "favoritesCountSingle": "1 favorito",
+  "favoritesCountPlural": "{count} favoritos",
+  "@favoritesCountPlural": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "favoriteAddLabel": "Agregar a favoritos",
+  "favoriteRemoveLabel": "Quitar de favoritos",
+
+  "detailShareCardTooltip": "Compartir tarjeta",
+  "detailLoadingSemantics": "Cargando Pokémon",
+  "detailOfflineTitle": "Sin datos offline",
+  "detailOfflineMessage": "Este Pokémon todavía no está guardado en el dispositivo. Conéctate a internet para descargarlo.",
+  "detailUnavailableTitle": "Pokémon no disponible",
+  "detailUnavailableMessage": "Este Pokémon todavía no está en el catálogo local.",
+  "detailErrorTitle": "No se pudo cargar el detalle",
+  "detailErrorMessage": "Ocurrió un error al leer los datos guardados.",
+  "detailSectionForms": "Formas",
+  "detailSectionStats": "Estadísticas base",
+  "detailStatsTotal": "Total: {total}",
+  "@detailStatsTotal": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "detailSectionAbilities": "Habilidades",
+  "detailAbilityHidden": "Oculta",
+  "detailNoAbilities": "Sin habilidades registradas.",
+  "detailSectionMatchups": "Debilidades",
+  "detailSectionEvolutions": "Evoluciones",
+  "detailNoEvolutions": "No evoluciona.",
+  "detailEvolutionCurrentSemantics": "{name}, el Pokémon actual",
+  "@detailEvolutionCurrentSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "detailEvolutionOpenSemantics": "Abrir {name}",
+  "@detailEvolutionOpenSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "detailSectionMetadata": "Datos",
+  "detailMetadataHeight": "Altura",
+  "detailMetadataWeight": "Peso",
+  "detailMetadataBaseExperience": "Experiencia base",
+  "detailMetadataCaptureRate": "Ratio de captura",
+  "detailMetadataBaseHappiness": "Felicidad base",
+  "detailMetadataEggGroups": "Grupos huevo",
+  "detailSectionGames": "Juegos",
+  "detailSectionMoves": "Movimientos",
+  "detailPendingDownload": "Pendiente de descarga",
+  "detailNoMoves": "Este Pokémon no tiene movimientos registrados.",
+  "detailNoMovesForMethod": "Sin movimientos con este método en este juego.",
+  "detailMovesCountSingle": "1 movimiento",
+  "detailMovesCountPlural": "{count} movimientos",
+  "@detailMovesCountPlural": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "detailMovesMethodLevelUp": "Por nivel",
+  "detailMovesMethodMachine": "MT / MO",
+  "detailMovesMethodEgg": "Huevo",
+  "detailMovesMethodTutor": "Tutor",
+  "detailMovesSortLevel": "Nivel",
+  "detailMovesSortName": "Nombre",
+  "detailMoveClassPhysical": "Físico",
+  "detailMoveClassSpecial": "Especial",
+  "detailMoveClassStatus": "Estado",
+  "detailMovePower": "Poder {value}",
+  "@detailMovePower": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "detailMoveAccuracy": "Precisión {value}",
+  "@detailMoveAccuracy": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+  "detailMoveInitialLevel": "Inicial",
+  "detailMoveLevel": "Nv. {level}",
+  "@detailMoveLevel": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "detailMatchupWeak4": "×4 Muy débil",
+  "detailMatchupWeak2": "×2 Débil",
+  "detailMatchupResistHalf": "×½ Resiste",
+  "detailMatchupResistQuarter": "×¼ Resiste mucho",
+  "detailMatchupImmune": "×0 Inmune",
+  "detailStatHp": "PS",
+  "detailStatAttack": "Ataque",
+  "detailStatDefense": "Defensa",
+  "detailStatSpAtk": "At. Esp.",
+  "detailStatSpDef": "Def. Esp.",
+  "detailStatSpeed": "Velocidad",
+  "detailShinyToggleTooltip": "Ver forma variocolor",
+  "cardScreenTitle": "Tarjeta para compartir",
+  "cardPreparingSemantics": "Preparando la tarjeta",
+  "cardShareButton": "Compartir",
+  "cardShareError": "No se pudo generar la imagen. Inténtalo de nuevo."
 }

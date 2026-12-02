@@ -3,6 +3,7 @@ import 'dart:math' show pi;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
@@ -38,6 +39,7 @@ class PokemonCatalogScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(catalogStateProvider);
     final retryButton = _RetryButton(onPressed: () => refreshCatalog(ref));
 
@@ -67,11 +69,13 @@ class PokemonCatalogScreen extends ConsumerWidget {
               CatalogNoResults() => _MessageView(
                 tone: _emptyTone,
                 icon: Icons.search_off,
-                label: 'Sin resultados',
-                title: 'No se encontraron Pokémon',
+                label: l10n?.catalogNoResultsLabel ?? 'Sin resultados',
+                title:
+                    l10n?.catalogNoResultsTitle ?? 'No se encontraron Pokémon',
                 message:
+                    l10n?.catalogNoResultsMessage ??
                     'Prueba ajustando el texto de búsqueda o quitando alguno de '
-                    'los filtros activos.',
+                        'los filtros activos.',
                 action: FilledButton.icon(
                   key: const Key('catalog_clear_filters_button'),
                   onPressed: () =>
@@ -86,7 +90,7 @@ class PokemonCatalogScreen extends ConsumerWidget {
                     ),
                   ),
                   icon: const Icon(Icons.filter_alt_off, size: 19),
-                  label: const Text('Limpiar filtros'),
+                  label: Text(l10n?.catalogClearFilters ?? 'Limpiar filtros'),
                 ),
               ),
               _ => const SizedBox.shrink(),
@@ -101,29 +105,34 @@ class PokemonCatalogScreen extends ConsumerWidget {
           tone: _emptyTone,
           icon: Icons.cloud_off,
           withPokeball: true,
-          label: 'Catálogo aún no descargado',
-          title: 'Conéctate a Internet para descargar el catálogo',
+          label: l10n?.catalogEmptyOfflineLabel ?? 'Catálogo aún no descargado',
+          title:
+              l10n?.catalogEmptyOfflineTitle ??
+              'Conéctate a Internet para descargar el catálogo',
           message:
+              l10n?.catalogEmptyOfflineMessage ??
               'Cuando recuperes la conexión, la descarga comenzará '
-              'automáticamente. Después podrás consultarlo sin conexión.',
+                  'automáticamente. Después podrás consultarlo sin conexión.',
           action: _WaitingForConnection(onRetry: () => refreshCatalog(ref)),
         ),
         CatalogEmpty() => _MessageView(
           tone: _emptyTone,
           icon: Icons.inbox_outlined,
-          label: 'Catálogo vacío',
-          title: 'Todavía no hay Pokémon guardados',
-          message: 'Vuelve a intentar la descarga del catálogo.',
+          label: l10n?.catalogEmptyOnlineLabel ?? 'Catálogo vacío',
+          title:
+              l10n?.catalogEmptyOnlineTitle ??
+              'Todavía no hay Pokémon guardados',
+          message:
+              l10n?.catalogEmptyOnlineMessage ??
+              'Vuelve a intentar la descarga del catálogo.',
           action: retryButton,
         ),
         CatalogError(:final failure) => _MessageView(
           tone: _errorTone,
           icon: Icons.cloud_off,
-          label: 'No se pudo cargar',
-          title: 'No podemos acceder al catálogo',
-          message:
-              '${_failureMessage(failure)} '
-              'No se ha descargado ningún dato todavía.',
+          label: l10n?.catalogErrorLabel ?? 'No se pudo cargar',
+          title: l10n?.catalogErrorTitle ?? 'No podemos acceder al catálogo',
+          message: _failureMessage(l10n, failure),
           action: retryButton,
         ),
         CatalogLoaded() || CatalogNoResults() => const SizedBox.shrink(),
@@ -132,38 +141,38 @@ class PokemonCatalogScreen extends ConsumerWidget {
 
     return PokedexScaffold(
       toolbarHeight: 80,
-      titleWidget: _buildCatalogTitle(),
+      titleWidget: _buildCatalogTitle(l10n),
       body: body,
     );
   }
 }
 
-Widget _buildCatalogTitle() => const Row(
+Widget _buildCatalogTitle(AppLocalizations? l10n) => Row(
   children: [
-    _Pokeball(size: 32, dark: Color(0xFF121B2D)),
-    SizedBox(width: 8),
+    const _Pokeball(size: 32, dark: Color(0xFF121B2D)),
+    const SizedBox(width: 8),
     Flexible(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'POKÉDEX NACIONAL',
+            l10n?.catalogEyebrow ?? 'POKÉDEX NACIONAL',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: const TextStyle(
               color: Color(0xFFBFCBED),
               fontSize: 9.5,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.7,
             ),
           ),
-          SizedBox(height: 1),
+          const SizedBox(height: 1),
           Text(
-            'Catálogo Pokémon',
+            l10n?.catalogTitle ?? 'Catálogo Pokémon',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16.5,
               fontWeight: FontWeight.w600,
               letterSpacing: -0.4,
@@ -259,8 +268,9 @@ class _SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Semantics(
-      label: 'Cargando catálogo',
+      label: l10n?.catalogLoadingSemantics ?? 'Cargando catálogo',
       child: ExcludeSemantics(
         child: ListView.builder(
           padding: _listPadding,
@@ -455,6 +465,7 @@ class _WaitingForConnection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final palette = context.pokedexPalette;
 
     return Column(
@@ -472,7 +483,7 @@ class _WaitingForConnection extends StatelessWidget {
               Icon(Icons.wifi_off, size: 18, color: palette.badgeForeground),
               const SizedBox(width: 7),
               Text(
-                'Esperando conexión',
+                l10n?.catalogWaitingConnection ?? 'Esperando conexión',
                 style: TextStyle(
                   color: palette.badgeForeground,
                   fontSize: 11,
@@ -483,7 +494,10 @@ class _WaitingForConnection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        TextButton(onPressed: onRetry, child: const Text('Reintentar ahora')),
+        TextButton(
+          onPressed: onRetry,
+          child: Text(l10n?.catalogRetryNow ?? 'Reintentar ahora'),
+        ),
       ],
     );
   }
@@ -496,6 +510,7 @@ class _RetryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final palette = context.pokedexPalette;
 
     return FilledButton.icon(
@@ -507,7 +522,7 @@ class _RetryButton extends StatelessWidget {
         textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
       ),
       icon: const Icon(Icons.refresh, size: 19),
-      label: const Text('Reintentar'),
+      label: Text(l10n?.catalogRetry ?? 'Reintentar'),
     );
   }
 }
@@ -555,13 +570,19 @@ class _Pokeball extends StatelessWidget {
   }
 }
 
-String _failureMessage(Failure failure) => switch (failure) {
-  NetworkFailure() => 'No hay conexión a Internet.',
-  TimeoutFailure() => 'PokeAPI tardó demasiado en responder.',
+String _failureMessage(
+  AppLocalizations? l10n,
+  Failure failure,
+) => switch (failure) {
+  NetworkFailure() =>
+    l10n?.catalogFailureNetwork ?? 'No hay conexión a Internet.',
+  TimeoutFailure() =>
+    l10n?.catalogFailureTimeout ?? 'PokeAPI tardó demasiado en responder.',
   RateLimitFailure() =>
-    'Se hicieron demasiadas solicitudes. Espera un momento.',
-  ServerFailure() ||
-  GraphQLFailure() => 'PokeAPI no está respondiendo correctamente.',
-  ValidationFailure() => 'PokeAPI envió datos incompletos.',
-  CacheFailure() => 'No se pudo leer el catálogo guardado.',
+    l10n?.catalogFailureRateLimit ??
+        'PokeAPI limitó las peticiones. Espera un momento.',
+  ServerFailure() || GraphQLFailure() =>
+    l10n?.catalogFailureServer ?? 'PokeAPI no está disponible en este momento.',
+  ValidationFailure() || CacheFailure() =>
+    l10n?.catalogFailureGeneric ?? 'Ocurrió un error al descargar los datos.',
 };

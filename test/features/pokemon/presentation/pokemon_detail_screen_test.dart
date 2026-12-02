@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/app/theme/app_theme.dart';
 import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/network/network_providers.dart';
@@ -61,10 +62,11 @@ Future<void> _pumpScreen(
   int pokemonId = 1,
   ThemeMode themeMode = ThemeMode.light,
   Pokemon? initialPokemon,
+  Locale? locale,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
-      key: ValueKey('$pokemonId-${themeMode.name}'),
+      key: ValueKey('$pokemonId-${themeMode.name}-${locale?.languageCode}'),
       overrides: [
         pokemonDetailStateProvider(pokemonId).overrideWithValue(state),
         serviceAvailabilityProvider.overrideWithValue(
@@ -79,6 +81,11 @@ Future<void> _pumpScreen(
         ),
       ],
       child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: locale == null
+            ? null
+            : appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: themeMode,
@@ -326,4 +333,40 @@ void main() {
       );
     });
   });
+
+  testWidgets(
+    'PFL-39: detalle en inglés traduce secciones, stats y debilidades',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await _pumpScreen(
+        tester,
+        DetailLoaded(
+          _bulbasaur,
+          matchups: TypeMatchups({
+            2.0: [_fire],
+            0.25: [_grass],
+          }),
+        ),
+        locale: const Locale('en'),
+      );
+
+      expect(find.text('Base stats'), findsOneWidget);
+      expect(find.text('HP'), findsOneWidget);
+      expect(find.text('Attack'), findsOneWidget);
+      expect(find.text('Abilities'), findsOneWidget);
+      expect(find.text('Weaknesses'), findsOneWidget);
+      expect(find.text('×2 Weak'), findsOneWidget);
+      expect(find.text('×¼ Strongly resists'), findsOneWidget);
+      expect(find.text('Evolutions'), findsOneWidget);
+      expect(find.text('Details'), findsOneWidget);
+      expect(find.text('Height'), findsOneWidget);
+      expect(find.text('Weight'), findsOneWidget);
+      expect(find.text('Egg groups'), findsOneWidget);
+      expect(find.text('Moves'), findsOneWidget);
+      expect(find.text('Pending download'), findsNWidgets(4));
+    },
+  );
 }
