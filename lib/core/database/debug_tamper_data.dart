@@ -10,6 +10,10 @@ Future<int> tamperDebugData(AppDatabase db) {
         await (db.update(db.pokemonTable)..where((t) => t.id.equals(1))).write(
           const PokemonTableCompanion(name: Value('alterado')),
         );
+    final bulbasaurSpecies =
+        await (db.update(db.speciesTable)..where((t) => t.id.equals(1))).write(
+          const SpeciesTableCompanion(name: Value('alterado')),
+        );
     final charmander =
         await (db.update(db.pokemonTable)..where((t) => t.id.equals(4))).write(
           const PokemonTableCompanion(hp: Value(999)),
@@ -25,8 +29,17 @@ Future<int> tamperDebugData(AppDatabase db) {
         await (db.update(db.pokemonTable)..where((t) => t.id.equals(25))).write(
           const PokemonTableCompanion(name: Value('alterado')),
         );
+    final pikachuSpecies =
+        await (db.update(db.speciesTable)..where((t) => t.id.equals(25))).write(
+          const SpeciesTableCompanion(name: Value('alterado')),
+        );
 
-    return bulbasaur + charmander + grassType + pikachu;
+    return bulbasaur +
+        bulbasaurSpecies +
+        charmander +
+        grassType +
+        pikachu +
+        pikachuSpecies;
   });
 }
 

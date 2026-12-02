@@ -76,10 +76,13 @@ void main() {
       await seedPokemon(25, 'pikachu', 35);
 
       final updated = await tamperDebugData(db);
-      expect(updated, 4);
+      expect(updated, 6);
 
       final bulbasaur = await (db.select(
         db.pokemonTable,
+      )..where((t) => t.id.equals(1))).getSingle();
+      final bulbasaurSpecies = await (db.select(
+        db.speciesTable,
       )..where((t) => t.id.equals(1))).getSingle();
       final charmander = await (db.select(
         db.pokemonTable,
@@ -87,15 +90,20 @@ void main() {
       final pikachu = await (db.select(
         db.pokemonTable,
       )..where((t) => t.id.equals(25))).getSingle();
+      final pikachuSpecies = await (db.select(
+        db.speciesTable,
+      )..where((t) => t.id.equals(25))).getSingle();
       final grassType = await (db.select(
         db.typesTable,
       )..where((t) => t.id.equals(12))).getSingle();
 
       expect(bulbasaur.name, 'alterado');
+      expect(bulbasaurSpecies.name, 'alterado');
       expect(charmander.hp, 999);
       expect(grassType.name, 'alterado');
       expect(grassType.nameEs, 'Alterado');
       expect(pikachu.name, 'alterado');
+      expect(pikachuSpecies.name, 'alterado');
     });
   });
 }
