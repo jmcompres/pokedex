@@ -68,20 +68,42 @@ rotando por todo el catálogo (una vuelta completa tarda unos 14 minutos).
 1. Alterar cualquier Pokémon y cerrar la app por completo.
 2. Volver a abrirla con `flutter run`.
 
-**Resultado esperado:** la consola muestra
-`[Verificación] verificación completa del catálogo (… Pokémon)` y la diferencia, y el dato
-queda restaurado. Si el catálogo se descargó hace menos de 5 minutos, la verificación se
-salta, porque esa descarga ya lo sobrescribió.
+**Resultado esperado**
+
+- El indicador pasa por **Sincronizando** y termina en **Online · Datos remotos ·
+  actualizado HH:MM**, aunque el catálogo estuviera vigente (Online-Preferred, ADR-0007).
+- La consola muestra `[Sync] refresco Online-Preferred…` y, durante el refresco, la línea
+  con la diferencia (`[Verificación] …: name <<alterado>> -> <<…>>`).
+- El dato queda restaurado en la lista.
+
+## Escenario 4 — Al recuperar la conexión
+
+1. Alterar cualquier Pokémon con la app abierta.
+2. Activar el modo avión. El indicador pasa a **Offline** y la lista sigue mostrando el
+   dato alterado, porque sin servicio no se consulta PokeAPI.
+3. Desactivar el modo avión sin tocar la app.
+
+**Resultado esperado:** el indicador pasa por **Sincronizando** y vuelve a **Online** con
+la hora nueva. La consola registra la diferencia y el dato queda restaurado, sin ninguna
+acción del usuario (PA-07).
+
+Lo mismo ocurre al desactivar el interruptor «Simular API caída» de Ajustes (ver
+[guia-demo.md](guia-demo.md)), porque el servicio pasa de *Servicio no disponible* a
+*Online*.
 
 ## Datos del usuario (OF-21)
 
 Después de cualquiera de los escenarios, el favorito sigue marcado y el historial de la
-trivia y los logros están intactos: la verificación solo escribe tablas del catálogo. Hay
-una prueba automática para esto en `test/features/pokemon/data/sync/catalog_verifier_test.dart`.
+trivia y los logros están intactos: la verificación y el refresco solo escriben tablas del
+catálogo. Hay una prueba automática para esto en
+`test/features/pokemon/data/sync/catalog_verifier_test.dart`.
 
 ## Qué no cubre
 
 - Los datos del **detalle** (habilidades, movimientos, evoluciones) se verifican al abrir
-  el detalle de ese Pokémon, no en la comprobación periódica.
+  el detalle de ese Pokémon, no en la comprobación periódica ni en el refresco. Se
+  restauran sobrescribiéndolos completos, así que en pantalla se ve la restauración, pero
+  la consola no registra qué campo cambió. Para mostrar el registro en consola, alterar un
+  dato del catálogo (nombre, tipos, estadísticas, altura o peso).
 - Una fila **inventada** que no existe en PokeAPI no se elimina (ver «Limitaciones
   conocidas» en el README).

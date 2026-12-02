@@ -83,7 +83,10 @@ class CatalogSyncCoordinator {
     return _running ??= _run(force).whenComplete(() => _running = null);
   }
 
-  Future<Result<void, Failure>> refresh() => syncCatalog(force: true);
+  Future<Result<void, Failure>> refresh() {
+    debugPrint('[Sync] refresco Online-Preferred; se pide todo a PokeAPI');
+    return syncCatalog(force: true);
+  }
 
   Future<void> dispose() async {
     _disposed = true;
