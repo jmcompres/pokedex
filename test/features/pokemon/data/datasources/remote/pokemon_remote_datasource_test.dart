@@ -316,6 +316,55 @@ void main() {
       expect(catalogPage.forms.length, 2);
       expect(catalogPage.formTypes.length, 4);
     });
+
+    test(
+      'lee el tipo completo de cada slot y la página no repite tipos (PFL-43)',
+      () async {
+        Map<String, dynamic> tipo(
+          int slot,
+          int id,
+          String name,
+          String nameEs,
+        ) => <String, dynamic>{
+          'slot': slot,
+          'type_id': id,
+          'type': <String, dynamic>{
+            'id': id,
+            'name': name,
+            'typenames': [
+              <String, dynamic>{'name': nameEs},
+            ],
+          },
+        };
+        final plantaVeneno = [
+          tipo(1, 12, 'grass', 'Planta'),
+          tipo(2, 4, 'poison', 'Veneno'),
+        ];
+        fakeGraphQLService.nextData = <String, dynamic>{
+          'pokemon': [
+            buildValidPokemonJson(
+              id: 1,
+              name: 'bulbasaur',
+              types: plantaVeneno,
+            ),
+            buildValidPokemonJson(id: 2, name: 'ivysaur', types: plantaVeneno),
+          ],
+        };
+
+        final dtos = await dataSource.fetchPokemonPage(offset: 0);
+        final planta = dtos.first.types.first.type;
+        expect(planta?.name, 'grass');
+        expect(planta?.nameEs, 'Planta');
+
+        final page = dtos.toCatalogPage();
+        expect(page.pokemonTypes, hasLength(4));
+        expect(page.types, hasLength(2));
+        expect(
+          page.types.map((t) => t.name.value),
+          containsAll(['grass', 'poison']),
+        );
+      },
+    );
   });
 
   // ==========================================================================

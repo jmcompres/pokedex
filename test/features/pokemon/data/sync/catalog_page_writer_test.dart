@@ -15,7 +15,7 @@ const _referencia = ReferenceDataDto(
   eggGroups: [],
 );
 
-PokemonDto _dto(int id) => PokemonDto(
+PokemonDto _dto(int id, {TypeDto? tipo}) => PokemonDto(
   id: id,
   name: 'pokemon-$id',
   isDefault: true,
@@ -29,7 +29,7 @@ PokemonDto _dto(int id) => PokemonDto(
       isBattleOnly: false,
     ),
   ],
-  types: const [PokemonTypeSlotDto(slot: 1, typeId: 1)],
+  types: [PokemonTypeSlotDto(slot: 1, typeId: 1, type: tipo)],
   stats: [
     for (final stat in PokemonDto.requiredStats)
       PokemonStatDto(baseStat: 50, name: stat),
@@ -81,5 +81,42 @@ void main() {
     final diffs = await writer.write([_dto(1)].toCatalogPage());
 
     expect(diffs, isEmpty);
+  });
+
+  Future<TypeRow> tipoNormal() =>
+      (db.select(db.typesTable)..where((t) => t.id.equals(1))).getSingle();
+
+  Future<void> alterarTipoNormal() =>
+      (db.update(db.typesTable)..where((t) => t.id.equals(1))).write(
+        const TypesTableCompanion(
+          name: Value('alterado'),
+          nameEs: Value('Alterado'),
+        ),
+      );
+
+  test(
+    'restaura y registra un tipo alterado en la tabla type (PFL-43)',
+    () async {
+      const normal = TypeDto(id: 1, name: 'normal', nameEs: 'Normal');
+      await writer.write([_dto(1, tipo: normal)].toCatalogPage());
+      await alterarTipoNormal();
+
+      final diffs = await writer.write([_dto(1, tipo: normal)].toCatalogPage());
+
+      expect(diffs.single, contains('tipos <<alterado>> -> <<normal>>'));
+      final tipo = await tipoNormal();
+      expect(tipo.name, 'normal');
+      expect(tipo.nameEs, 'Normal');
+    },
+  );
+
+  test('si la respuesta no trae el tipo, no inventa diferencias', () async {
+    await writer.write([_dto(1)].toCatalogPage());
+    await alterarTipoNormal();
+
+    final diffs = await writer.write([_dto(1)].toCatalogPage());
+
+    expect(diffs, isEmpty);
+    expect((await tipoNormal()).name, 'alterado');
   });
 }

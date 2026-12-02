@@ -31,8 +31,10 @@ ejemplo 10 = fire, 11 = water, 12 = grass).
 ## Escenario 1 — Abrir el detalle (restauración en segundos)
 
 1. En la app, ubicar a Bulbasaur (#1) en el catálogo.
-2. En DevTools → drift → `pokemon`, cambiar el `name` de la fila `id = 1` por `alterado`.
-   La lista muestra el nombre alterado de inmediato, porque la interfaz observa la base.
+2. En la app: **Ajustes › Herramientas de depuración › Alterar datos de prueba**. Cambia, a
+   través de Drift, el nombre de Bulbasaur, los PS de Charmander, el tipo Planta y el nombre
+   de Pikachu. La lista los muestra alterados de inmediato. En DevTools (pestaña *drift*,
+   solo lectura) se pueden ver las filas alteradas.
 3. Abrir el detalle de ese Pokémon.
 
 **Resultado esperado**
@@ -42,9 +44,9 @@ ejemplo 10 = fire, 11 = water, 12 = grass).
 - En uno o dos segundos, el detalle y la lista vuelven a mostrar el nombre correcto, sin
   recargar nada.
 
-Para un tipo: en `pokemon_types`, cambiar el `type_id` de la fila `pokemon_id = 1, slot = 1`
-de 12 a 10 y abrir el detalle. La consola registra
-`tipos <<fire, poison>> -> <<grass, poison>>` y el tipo vuelve a *Planta*.
+El botón también altera el nombre del tipo Planta (fila 12 de `type`). Al abrir Bulbasaur, la
+consola registra `tipos <<alterado, poison>> -> <<grass, poison>>` y el chip vuelve a
+*Planta* en todos los Pokémon de ese tipo (PFL-43).
 
 ## Escenario 2 — Sin abrir nada (comprobación periódica)
 
@@ -52,7 +54,7 @@ Mientras haya servicio, la app verifica **una página de 200 Pokémon cada 2 min
 rotando por todo el catálogo (una vuelta completa tarda unos 14 minutos).
 
 1. En la consola, buscar la última línea
-   `[Verificación] próximo turno: desde la posición N`.
+   `[Verificación] próximo turno será desde la posición N`.
 2. Alterar un Pokémon de ese rango (posiciones N a N+199). Para los primeros 1025, la
    posición coincide con el número de Pokédex.
 3. Esperar como máximo 2 minutos sin tocar la app.

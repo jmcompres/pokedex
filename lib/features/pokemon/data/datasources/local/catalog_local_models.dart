@@ -32,6 +32,7 @@ class CatalogPage {
     required this.pokemonTypes,
     required this.forms,
     required this.formTypes,
+    this.types = const [],
   });
 
   final List<SpeciesTableCompanion> species;
@@ -39,6 +40,7 @@ class CatalogPage {
   final List<PokemonTypesTableCompanion> pokemonTypes;
   final List<PokemonFormsTableCompanion> forms;
   final List<PokemonFormTypesTableCompanion> formTypes;
+  final List<TypesTableCompanion> types;
 }
 
 //escritura de dtalles

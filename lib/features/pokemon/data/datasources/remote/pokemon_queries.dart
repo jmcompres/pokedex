@@ -31,6 +31,13 @@ abstract class PokemonQueries {
         pokemontypes(order_by: {slot: asc}) {
           slot
           type_id
+          type {
+            id
+            name
+            typenames(where: {language_id: {_eq: 7}}) {
+              name
+            }
+          }
         }
         pokemonstats {
           base_stat

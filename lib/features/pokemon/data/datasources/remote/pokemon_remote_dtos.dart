@@ -201,13 +201,20 @@ class PokemonFormDto {
 class PokemonTypeSlotDto {
   final int slot;
   final int typeId;
+  final TypeDto? type;
 
-  const PokemonTypeSlotDto({required this.slot, required this.typeId});
+  const PokemonTypeSlotDto({
+    required this.slot,
+    required this.typeId,
+    this.type,
+  });
 
   factory PokemonTypeSlotDto.fromJson(Map<String, dynamic> json) {
+    final type = json['type'] as Map<String, dynamic>?;
     return PokemonTypeSlotDto(
       slot: json['slot'] as int,
       typeId: json['type_id'] as int,
+      type: type == null ? null : TypeDto.fromJson(type),
     );
   }
 }

@@ -181,9 +181,9 @@ Este documento centraliza la lista de verificación de los **16 escenarios de ac
 - **Preparación:** Con el catálogo sincronizado y favoritos/trivia guardados, abrir **Ajustes → Herramientas de depuración → Alterar datos de prueba (PA-16)** (solo visible en modo debug). Esto modifica vía Drift el nombre de Bulbasaur (`#1`), los PS de Charmander (`#4`), el tipo Planta (`#12`) y el nombre de Pikachu (`#25`), reflejándose al instante en la app y en el visor de Drift en DevTools.
 - **Pasos:**
   1. Verificar en el catálogo y en DevTools (extensión Drift) que los datos aparecen alterados.
-  2. Ejecutar una verificación o refresco con Internet activo (pull-to-refresh, abrir detalle o refresco periódico).
+  2. Con Internet activo: abrir el detalle de Bulbasaur (restaura su nombre y el tipo Planta, que comparten todos los de ese tipo), el de Charmander y el de Pikachu; o deslizar para refrescar (restaura todo de una vez); o esperar el turno periódico (cada 2 min, una página de 200).
   3. Comprobar que los 4 registros vuelven a su valor oficial de PokeAPI y que los datos de usuario (favoritos, ranking y logros) siguen intactos.
-- **Resultado esperado:** El nombre de Bulbasaur, los PS de Charmander, el tipo Planta y el nombre de Pikachu vuelven a su valor oficial de PokeAPI sin duplicar filas y los favoritos, ranking, logros y preferencias permanecen intactos.
+- **Resultado esperado:**  En la consola: `[Verificación] bulbasaur (#1): name <<alterado>> -> <<bulbasaur>>`, `tipos <<alterado, poison>> -> <<grass, poison>>`, `charmander (#4): hp <<999>> -> <<39>>` y `pikachu (#25): name <<alterado>> -> <<pikachu>>`.
 - **Prueba automática:** `test/core/database/debug_tamper_data_test.dart`, `test/features/settings/presentation/settings_screen_test.dart`, `test/features/pokemon/data/sync/catalog_sync_coordinator_test.dart`, `test/features/pokemon/data/sync/catalog_verifier_test.dart`, `test/features/pokemon/data/pokemon_dao_test.dart`.
 - **Resultado en demo:** `[x] Aprobado` (Samsung Galaxy S25 Ultra, One UI 9)
 

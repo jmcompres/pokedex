@@ -16,13 +16,19 @@ class CatalogPageWriter {
     final ids = page.pokemon.map((p) => p.id.value).toList();
     final local = await pokemonDao.getCatalogRows(ids);
 
-    final diffs = local.isEmpty
-        ? const <String>[]
-        : describeCatalogDiffs(
-            local: local,
-            remote: page,
-            typeNames: await pokemonDao.getTypeNames(),
-          );
+    var diffs = const <String>[];
+    if (local.isNotEmpty) {
+      final typeNames = {
+        ...await pokemonDao.getTypeNames(),
+        for (final t in page.types)
+          t.id.value: t.name.value, //remotos sobre locales
+      };
+      diffs = describeCatalogDiffs(
+        local: local,
+        remote: page,
+        typeNames: typeNames,
+      );
+    }
     diffs.forEach(debugPrint);
 
     await pokemonDao.upsertCatalogPage(page, progress: progress);
