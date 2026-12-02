@@ -906,7 +906,7 @@ Según el criterio 17.6 del enunciado:
 
 - **Asistente de IA.** Se usó **Claude (Anthropic)** como asistente durante el desarrollo:
   para guiar en la redacción de los tickets, explicar Dart, Flutter, Drift y Riverpod, revisar
-  código y pruebas y redactar esta documentación.
+  código y proponer código, generar pruebas y redactar toda la documentación.
 - **Diseño de la interfaz.** Las pantallas se basan en maquetas creadas con **Figma Make**.
 - **Código de terceros.** No se copió código de terceros. Solo se usan los paquetes de
   pub.dev de la [sección 4](#4-tecnologías-y-justificación), bajo sus licencias.

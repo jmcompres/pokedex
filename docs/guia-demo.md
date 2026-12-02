@@ -150,3 +150,21 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
   segunda línea si no cabe. No se pierde contenido.
 - Las pruebas automáticas están en `test/accessibility/accessibility_test.dart`:
   `flutter test test/accessibility`.
+---
+
+## 8. Sincronizaciones repetidas sin duplicados (PA-13)
+
+1. Con conexión y el catálogo descargado, anotar el número de registros por tabla:
+   [dónde se ven los conteos: Ajustes › … o DevTools › drift].
+2. En el catálogo, deslizar hacia abajo para forzar una sincronización completa y esperar a
+   que el indicador vuelva a *Online*. Repetir **tres veces**.
+3. Volver a anotar el número de registros por tabla.
+
+### Resultado esperado
+
+- El número de registros por tabla es **el mismo** antes y después: `pokemon`, `species`,
+  `pokemon_type`, `pokemon_form`, `type`, `generation`, etc.
+- Las claves no cambian: el *upsert* por id (`insertAllOnConflictUpdate`) actualiza las filas
+  existentes y los tipos de cada Pokémon se reemplazan dentro de la misma transacción
+  (PS-05, PS-06).
+- Hay una prueba automática de lo mismo: [nombre de la prueba de PFL-34].
