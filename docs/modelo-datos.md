@@ -1,17 +1,24 @@
 # Modelo de datos local
 
-Esquema implementado en `lib/core/database/` (Drift, `schemaVersion = 1`). Son 21 tablas en
+Esquema implementado en `lib/core/database/` (Drift, `schemaVersion = 2`). Son 22 tablas en
 tres grupos:
 
 | Grupo | Tablas | Quién escribe |
 |---|---|---|
 | **Catálogo** | `generation`, `species`, `pokemon`, `pokemon_form`, `type`, `pokemon_type`, `pokemon_form_type`, `type_efficacy`, `ability`, `pokemon_ability`, `version_group`, `move`, `pokemon_move`, `evolution`, `egg_group`, `species_egg_group` | Solo la sincronización. Se puede sobrescribir con los datos de PokeAPI. |
-| **Usuario** | `favorite`, `trivia_result`, `trivia_answer`, `achievement_unlocked` | Solo el usuario. La sincronización **nunca** las toca (PS-11, OF-21). |
+| **Usuario** | `favorite`, `trivia_result`, `trivia_answer`, `achievement_unlocked`, `user_setting` | Solo el usuario, a través de sus repositorios. La sincronización **nunca** las toca (PS-11, OF-21). |
 | **Sincronización** | `sync_metadata` | El coordinador de sincronización. |
 
-En el avance se llenan `generation`, `type`, `type_efficacy`, `version_group`, `egg_group`,
-`species`, `pokemon`, `pokemon_type`, `pokemon_form` y `sync_metadata`. El resto ya existe y
-se llena en la entrega final.
+**Cuándo se llena cada tabla del catálogo:**
+
+| Momento | Tablas |
+|---|---|
+| Datos de referencia (`GetReferenceData`), al iniciar o reconectar con servicio | `generation`, `type`, `type_efficacy`, `version_group`, `egg_group` |
+| Páginas del catálogo (`GetPokemonPage`, `GetPokemonById`) | `species`, `pokemon`, `pokemon_type`, `pokemon_form`, `pokemon_form_type` |
+| Detalle bajo demanda (`GetPokemonDetail`), al abrir un Pokémon | `ability`, `pokemon_ability`, `move`, `pokemon_move`, `evolution`, `species_egg_group` |
+
+`sync_metadata` guarda el estado de cada recurso (`reference`, `catalog`,
+`catalog_verification` y `detail:<id>`).
 
 ## Diagrama entidad-relación
 
@@ -179,6 +186,10 @@ erDiagram
         text achievement_key PK
         datetime unlocked_at
     }
+    user_setting {
+        text key PK
+        text value
+    }
     sync_metadata {
         text resource_key PK
         text status
@@ -212,6 +223,11 @@ erDiagram
     y no debe bloquear ni depender del catálogo.
   - Los logros se definen en el código. `achievement_unlocked` solo guarda cuáles se
     desbloquearon y cuándo.
+- **Preferencias en `user_setting` (clave → valor).** Cada preferencia es una fila con su
+  clave y su valor en texto: `theme`, `language`, `version_group_id` y `catalog_query`, la consulta del
+  catálogo (búsqueda, filtros y orden, en JSON). Se agregó en la versión 2 del esquema
+  (PFL-20). Una tabla clave-valor permite sumar preferencias sin otra migración; cada
+  `Preference<T>` sabe convertir su valor a texto y de vuelta.
 - **Tablas hijas del catálogo** (`pokemon_type`, `pokemon_form`, `pokemon_ability`,
   `pokemon_move`, `species_egg_group`) tienen borrado en cascada desde su padre.
 
@@ -232,5 +248,15 @@ erDiagram
 Las claves primarias compuestas, como `(pokemon_id, slot)`, ya funcionan como índice para las
 consultas por `pokemon_id`.
 
-La prueba `test/features/pokemon/data/pokemon_dao_test.dart` («tiene las 21 tablas y los
+La prueba `test/features/pokemon/data/pokemon_dao_test.dart` («tiene las 22 tablas y los
 índices documentados») falla si el esquema deja de coincidir con este documento.
+
+## Versiones del esquema
+
+| Versión | Cambio | Migración |
+|---|---|---|
+| 1 | Esquema inicial: 21 tablas de catálogo, usuario y sincronización | — |
+| 2 | Tabla `user_setting` para las preferencias (PFL-20) | `from1To2`: crea la tabla, sin tocar los datos existentes |
+
+Las migraciones están en `AppDatabase` (`onUpgrade` con `stepByStep`), y los esquemas de cada
+versión se guardan en `drift_schemas/` para probarlas (ver §10 del README).
