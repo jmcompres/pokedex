@@ -74,6 +74,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settingsDebugTamperTitle => 'Alterar datos de prueba (PA-16)';
+
+  @override
+  String get settingsDebugTamperSubtitle =>
+      'Modifica Bulbasaur, PS de Charmander, un tipo y Pikachu en SQLite para verificar que la sincronización los restaura';
+
+  @override
+  String settingsDebugTamperSuccess(int count) {
+    return 'Datos de prueba alterados ($count registros). Sincroniza para restaurarlos.';
+  }
+
+  @override
+  String get settingsDebugTamperEmpty =>
+      'No se encontraron los registros de prueba. Sincroniza el catálogo primero.';
+
+  @override
+  String settingsDebugTamperError(String error) {
+    return 'Error al alterar datos: $error';
+  }
+
+  @override
   String get connectivityOnline => 'Online';
 
   @override

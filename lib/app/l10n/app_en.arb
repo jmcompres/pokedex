@@ -20,6 +20,11 @@
   "settingsDebugTableCountsSubtitle": "Verify that repeated syncs do not duplicate rows",
   "settingsDebugTableCountsRefresh": "Refresh counts",
   "settingsDebugTableCountsError": "Failed to read tables: {error}",
+  "settingsDebugTamperTitle": "Tamper test data (PA-16)",
+  "settingsDebugTamperSubtitle": "Modifies Bulbasaur, Charmander's HP, a type, and Pikachu in SQLite to verify sync restores them",
+  "settingsDebugTamperSuccess": "Test data tampered ({count} rows). Sync to restore them.",
+  "settingsDebugTamperEmpty": "Test records not found. Sync the catalog first.",
+  "settingsDebugTamperError": "Failed to tamper data: {error}",
 
   "connectivityOnline": "Online",
   "connectivityOffline": "Offline",

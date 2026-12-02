@@ -74,6 +74,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsDebugTamperTitle => 'Tamper test data (PA-16)';
+
+  @override
+  String get settingsDebugTamperSubtitle =>
+      'Modifies Bulbasaur, Charmander\'s HP, a type, and Pikachu in SQLite to verify sync restores them';
+
+  @override
+  String settingsDebugTamperSuccess(int count) {
+    return 'Test data tampered ($count rows). Sync to restore them.';
+  }
+
+  @override
+  String get settingsDebugTamperEmpty =>
+      'Test records not found. Sync the catalog first.';
+
+  @override
+  String settingsDebugTamperError(String error) {
+    return 'Failed to tamper data: $error';
+  }
+
+  @override
   String get connectivityOnline => 'Online';
 
   @override

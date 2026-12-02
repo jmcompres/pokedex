@@ -218,6 +218,36 @@ abstract class AppLocalizations {
   /// **'Error al leer tablas: {error}'**
   String settingsDebugTableCountsError(String error);
 
+  /// No description provided for @settingsDebugTamperTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Alterar datos de prueba (PA-16)'**
+  String get settingsDebugTamperTitle;
+
+  /// No description provided for @settingsDebugTamperSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modifica Bulbasaur, PS de Charmander, un tipo y Pikachu en SQLite para verificar que la sincronización los restaura'**
+  String get settingsDebugTamperSubtitle;
+
+  /// No description provided for @settingsDebugTamperSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de prueba alterados ({count} registros). Sincroniza para restaurarlos.'**
+  String settingsDebugTamperSuccess(int count);
+
+  /// No description provided for @settingsDebugTamperEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontraron los registros de prueba. Sincroniza el catálogo primero.'**
+  String get settingsDebugTamperEmpty;
+
+  /// No description provided for @settingsDebugTamperError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error al alterar datos: {error}'**
+  String settingsDebugTamperError(String error);
+
   /// No description provided for @connectivityOnline.
   ///
   /// In es, this message translates to:

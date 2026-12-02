@@ -176,12 +176,13 @@ Este documento centraliza la lista de verificación de los **16 escenarios de ac
 - **Resultado en demo:** `[ ] Pendiente`
 
 ### `PA-16` — Restauración de datos locales alterados sin afectar datos del usuario
-- **Preparación:** Seguir el procedimiento documentado en `docs/demo-restauracion.md` (alterar un nombre o tipo en SQLite teniendo favoritos/trivia guardados).
+- **Preparación:** Con el catálogo sincronizado y favoritos/trivia guardados, abrir **Ajustes → Herramientas de depuración → Alterar datos de prueba (PA-16)** (solo visible en modo debug). Esto modifica vía Drift el nombre de Bulbasaur (`#1`), los PS de Charmander (`#4`), el tipo Planta (`#12`) y el nombre de Pikachu (`#25`), reflejándose al instante en la app y en el visor de Drift en DevTools.
 - **Pasos:**
-  1. Ejecutar una verificación o refresco con Internet activo.
-  2. Comprobar el Pokémon alterado y los datos de usuario (favoritos, ranking y logros).
-- **Resultado esperado:** El nombre/tipo del catálogo vuelve a su valor oficial de PokeAPI sin duplicar filas y los favoritos, ranking, logros y preferencias permanecen intactos.
-- **Prueba automática:** `test/features/pokemon/data/sync/catalog_sync_coordinator_test.dart`, `test/features/pokemon/data/sync/catalog_verifier_test.dart`, `test/features/pokemon/data/pokemon_dao_test.dart`.
+  1. Verificar en el catálogo y en DevTools (extensión Drift) que los datos aparecen alterados.
+  2. Ejecutar una verificación o refresco con Internet activo (pull-to-refresh, abrir detalle o refresco periódico).
+  3. Comprobar que los 4 registros vuelven a su valor oficial de PokeAPI y que los datos de usuario (favoritos, ranking y logros) siguen intactos.
+- **Resultado esperado:** El nombre de Bulbasaur, los PS de Charmander, el tipo Planta y el nombre de Pikachu vuelven a su valor oficial de PokeAPI sin duplicar filas y los favoritos, ranking, logros y preferencias permanecen intactos.
+- **Prueba automática:** `test/core/database/debug_tamper_data_test.dart`, `test/features/settings/presentation/settings_screen_test.dart`, `test/features/pokemon/data/sync/catalog_sync_coordinator_test.dart`, `test/features/pokemon/data/sync/catalog_verifier_test.dart`, `test/features/pokemon/data/pokemon_dao_test.dart`.
 - **Resultado en demo:** `[ ] Pendiente`
 
 ---
