@@ -24,6 +24,12 @@
     }
   },
   "connectivityLocalDataNoSync": "Datos locales · sin sincronización previa",
+  "connectivityRemoteDataUpdated": "Datos remotos · actualizado {time}",
+  "@connectivityRemoteDataUpdated": {
+    "placeholders": {
+      "time": { "type": "String" }
+    }
+  },
   "connectivityNoLocalData": "Sin datos locales",
   "connectivityApiNoResponse": "Internet disponible · API sin respuesta",
   "connectivityApiNoResponseRetry": "Internet disponible · API sin respuesta · reintento {seconds} s",

@@ -67,6 +67,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectivityLocalDataNoSync => 'Local data · no previous sync';
 
   @override
+  String connectivityRemoteDataUpdated(String time) {
+    return 'Remote data · updated $time';
+  }
+
+  @override
   String get connectivityNoLocalData => 'No local data';
 
   @override
