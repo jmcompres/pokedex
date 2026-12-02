@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/core/database/debug_table_counts.dart';
+import 'package:pokedex/core/database/debug_tamper_data.dart';
 import 'package:pokedex/core/network/api_outage_simulator.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/presentation/pokedex_scaffold.dart';
@@ -137,8 +139,197 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
             ),
+            const SizedBox(height: 12),
+            const _DebugTableCountsCard(),
+            const SizedBox(height: 12),
+            const _DebugTamperDataCard(),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _DebugTableCountsCard extends ConsumerStatefulWidget {
+  const _DebugTableCountsCard();
+
+  @override
+  ConsumerState<_DebugTableCountsCard> createState() =>
+      _DebugTableCountsCardState();
+}
+
+class _DebugTableCountsCardState extends ConsumerState<_DebugTableCountsCard> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      key: const Key('debug_table_counts_card'),
+      child: ExpansionTile(
+        key: const Key('debug_table_counts_tile'),
+        title: Text(
+          l10n?.settingsDebugTableCountsTitle ??
+              'Conteo de tablas SQLite (PA-13)',
+        ),
+        subtitle: Text(
+          l10n?.settingsDebugTableCountsSubtitle ??
+              'Verifica que las sincronizaciones repetidas no dupliquen filas',
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+        ),
+        onExpansionChanged: (expanded) {
+          setState(() => _expanded = expanded);
+          if (expanded) {
+            ref.invalidate(debugTableCountsProvider);
+          }
+        },
+        children: [
+          if (_expanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Consumer(
+                builder: (context, ref, _) {
+                  final countsAsync = ref.watch(debugTableCountsProvider);
+                  return countsAsync.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Center(
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                    error: (error, _) => Text(
+                      l10n?.settingsDebugTableCountsError('$error') ??
+                          'Error al leer tablas: $error',
+                      style: TextStyle(color: colorScheme.error, fontSize: 12),
+                    ),
+                    data: (counts) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final entry in counts.entries)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  entry.key,
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                                Text(
+                                  '${entry.value}',
+                                  key: Key('debug_count_${entry.key}'),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            key: const Key('debug_refresh_counts_button'),
+                            onPressed: () =>
+                                ref.invalidate(debugTableCountsProvider),
+                            icon: const Icon(Icons.refresh, size: 16),
+                            label: Text(
+                              l10n?.settingsDebugTableCountsRefresh ??
+                                  'Actualizar conteos',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DebugTamperDataCard extends ConsumerStatefulWidget {
+  const _DebugTamperDataCard();
+
+  @override
+  ConsumerState<_DebugTamperDataCard> createState() =>
+      _DebugTamperDataCardState();
+}
+
+class _DebugTamperDataCardState extends ConsumerState<_DebugTamperDataCard> {
+  bool _running = false;
+
+  Future<void> _onTap() async {
+    if (_running) return;
+    setState(() => _running = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      final updated = await ref.read(debugTamperDataActionProvider)();
+      if (!mounted) return;
+      final message = updated > 0
+          ? (l10n?.settingsDebugTamperSuccess(updated) ??
+                'Datos de prueba alterados ($updated registros). Sincroniza para restaurarlos.')
+          : (l10n?.settingsDebugTamperEmpty ??
+                'No se encontraron los registros de prueba. Sincroniza el catálogo primero.');
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    } catch (error) {
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              l10n?.settingsDebugTamperError('$error') ??
+                  'Error al alterar datos: $error',
+            ),
+          ),
+        );
+    } finally {
+      if (mounted) {
+        setState(() => _running = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Card(
+      key: const Key('debug_tamper_data_card'),
+      child: ListTile(
+        key: const Key('debug_tamper_data_tile'),
+        leading: Icon(Icons.science_outlined, color: colorScheme.primary),
+        title: Text(
+          l10n?.settingsDebugTamperTitle ?? 'Alterar datos de prueba (PA-16)',
+        ),
+        subtitle: Text(
+          l10n?.settingsDebugTamperSubtitle ?? 'Modifica Bulbasaur, PS de Charmander, un tipo y Pikachu en SQLite para verificar que la sincronización los restaura',
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
+        ),
+        trailing: _running
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.chevron_right),
+        onTap: _running ? null : _onTap,
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokedex/app/l10n/l10n.dart';
+import 'package:pokedex/core/database/debug_tamper_data.dart';
 import 'package:pokedex/core/network/api_outage_simulator.dart';
 import 'package:pokedex/core/network/graphql_service.dart';
 import 'package:pokedex/core/network/network_contracts.dart';
@@ -230,6 +231,81 @@ void main() {
         expect(
           await settingsRepo.watch(Preferences.theme).first,
           AppThemeMode.light,
+        );
+      },
+    );
+
+    testWidgets(
+      'oculta el botón de alterar datos PA-16 en release y lo ejecuta en debug',
+      (tester) async {
+        final settingsRepo = InMemorySettingsRepository();
+        var called = false;
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              settingsRepositoryProvider.overrideWithValue(settingsRepo),
+              serviceAvailabilityProvider.overrideWithValue(
+                ServiceAvailability.online,
+              ),
+              globalSyncStatusProvider.overrideWithValue(const SyncIdle()),
+              globalLastSyncProvider.overrideWithValue(null),
+              debugTamperDataActionProvider.overrideWithValue(() async {
+                called = true;
+                return 4;
+              }),
+            ],
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(debugModeOverride: false),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('debug_tamper_data_tile')), findsNothing);
+
+        await tester.pumpWidget(
+          ProviderScope(
+            key: const ValueKey('debug_tamper_scope'),
+            overrides: [
+              settingsRepositoryProvider.overrideWithValue(settingsRepo),
+              serviceAvailabilityProvider.overrideWithValue(
+                ServiceAvailability.online,
+              ),
+              globalSyncStatusProvider.overrideWithValue(const SyncIdle()),
+              globalLastSyncProvider.overrideWithValue(null),
+              debugTamperDataActionProvider.overrideWithValue(() async {
+                called = true;
+                return 4;
+              }),
+            ],
+            child: const MaterialApp(
+              locale: Locale('es'),
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SettingsScreen(debugModeOverride: true),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final tile = find.byKey(const Key('debug_tamper_data_tile'));
+        await tester.scrollUntilVisible(tile, 200);
+        await tester.pumpAndSettle();
+        expect(tile, findsOneWidget);
+
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+
+        expect(called, isTrue);
+        expect(
+          find.text(
+            'Datos de prueba alterados (4 registros). Sincroniza para restaurarlos.',
+          ),
+          findsOneWidget,
         );
       },
     );

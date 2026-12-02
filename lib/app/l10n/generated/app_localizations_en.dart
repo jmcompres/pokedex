@@ -59,6 +59,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keeps network active, but blocks GraphQL queries and health checks';
 
   @override
+  String get settingsDebugTableCountsTitle => 'SQLite table counts (PA-13)';
+
+  @override
+  String get settingsDebugTableCountsSubtitle =>
+      'Verify that repeated syncs do not duplicate rows';
+
+  @override
+  String get settingsDebugTableCountsRefresh => 'Refresh counts';
+
+  @override
+  String settingsDebugTableCountsError(String error) {
+    return 'Failed to read tables: $error';
+  }
+
+  @override
+  String get settingsDebugTamperTitle => 'Tamper test data (PA-16)';
+
+  @override
+  String get settingsDebugTamperSubtitle =>
+      'Modifies Bulbasaur, Charmander\'s HP, a type, and Pikachu in SQLite to verify sync restores them';
+
+  @override
+  String settingsDebugTamperSuccess(int count) {
+    return 'Test data tampered ($count rows). Sync to restore them.';
+  }
+
+  @override
+  String get settingsDebugTamperEmpty =>
+      'Test records not found. Sync the catalog first.';
+
+  @override
+  String settingsDebugTamperError(String error) {
+    return 'Failed to tamper data: $error';
+  }
+
+  @override
   String get connectivityOnline => 'Online';
 
   @override

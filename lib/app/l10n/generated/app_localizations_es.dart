@@ -59,6 +59,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mantiene la red activa, pero bloquea consultas GraphQL y health checks';
 
   @override
+  String get settingsDebugTableCountsTitle => 'Conteo de tablas SQLite (PA-13)';
+
+  @override
+  String get settingsDebugTableCountsSubtitle =>
+      'Verifica que las sincronizaciones repetidas no dupliquen filas';
+
+  @override
+  String get settingsDebugTableCountsRefresh => 'Actualizar conteos';
+
+  @override
+  String settingsDebugTableCountsError(String error) {
+    return 'Error al leer tablas: $error';
+  }
+
+  @override
+  String get settingsDebugTamperTitle => 'Alterar datos de prueba (PA-16)';
+
+  @override
+  String get settingsDebugTamperSubtitle =>
+      'Modifica Bulbasaur, PS de Charmander, un tipo y Pikachu en SQLite para verificar que la sincronización los restaura';
+
+  @override
+  String settingsDebugTamperSuccess(int count) {
+    return 'Datos de prueba alterados ($count registros). Sincroniza para restaurarlos.';
+  }
+
+  @override
+  String get settingsDebugTamperEmpty =>
+      'No se encontraron los registros de prueba. Sincroniza el catálogo primero.';
+
+  @override
+  String settingsDebugTamperError(String error) {
+    return 'Error al alterar datos: $error';
+  }
+
+  @override
   String get connectivityOnline => 'Online';
 
   @override

@@ -16,6 +16,30 @@
   "settingsDebugSection": "Herramientas de depuración",
   "settingsSimulateOutageTitle": "Simular API caída",
   "settingsSimulateOutageSubtitle": "Mantiene la red activa, pero bloquea consultas GraphQL y health checks",
+  "settingsDebugTableCountsTitle": "Conteo de tablas SQLite (PA-13)",
+  "settingsDebugTableCountsSubtitle": "Verifica que las sincronizaciones repetidas no dupliquen filas",
+  "settingsDebugTableCountsRefresh": "Actualizar conteos",
+  "settingsDebugTableCountsError": "Error al leer tablas: {error}",
+  "@settingsDebugTableCountsError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "settingsDebugTamperTitle": "Alterar datos de prueba (PA-16)",
+  "settingsDebugTamperSubtitle": "Modifica Bulbasaur, PS de Charmander, un tipo y Pikachu en SQLite para verificar que la sincronización los restaura",
+  "settingsDebugTamperSuccess": "Datos de prueba alterados ({count} registros). Sincroniza para restaurarlos.",
+  "@settingsDebugTamperSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsDebugTamperEmpty": "No se encontraron los registros de prueba. Sincroniza el catálogo primero.",
+  "settingsDebugTamperError": "Error al alterar datos: {error}",
+  "@settingsDebugTamperError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
 
   "connectivityOnline": "Online",
   "connectivityOffline": "Offline",
