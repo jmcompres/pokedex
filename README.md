@@ -11,8 +11,7 @@ base actualizada.
 | José Comprés | `jmcompres` |
 | Adrian Cruz | `adriancruz1015` |
 
-> **Estado:** este README documenta el **avance** (≈40 %). Las secciones marcadas como
-> *pendiente* se completan en la entrega final.
+> **Entrega final** del proyecto de Desarrollo de Aplicaciones Móviles.
 
 ---
 
@@ -38,33 +37,58 @@ base actualizada.
 
 ## 1. Descripción
 
-Implementado en el avance:
+### La Pokédex
 
 - **Catálogo** de los Pokémon por defecto de cada especie, con número de Pokédex nacional,
-  nombre, imagen y tipos. Los estados de carga, vacío y error tienen botón «Reintentar».
-- **Descarga paginada** desde GraphQL (páginas de 50) que se guarda sin duplicados y se
-  **reanuda** donde quedó si se corta.
-- **Funcionamiento offline**: el catálogo descargado se puede ver sin conexión, también
-  después de cerrar y volver a abrir la aplicación.
-- **Indicador global de conectividad** con cuatro estados: *Online*, *Offline*,
-  *Servicio no disponible* y *Sincronizando*. Cada estado tiene icono y texto, y muestra
-  la hora de la última sincronización.
-- **Actualización manual** deslizando la lista hacia abajo. También restaura los datos del
-  catálogo que se hayan alterado en la base local.
-- **Detección y restauración automática** de datos del catálogo alterados en la base local:
-al abrir un detalle, al iniciar, al reconectar y cada 2 minutos (PS-12).
-- **Caché de imágenes** en memoria y en disco: las imágenes ya vistas se muestran sin
-  conexión.
+  nombre, imagen y tipos. Lista en teléfonos y cuadrícula en pantallas anchas. Los estados
+  de carga, vacío y error tienen botón «Reintentar».
+- **Búsqueda, filtros y orden:** búsqueda por nombre (con espera de 400 ms mientras se
+  escribe), filtros por tipo y por generación, y orden por número, nombre o total de
+  estadísticas base. Todo funciona sin conexión sobre los datos locales, se conserva entre
+  sesiones y avisa si el catálogo local está incompleto.
+- **Detalle de cada Pokémon:** identidad, estadísticas base con porcentaje y total,
+  habilidades (con las ocultas marcadas), línea evolutiva con sus disparadores,
+  movimientos filtrables por método y ordenables, debilidades y resistencias, altura, peso
+  y grupos huevo, formas regionales, apariencia variocolor (*shiny*) y los juegos en que
+  aparece.
 - **Favoritos** que funcionan sin conexión: se marcan desde el catálogo o el detalle, se
   ven en su propia pestaña y el cambio aparece al instante en todas las vistas.
-- **Pokémon Card compartible**: desde el detalle se genera una tarjeta con la imagen, el
-  nombre, el número, los tipos y las estadísticas, y se comparte como imagen PNG con la
-  hoja de compartir del sistema. Funciona sin conexión si la imagen está en la caché.
-- **Animaciones**: la imagen del Pokémon viaja de la lista al detalle (`Hero`), las
+- **Trivia «¿Quién es este Pokémon?»:** silueta, cuatro opciones, 15 s por pregunta,
+  puntuación, ranking local y logros. Funciona sin conexión con los Pokémon cuya imagen ya
+  está guardada.
+- **Pokémon Card compartible:** una tarjeta con la imagen, el nombre, el número, los tipos
+  y las estadísticas, compartida como imagen PNG con la hoja de compartir del sistema.
+
+### Offline-First + Online-Preferred
+
+- **La base local es la única fuente de la interfaz.** Todo lo que llega de PokeAPI se
+  guarda primero en SQLite (Drift), y la pantalla se actualiza desde ahí.
+- **Con servicio, se prioriza la información actualizada:** al iniciar y al reconectar se
+  vuelve a pedir el catálogo completo, aunque esté vigente. Sin servicio, la app funciona
+  igual con los datos guardados, también después de cerrarla y volver a abrirla.
+- **Sincronización resistente:** descarga paginada que se reanuda donde quedó si se corta,
+  sin duplicados, con reintentos con espera exponencial y escrituras en transacción.
+- **Indicador global de conectividad** en todas las pantallas, con cuatro estados
+  (*Online*, *Offline*, *Servicio no disponible* y *Sincronizando*), la procedencia de los
+  datos y la hora de la última actualización. Distingue «sin red» de «la API no responde».
+- **Detección y restauración de datos alterados** en la base local: al iniciar, al
+  reconectar, al abrir un detalle y cada 2 minutos, con registro en consola de cada
+  diferencia.
+- **Caché de imágenes** en memoria y en disco: las imágenes ya vistas se muestran sin
+  conexión.
+- **Simulación de API caída** en modo *debug*, para demostrar el estado *Servicio no
+  disponible* con la red activa.
+
+### La experiencia
+
+- **Español e inglés** en toda la aplicación, con selector en Ajustes.
+- **Tema claro y oscuro**, con selector en Ajustes, y color de cada detalle según el tipo
+  del Pokémon.
+- **Animaciones:** la imagen del Pokémon viaja de la lista al detalle (`Hero`), las
   pantallas entran con un fundido, y hay microinteracciones al marcar favoritos, cambiar a
   *shiny* o de forma, y en la trivia. Todo se desactiva si el sistema pide reducir
   animaciones.
-- **Accesibilidad**: todos los elementos interactivos e imágenes importantes tienen
+- **Accesibilidad:** todos los elementos interactivos e imágenes importantes tienen
   etiqueta para TalkBack, el contraste cumple WCAG 2.1 AA en los dos temas, los objetivos
   táctiles miden al menos 48 × 48 dp y la interfaz se adapta al texto del sistema al
   200 %. Se puede jugar una partida completa de trivia con TalkBack.
