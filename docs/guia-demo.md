@@ -126,3 +126,27 @@ Esta guía describe cómo demostrar los escenarios **PA-08**, **IND-02** e **IND
 > El presupuesto de llamadas a PokeAPI y el motivo de estos intervalos están en el README
 > («Presupuesto de llamadas a PokeAPI») y en
 > [ADR-0007](adr/0007-online-preferred-refresco-al-iniciar-y-reconectar.md).
+
+
+---
+
+## 7. Accesibilidad (RF-COM-04, RNF-ACC-01 a 05)
+
+1. Activar TalkBack (Ajustes › Accesibilidad › TalkBack; conviene configurar antes el
+   atajo de las teclas de volumen).
+2. En el catálogo, deslizar a la derecha por las tarjetas y marcar un favorito con doble
+   toque.
+3. Abrir la Trivia, comenzar una partida y responder una pregunta.
+4. Desactivar TalkBack, subir el tamaño de fuente del sistema al máximo y recorrer el
+   catálogo, el detalle y una partida.
+
+### Resultado esperado
+
+- Cada tarjeta se lee como «Bulbasaur, número 1, tipo Planta y Veneno», y el corazón como
+  «Agregar a favoritos» o «Quitar de favoritos».
+- En la trivia, TalkBack anuncia «Pregunta 1 de 10» y, tras responder, «¡Correcto! Es …»
+  o «Incorrecto. Era …», sin mover el foco. La silueta nunca dice el nombre.
+- Con la fuente al máximo, los textos bajan de línea; en la partida, el tiempo pasa a una
+  segunda línea si no cabe. No se pierde contenido.
+- Las pruebas automáticas están en `test/accessibility/accessibility_test.dart`:
+  `flutter test test/accessibility`.

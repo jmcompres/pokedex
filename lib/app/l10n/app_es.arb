@@ -115,6 +115,33 @@
       "seconds": { "type": "int" }
     }
   },
+  "triviaSilhouetteSemantics": "Silueta de un Pokémon misterioso",
+  "triviaRevealedSemantics": "Imagen de {name}",
+  "@triviaRevealedSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "triviaOptionCorrectSemantics": "Respuesta correcta",
+  "triviaOptionWrongSemantics": "Tu respuesta, incorrecta",
+  "triviaFeedbackCorrect": "¡Correcto! Es {name}",
+  "@triviaFeedbackCorrect": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "triviaFeedbackWrong": "Incorrecto. Era {name}",
+  "@triviaFeedbackWrong": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "triviaFeedbackTimeout": "Se acabó el tiempo. Era {name}",
+  "@triviaFeedbackTimeout": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
 
   "triviaInsufficientTitle": "Datos insuficientes para la trivia",
   "triviaInsufficientOfflineMessage": "Estás sin conexión y solo hay {available} de {required} Pokémon con imagen guardada en caché. Conéctate a Internet y explora el catálogo para guardar más imágenes antes de jugar offline.",
@@ -435,7 +462,28 @@
   "detailStatSpAtk": "At. Esp.",
   "detailStatSpDef": "Def. Esp.",
   "detailStatSpeed": "Velocidad",
+  "detailStatSemantics": "{stat}: {value}, {percent} por ciento del máximo de {max}",
+  "@detailStatSemantics": {
+    "placeholders": {
+      "stat": { "type": "String" },
+      "value": { "type": "int" },
+      "percent": { "type": "String" },
+      "max": { "type": "int" }
+    }
+  },
   "detailShinyToggleTooltip": "Ver forma variocolor",
+  "detailArtworkSemantics": "Ilustración de {name}",
+  "@detailArtworkSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "detailArtworkShinySemantics": "Ilustración variocolor de {name}",
+  "@detailArtworkShinySemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "cardScreenTitle": "Tarjeta para compartir",
   "cardPreparingSemantics": "Preparando la tarjeta",
   "cardShareButton": "Compartir",

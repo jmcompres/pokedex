@@ -73,22 +73,31 @@ class TriviaResultView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              Text(
-                l10n.triviaResultTitle,
-                key: const Key('trivia_result_title'),
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.triviaResultAccuracy(accuracyPercent),
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurfaceVariant,
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.triviaResultTitle,
+                      key: const Key('trivia_result_title'),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.triviaResultAccuracy(accuracyPercent),
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
@@ -131,11 +140,13 @@ class TriviaResultView extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      l10n.triviaResultSaving,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: palette.mutedText,
+                    Flexible(
+                      child: Text(
+                        l10n.triviaResultSaving,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: palette.mutedText,
+                        ),
                       ),
                     ),
                   ],
@@ -155,13 +166,15 @@ class TriviaResultView extends StatelessWidget {
                       color: successColor,
                     ),
                     const SizedBox(width: 6),
-                    Text(
-                      l10n.triviaResultSaved,
-                      key: const Key('trivia_result_saved_label'),
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: successColor,
+                    Flexible(
+                      child: Text(
+                        l10n.triviaResultSaved,
+                        key: const Key('trivia_result_saved_label'),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: successColor,
+                        ),
                       ),
                     ),
                   ],

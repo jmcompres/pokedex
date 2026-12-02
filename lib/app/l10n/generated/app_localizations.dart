@@ -362,6 +362,48 @@ abstract class AppLocalizations {
   /// **'{seconds} s'**
   String triviaSecondsShort(int seconds);
 
+  /// No description provided for @triviaSilhouetteSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Silueta de un Pokémon misterioso'**
+  String get triviaSilhouetteSemantics;
+
+  /// No description provided for @triviaRevealedSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen de {name}'**
+  String triviaRevealedSemantics(String name);
+
+  /// No description provided for @triviaOptionCorrectSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta correcta'**
+  String get triviaOptionCorrectSemantics;
+
+  /// No description provided for @triviaOptionWrongSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu respuesta, incorrecta'**
+  String get triviaOptionWrongSemantics;
+
+  /// No description provided for @triviaFeedbackCorrect.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Correcto! Es {name}'**
+  String triviaFeedbackCorrect(String name);
+
+  /// No description provided for @triviaFeedbackWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'Incorrecto. Era {name}'**
+  String triviaFeedbackWrong(String name);
+
+  /// No description provided for @triviaFeedbackTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'Se acabó el tiempo. Era {name}'**
+  String triviaFeedbackTimeout(String name);
+
   /// No description provided for @triviaInsufficientTitle.
   ///
   /// In es, this message translates to:
@@ -1358,11 +1400,29 @@ abstract class AppLocalizations {
   /// **'Velocidad'**
   String get detailStatSpeed;
 
+  /// No description provided for @detailStatSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{stat}: {value}, {percent} por ciento del máximo de {max}'**
+  String detailStatSemantics(String stat, int value, String percent, int max);
+
   /// No description provided for @detailShinyToggleTooltip.
   ///
   /// In es, this message translates to:
   /// **'Ver forma variocolor'**
   String get detailShinyToggleTooltip;
+
+  /// No description provided for @detailArtworkSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustración de {name}'**
+  String detailArtworkSemantics(String name);
+
+  /// No description provided for @detailArtworkShinySemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Ilustración variocolor de {name}'**
+  String detailArtworkShinySemantics(String name);
 
   /// No description provided for @cardScreenTitle.
   ///

@@ -13,6 +13,7 @@ class PokemonArtwork extends ConsumerWidget {
     required this.images,
     this.shiny = false,
     this.size = defaultSize,
+    this.semanticsLabel,
   });
 
   static const defaultSize = 200.0;
@@ -20,6 +21,7 @@ class PokemonArtwork extends ConsumerWidget {
   final PokemonImages images;
   final bool shiny;
   final double size;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +30,7 @@ class PokemonArtwork extends ConsumerWidget {
     final artwork = shiny ? images.artworkShinyUrl : images.artworkUrl;
     final sprite = shiny ? images.spriteShinyUrl : images.spriteUrl;
 
-    return SizedBox.square(
+    final image = SizedBox.square(
       dimension: size,
       child: _NetworkImage(
         key: ValueKey('$artwork|$retryTick'),
@@ -41,6 +43,15 @@ class PokemonArtwork extends ConsumerWidget {
           onFail: _Fallback(size: size),
         ),
       ),
+    );
+
+    final label = semanticsLabel;
+    if (label == null) return image;
+    return Semantics(
+      image: true,
+      label: label,
+      excludeSemantics: true,
+      child: image,
     );
   }
 }

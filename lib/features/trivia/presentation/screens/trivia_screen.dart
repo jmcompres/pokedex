@@ -138,7 +138,7 @@ class _TriviaSectionBar extends StatelessWidget {
     final palette = context.pokedexPalette;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       decoration: BoxDecoration(
         color: palette.cardBackground,
         border: Border(bottom: BorderSide(color: palette.cardBorder)),
@@ -149,6 +149,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_play'),
               icon: Icons.quiz_outlined,
+              selectedIcon: Icons.quiz,
               label: l10n.triviaTabPlay,
               selected: selected == _TriviaSection.play,
               onTap: () => onChanged(_TriviaSection.play),
@@ -159,6 +160,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_ranking'),
               icon: Icons.leaderboard_outlined,
+              selectedIcon: Icons.leaderboard,
               label: l10n.triviaTabRanking,
               selected: selected == _TriviaSection.ranking,
               onTap: () => onChanged(_TriviaSection.ranking),
@@ -169,6 +171,7 @@ class _TriviaSectionBar extends StatelessWidget {
             child: _SectionTabButton(
               key: const Key('trivia_tab_achievements'),
               icon: Icons.emoji_events_outlined,
+              selectedIcon: Icons.emoji_events,
               label: l10n.triviaTabAchievements,
               selected: selected == _TriviaSection.achievements,
               onTap: () => onChanged(_TriviaSection.achievements),
@@ -184,12 +187,14 @@ class _SectionTabButton extends StatelessWidget {
   const _SectionTabButton({
     super.key,
     required this.icon,
+    required this.selectedIcon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -200,31 +205,38 @@ class _SectionTabButton extends StatelessWidget {
     final bg = selected ? colorScheme.primary : colorScheme.surfaceContainer;
     final fg = selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: bg,
         borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 16, color: fg),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: fg,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(selected ? selectedIcon : icon, size: 16, color: fg),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -392,23 +404,35 @@ class _TriviaPlayingView extends StatelessWidget {
           0.0,
           1.0,
         );
+    final targetName = _displayPokemonName(state.question.target.name);
+    final silhouetteLabel = state.isRevealed
+        ? l10n.triviaRevealedSemantics(targetName)
+        : l10n.triviaSilhouetteSemantics;
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
           children: [
-            Text(
-              l10n.triviaQuestionCounter(
-                state.questionIndex + 1,
-                state.totalQuestions,
-              ),
-              key: const Key('trivia_question_counter'),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: colorScheme.onSurface,
+            Semantics(
+              key: ValueKey('trivia_counter_${state.questionIndex}'),
+              container: true,
+              liveRegion: true,
+              child: Text(
+                l10n.triviaQuestionCounter(
+                  state.questionIndex + 1,
+                  state.totalQuestions,
+                ),
+                key: const Key('trivia_question_counter'),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
             Text(
@@ -473,6 +497,7 @@ class _TriviaPlayingView extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
+        if (state.isRevealed) _RevealFeedback(state: state),
       ],
     );
 
@@ -494,6 +519,7 @@ class _TriviaPlayingView extends StatelessWidget {
                     TriviaSilhouetteImage(
                       imageUrl: state.question.target.imageUrl,
                       isRevealed: state.isRevealed,
+                      semanticLabel: silhouetteLabel,
                       size: 160,
                     ),
                     const SizedBox(width: 20),
@@ -505,6 +531,7 @@ class _TriviaPlayingView extends StatelessWidget {
                   child: TriviaSilhouetteImage(
                     imageUrl: state.question.target.imageUrl,
                     isRevealed: state.isRevealed,
+                    semanticLabel: silhouetteLabel,
                     size: 190,
                   ),
                 ),
@@ -515,6 +542,51 @@ class _TriviaPlayingView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _RevealFeedback extends StatelessWidget {
+  const _RevealFeedback({required this.state});
+
+  final TriviaPlaying state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final name = _displayPokemonName(state.question.target.name);
+    final selected = state.selectedOptionId;
+
+    final (text, icon) = switch (selected) {
+      null => (l10n.triviaFeedbackTimeout(name), Icons.timer_off_outlined),
+      final id when id == state.question.target.pokemonId => (
+        l10n.triviaFeedbackCorrect(name),
+        Icons.check_circle,
+      ),
+      _ => (l10n.triviaFeedbackWrong(name), Icons.cancel),
+    };
+
+    return Semantics(
+      key: const Key('trivia_feedback'),
+      container: true,
+      liveRegion: true,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: colorScheme.onSurface),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -578,28 +650,35 @@ class _OptionButton extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              _formatPokemonName(option.name),
+              _displayPokemonName(option.name),
               style: const TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          if (trailingIcon != null) Icon(trailingIcon, size: 20),
+          if (trailingIcon != null)
+            Icon(
+              trailingIcon,
+              size: 20,
+              semanticLabel: isTarget
+                  ? context.l10n.triviaOptionCorrectSemantics
+                  : context.l10n.triviaOptionWrongSemantics,
+            ),
         ],
       ),
     );
   }
+}
 
-  String _formatPokemonName(String raw) {
-    if (raw.isEmpty) return raw;
-    return raw
-        .split('-')
-        .map(
-          (part) => part.isEmpty
-              ? part
-              : '${part[0].toUpperCase()}${part.substring(1)}',
-        )
-        .join(' ');
-  }
+String _displayPokemonName(String raw) {
+  if (raw.isEmpty) return raw;
+  return raw
+      .split('-')
+      .map(
+        (part) => part.isEmpty
+            ? part
+            : '${part[0].toUpperCase()}${part.substring(1)}',
+      )
+      .join(' ');
 }
