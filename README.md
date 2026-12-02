@@ -64,6 +64,10 @@ al abrir un detalle, al iniciar, al reconectar y cada 2 minutos (PS-12).
   pantallas entran con un fundido, y hay microinteracciones al marcar favoritos, cambiar a
   *shiny* o de forma, y en la trivia. Todo se desactiva si el sistema pide reducir
   animaciones.
+- **Accesibilidad**: todos los elementos interactivos e imágenes importantes tienen
+  etiqueta para TalkBack, el contraste cumple WCAG 2.1 AA en los dos temas, los objetivos
+  táctiles miden al menos 48 × 48 dp y la interfaz se adapta al texto del sistema al
+  200 %. Se puede jugar una partida completa de trivia con TalkBack.
 
 ## 2. Requisitos de ejecución
 
@@ -557,6 +561,55 @@ El botón **Compartir** del detalle abre una vista previa con la tarjeta y el bo
   La lista no tiene animaciones propias; el parseo corre en un *isolate* y las
   escrituras en lotes.
 
+### Accesibilidad (RNF-ACC-01 a 05, RF-COM-04)
+
+| Requisito | Cómo se cumple | Cómo se verifica |
+|---|---|---|
+| **RNF-ACC-01** Etiquetas `Semantics` | Las tarjetas del catálogo y de favoritos se leen como un solo elemento («Bulbasaur, número 1, tipo Planta y Veneno»). El favorito dice la acción («Agregar a favoritos» o «Quitar de favoritos»). El indicador lee el estado y la procedencia de los datos. La ilustración del detalle dice «Ilustración de Bulbasaur» (o «variocolor»). Cada estadística se lee con su valor y su porcentaje en el idioma activo. Las secciones del detalle son encabezados, para saltar entre ellas. | `labeledTapTargetGuideline` y pruebas de semántica en `test/accessibility/`; recorrido con TalkBack |
+| **RNF-ACC-02** Contraste 4,5:1 y 3:1 | Los colores de los chips de tipo están pensados en parejas texto/fondo: como mínimo 6,16:1 en el tema claro y 7,54:1 en el oscuro, en los 18 tipos. El número de la cabecera del detalle usa el color de texto del tipo, porque el fondo de la cabecera cambia con el tipo. | `textContrastGuideline` en catálogo, detalle, favoritos y trivia, en los dos temas; `type_colors_contrast_test.dart` calcula la relación de WCAG para los 18 tipos |
+| **RNF-ACC-03** Objetivos de 48 × 48 dp | Todos los elementos táctiles miden al menos 48 dp. Las pestañas de la trivia (antes de 36 dp) crecen en área táctil sin cambiar su aspecto (`ConstrainedBox(minHeight: 48)`). | `androidTapTargetGuideline` en las cuatro pantallas y en los dos temas |
+| **RNF-ACC-04** Texto al 200 % | Los textos bajan de línea en vez de cortarse: la cabecera de la partida es un `Wrap` (el tiempo pasa a la segunda línea si no cabe), y los mensajes del resultado usan `Flexible`. Las vistas largas se desplazan. | Pruebas con `textScaleFactor = 2,0` en un teléfono de 360 dp: catálogo, detalle, favoritos y la trivia completa (inicio, ranking, logros, partida y resultado); revisión en el teléfono con el tamaño de fuente máximo del sistema |
+| **RNF-ACC-05** No solo color | Indicador: icono y texto. Tipos: nombre escrito. Favorito: corazón relleno o vacío, y etiqueta. Pestañas de la trivia: icono relleno en la elegida y estado «seleccionado». Respuestas: ✓ / ✗ con texto para TalkBack, y una línea escrita con el resultado. Logros bloqueados: candado y requisito escrito. Estadísticas: valor y porcentaje escritos. Tiempo de la pregunta: segundos escritos. | Revisión de las pantallas; pruebas de semántica de la trivia |
+
+**La trivia con TalkBack.** Es la pantalla que más cambia sin cambiar de ruta, así que
+avisa por su cuenta lo importante:
+
+- **La silueta** dice «Silueta de un Pokémon misterioso», **nunca el nombre**, para no dar
+  la respuesta. Al revelarse, dice «Imagen de Pikachu».
+- **Regiones en vivo** (`liveRegion`): TalkBack anuncia sin mover el foco «Pregunta 3 de
+  10» al empezar cada pregunta, «¡Correcto! Es Pikachu», «Incorrecto. Era Pikachu» o «Se
+  acabó el tiempo. Era Pikachu» al responder, y el título y los aciertos al terminar. El
+  contador lleva una `key` distinta en cada pregunta, porque Flutter en Android anuncia
+  de forma fiable una región en vivo cuando **aparece**, no siempre cuando solo cambia su
+  texto.
+- **Las opciones reveladas** se leen como «Pikachu, respuesta correcta» o «Charmander, tu
+  respuesta, incorrecta».
+
+**Pruebas automáticas** (`test/accessibility/accessibility_test.dart`):
+
+- las tres *guidelines* de Flutter (`androidTapTargetGuideline`,
+  `labeledTapTargetGuideline`, `textContrastGuideline`) en catálogo, detalle, favoritos y
+  trivia (inicio, ranking, logros y partida), en el tema claro y en el oscuro;
+- texto al 200 % sin desbordes en las mismas pantallas, más el resultado de la partida;
+- semántica: la pestaña seleccionada, la silueta sin el nombre, el resultado y el contador
+  como regiones en vivo, la ilustración del detalle y las estadísticas con un decimal en
+  el idioma activo.
+
+**Verificación manual con TalkBack** (Samsung Galaxy A32, SM-A325M):
+
+| Recorrido | Resultado |
+|---|---|
+| Catálogo: indicador, buscador, filtros y tarjetas | Cada elemento se lee con su nombre y su función |
+| Marcar y desmarcar un favorito desde el catálogo | «Agregar a favoritos» y, después del doble toque, «Quitar de favoritos»; aparece en la pestaña Favoritos |
+| Detalle | Ilustración, número, nombre, tipos, estadísticas con su porcentaje y secciones como encabezados |
+| Partida completa de trivia | Se completa dentro de los 15 s por pregunta: unos 2 deslizamientos hasta el número de la pregunta y unos 7 hasta la primera opción; el resultado de cada respuesta y el final se anuncian solos |
+| Texto al tamaño máximo del sistema | Catálogo, detalle, favoritos, trivia y ajustes sin contenido cortado ni botones inalcanzables |
+
+Al abrir una pantalla, TalkBack lee primero la barra superior (atrás, título, acciones e
+indicador de conexión) y después el contenido, como en cualquier app de Android. Cuando el
+contenido de la trivia cambia sin cambiar de pantalla, Android anuncia el nombre de la
+ventana («Trivia») antes de los avisos de la app.
+
 ## 11. Gestión de conectividad
 
 `ServiceAvailabilityMonitor` combina dos señales, porque **tener red no significa que la API
@@ -671,6 +724,18 @@ Reglas de partida y puntuación implementadas en `lib/features/trivia/domain/rul
   cambia con un fundido en su lugar.
 - La opción de reducir animaciones apaga las transiciones de página solo en Android; en
   iOS se usaría la transición por defecto de la plataforma.
+- **Trivia con TalkBack:** los 15 s por pregunta alcanzan, pero con poco margen, porque
+  recorrer las cuatro opciones con el lector toma tiempo. Una mejora posible es dar más
+  tiempo cuando TalkBack está activo (`MediaQuery.accessibleNavigationOf`); no se hizo
+  porque cambiaría la puntuación.
+- **Pokémon Card:** la tarjeta es una imagen de tamaño fijo para compartir (1080 × 1512) y
+  no escala el texto del sistema. La vista previa sí es accesible: la tarjeta tiene una
+  descripción para TalkBack y el botón de compartir mide al menos 48 dp.
+- En la píldora compacta del indicador, en la barra superior, un texto largo puede
+  abreviarse con «…». El texto completo está en su *tooltip* (mantener pulsado) y en la
+  etiqueta que lee TalkBack.
+- La altura y el peso del detalle se muestran con coma decimal también en inglés
+  («0,7 m»).
 
 ## 14. Decisiones de arquitectura (ADR)
 
