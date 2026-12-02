@@ -16,11 +16,16 @@
 
 1. **Refresco Online-Preferred.** Con servicio, al iniciar y al reconectar,
    `CatalogSyncCoordinator.refresh()` vuelve a pedir la referencia y todo el catálogo,
-   aunque estén vigentes. Sin servicio no se pide nada.
+   aunque estén vigentes. Sin servicio confirmado no se fuerza nada: `syncCatalog()` solo
+   intenta lo vencido o incompleto, y el refresco llega cuando el monitor pasa a *Online*.
 2. **Una sola llamada al iniciar.** `bootstrap()` espera a que el monitor salga de
    *Verificando* (como máximo 10 s). Si está *Online*, llama a `refresh()`; si no, a
    `syncCatalog()`, que solo descarga lo que la vigencia pida. En la primera ejecución,
    el refresco **es** la primera descarga, así que el catálogo no se descarga dos veces.
+   Si el monitor no decide en esos 10 s, se llama a `syncCatalog()` y se espera su primera
+   decisión sin límite: si es *Online*, se llama a `refresh()` (PFL-42). Hace falta porque
+   el monitor solo cuenta como reconexión el paso a *Online* desde *Offline* o *Servicio no
+   disponible*, no desde *Verificando*.
 3. **La vigencia es informativa.** Los plazos de 24 h (catálogo) y 30 días (referencia) solo
    deciden la primera descarga y la reanudación cuando no hay servicio confirmado, y se
    muestran en el indicador.
@@ -64,6 +69,14 @@ salud.
   el comparador solo informa.
 - **Refrescar sin esperar al monitor:** en la primera ejecución se descargaría el catálogo y
   luego se volvería a pedir completo, o se intentaría con la API caída.
+- **No llamar a nada al iniciar sin servicio confirmado:** el estado del monitor es una
+  estimación y puede equivocarse (PFL-40). Con todo vigente, `syncCatalog()` no hace
+  ninguna llamada; si algo está vencido o a medias, lo intenta, y sin red falla una sola
+  petición sin tocar los datos locales.
+- **Contar *Verificando → Online* como reconexión en el monitor (PFL-42):** cambiaría el
+  comportamiento del monitor en todos los casos, también al iniciar con servicio, donde
+  `syncOnStart` ya llama a `refresh()`. El hueco solo existe en el arranque, así que se
+  cierra en `syncOnStart`.
 
 ## Consecuencias
 

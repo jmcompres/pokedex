@@ -37,8 +37,11 @@ class _RedFalsa implements NetworkConnectivitySource {
 class _SaludFalsa implements GraphQLHealthCheck {
   bool sana = true;
 
+  Completer<bool>? respuestaPendiente;
+
   @override
-  Future<bool> checkHealth() async => sana;
+  Future<bool> checkHealth() =>
+      respuestaPendiente?.future ?? Future.value(sana);
 }
 
 class _PokeApiFalsa implements PokemonRemoteDataSource {
@@ -208,6 +211,67 @@ void main() {
       expect(api.llamadas, ['reference', 'count', 'page:0']);
     },
   );
+
+  group('el monitor decide después del límite de espera (PFL-42)', () {
+    const limiteCorto = Duration(milliseconds: 50);
+
+    test('si decide Online, refresca igual', () async {
+      await catalogoVigente();
+      salud.respuestaPendiente = Completer<bool>();
+      final container = crearApp();
+
+      await syncOnStart(container, decisionTimeout: limiteCorto);
+
+      expect(
+        container.read(serviceAvailabilityMonitorProvider).currentStatus,
+        ServiceAvailability.verifying,
+      );
+      expect(api.llamadas, isEmpty);
+
+      final terminado = container
+          .read(catalogSyncCoordinatorProvider)
+          .watchStatus()
+          .firstWhere((s) => s is SyncCompleted);
+
+      salud.respuestaPendiente!.complete(true);
+      await terminado.timeout(const Duration(seconds: 5));
+
+      expect(api.llamadas, ['reference', 'count', 'page:0']);
+    });
+
+    test('si decide Servicio no disponible, no pide nada', () async {
+      await catalogoVigente();
+      salud.respuestaPendiente = Completer<bool>();
+      final container = crearApp();
+      final monitor = container.read(serviceAvailabilityMonitorProvider);
+
+      await syncOnStart(container, decisionTimeout: limiteCorto);
+
+      final decidido = monitor.statusStream.firstWhere(
+        (s) => s != ServiceAvailability.verifying,
+      );
+      salud.respuestaPendiente!.complete(false);
+      expect(await decidido, ServiceAvailability.serviceUnavailable);
+
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(api.llamadas, isEmpty);
+    });
+
+    test(
+      'si el monitor se cierra sin decidir, no queda ningún error',
+      () async {
+        await catalogoVigente();
+        salud.respuestaPendiente = Completer<bool>();
+        final container = crearApp();
+
+        await syncOnStart(container, decisionTimeout: limiteCorto);
+        await container.read(serviceAvailabilityMonitorProvider).dispose();
+
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(api.llamadas, isEmpty);
+      },
+    );
+  });
 }
 
 class ProviderContainerHolder {
