@@ -169,8 +169,13 @@ extension PokemonPageMapper on List<PokemonDto> {
     final timestamp = updatedAt ?? DateTime.now();
 
     final uniqueSpecies = <int, SpeciesTableCompanion>{};
+    final uniqueTypes = <int, TypesTableCompanion>{};
     for (final dto in this) {
       uniqueSpecies[dto.species!.id] = dto.toSpeciesCompanion();
+      for (final slot in dto.types) {
+        final type = slot.type;
+        if (type != null) uniqueTypes[type.id] = type.toCompanion();
+      }
     }
 
     return CatalogPage(
@@ -180,6 +185,7 @@ extension PokemonPageMapper on List<PokemonDto> {
       pokemonTypes: expand((dto) => dto.toTypeCompanions()).toList(),
       forms: expand((dto) => dto.toFormCompanions()).toList(),
       formTypes: expand((dto) => dto.toFormTypeCompanions()).toList(),
+      types: uniqueTypes.values.toList(),
     );
   }
 

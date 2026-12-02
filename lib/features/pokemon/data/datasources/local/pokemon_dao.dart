@@ -165,6 +165,8 @@ class PokemonDao extends DatabaseAccessor<AppDatabase> with _$PokemonDaoMixin {
     final formIds = page.forms.map((f) => f.id.value).toList();
 
     return batch((b) {
+      b.insertAllOnConflictUpdate(typesTable, page.types);
+
       b.insertAllOnConflictUpdate(speciesTable, page.species);
       b.insertAllOnConflictUpdate(pokemonTable, page.pokemon);
       b.deleteWhere(pokemonTypesTable, (t) => t.pokemonId.isIn(ids));
