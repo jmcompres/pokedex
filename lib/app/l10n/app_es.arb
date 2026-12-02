@@ -115,6 +115,33 @@
       "seconds": { "type": "int" }
     }
   },
+  "triviaSilhouetteSemantics": "Silueta de un Pokémon misterioso",
+  "triviaRevealedSemantics": "Imagen de {name}",
+  "@triviaRevealedSemantics": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "triviaOptionCorrectSemantics": "Respuesta correcta",
+  "triviaOptionWrongSemantics": "Tu respuesta, incorrecta",
+  "triviaFeedbackCorrect": "¡Correcto! Es {name}",
+  "@triviaFeedbackCorrect": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "triviaFeedbackWrong": "Incorrecto. Era {name}",
+  "@triviaFeedbackWrong": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "triviaFeedbackTimeout": "Se acabó el tiempo. Era {name}",
+  "@triviaFeedbackTimeout": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
 
   "triviaInsufficientTitle": "Datos insuficientes para la trivia",
   "triviaInsufficientOfflineMessage": "Estás sin conexión y solo hay {available} de {required} Pokémon con imagen guardada en caché. Conéctate a Internet y explora el catálogo para guardar más imágenes antes de jugar offline.",

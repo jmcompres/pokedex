@@ -362,6 +362,48 @@ abstract class AppLocalizations {
   /// **'{seconds} s'**
   String triviaSecondsShort(int seconds);
 
+  /// No description provided for @triviaSilhouetteSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Silueta de un Pokémon misterioso'**
+  String get triviaSilhouetteSemantics;
+
+  /// No description provided for @triviaRevealedSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Imagen de {name}'**
+  String triviaRevealedSemantics(String name);
+
+  /// No description provided for @triviaOptionCorrectSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta correcta'**
+  String get triviaOptionCorrectSemantics;
+
+  /// No description provided for @triviaOptionWrongSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu respuesta, incorrecta'**
+  String get triviaOptionWrongSemantics;
+
+  /// No description provided for @triviaFeedbackCorrect.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Correcto! Es {name}'**
+  String triviaFeedbackCorrect(String name);
+
+  /// No description provided for @triviaFeedbackWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'Incorrecto. Era {name}'**
+  String triviaFeedbackWrong(String name);
+
+  /// No description provided for @triviaFeedbackTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'Se acabó el tiempo. Era {name}'**
+  String triviaFeedbackTimeout(String name);
+
   /// No description provided for @triviaInsufficientTitle.
   ///
   /// In es, this message translates to:

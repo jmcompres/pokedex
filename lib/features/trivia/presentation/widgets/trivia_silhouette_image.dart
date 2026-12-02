@@ -9,11 +9,13 @@ class TriviaSilhouetteImage extends StatelessWidget {
     super.key,
     required this.imageUrl,
     required this.isRevealed,
+    required this.semanticLabel,
     this.size = 200,
   });
 
   final String imageUrl;
   final bool isRevealed;
+  final String semanticLabel;
   final double size;
 
   @override
@@ -42,31 +44,36 @@ class TriviaSilhouetteImage extends StatelessWidget {
       ),
     );
 
-    return Container(
-      width: size + 24,
-      height: size + 24,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? palette.cardBackground : const Color(0xFFF1F5F9),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.cardBorder),
-      ),
-      child: AnimatedCrossFade(
-        duration: motionDuration(context, const Duration(milliseconds: 450)),
-        crossFadeState: isRevealed
-            ? CrossFadeState.showSecond
-            : CrossFadeState.showFirst,
-        firstChild: ColorFiltered(
-          key: const Key('trivia_silhouette_filter'),
-          colorFilter: ColorFilter.mode(
-            isDark ? const Color(0xFFCBD5E1) : Colors.black,
-            BlendMode.srcIn,
-          ),
-          child: image,
+    return Semantics(
+      image: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Container(
+        width: size + 24,
+        height: size + 24,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: isDark ? palette.cardBackground : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: palette.cardBorder),
         ),
-        secondChild: KeyedSubtree(
-          key: const Key('trivia_revealed_image'),
-          child: image,
+        child: AnimatedCrossFade(
+          duration: motionDuration(context, const Duration(milliseconds: 450)),
+          crossFadeState: isRevealed
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          firstChild: ColorFiltered(
+            key: const Key('trivia_silhouette_filter'),
+            colorFilter: ColorFilter.mode(
+              isDark ? const Color(0xFFCBD5E1) : Colors.black,
+              BlendMode.srcIn,
+            ),
+            child: image,
+          ),
+          secondChild: KeyedSubtree(
+            key: const Key('trivia_revealed_image'),
+            child: image,
+          ),
         ),
       ),
     );

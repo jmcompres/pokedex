@@ -172,6 +172,35 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get triviaSilhouetteSemantics => 'Silueta de un Pokémon misterioso';
+
+  @override
+  String triviaRevealedSemantics(String name) {
+    return 'Imagen de $name';
+  }
+
+  @override
+  String get triviaOptionCorrectSemantics => 'Respuesta correcta';
+
+  @override
+  String get triviaOptionWrongSemantics => 'Tu respuesta, incorrecta';
+
+  @override
+  String triviaFeedbackCorrect(String name) {
+    return '¡Correcto! Es $name';
+  }
+
+  @override
+  String triviaFeedbackWrong(String name) {
+    return 'Incorrecto. Era $name';
+  }
+
+  @override
+  String triviaFeedbackTimeout(String name) {
+    return 'Se acabó el tiempo. Era $name';
+  }
+
+  @override
   String get triviaInsufficientTitle => 'Datos insuficientes para la trivia';
 
   @override

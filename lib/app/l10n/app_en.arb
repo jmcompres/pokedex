@@ -46,6 +46,13 @@
   "triviaQuestionCounter": "Question {current} / {total}",
   "triviaPointsValue": "{score} pts",
   "triviaSecondsShort": "{seconds} s",
+  "triviaSilhouetteSemantics": "Silhouette of a mystery Pokémon",
+  "triviaRevealedSemantics": "Image of {name}",
+  "triviaOptionCorrectSemantics": "Correct answer",
+  "triviaOptionWrongSemantics": "Your answer, incorrect",
+  "triviaFeedbackCorrect": "Correct! It's {name}",
+  "triviaFeedbackWrong": "Wrong. It was {name}",
+  "triviaFeedbackTimeout": "Time's up. It was {name}",
 
   "triviaInsufficientTitle": "Not enough data for trivia",
   "triviaInsufficientOfflineMessage": "You are offline and only {available} of {required} Pokémon have cached images. Connect to the Internet and browse the catalog to cache more images before playing offline.",

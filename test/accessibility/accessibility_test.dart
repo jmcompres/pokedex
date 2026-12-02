@@ -397,11 +397,11 @@ void main() {
 
       expect(
         tester.getSemantics(find.byKey(const Key('trivia_tab_play'))),
-        containsSemantics(label: 'Jugar', isButton: true, isSelected: true),
+        isSemantics(label: 'Jugar', isButton: true, isSelected: true),
       );
       expect(
         tester.getSemantics(find.byKey(const Key('trivia_tab_ranking'))),
-        containsSemantics(label: 'Ranking', isButton: true, isSelected: false),
+        isSemantics(label: 'Ranking', isButton: true, isSelected: false),
       );
 
       await tester.tap(find.byKey(const Key('trivia_tab_ranking')));
@@ -409,8 +409,43 @@ void main() {
 
       expect(
         tester.getSemantics(find.byKey(const Key('trivia_tab_ranking'))),
-        containsSemantics(label: 'Ranking', isSelected: true),
+        isSemantics(label: 'Ranking', isSelected: true),
       );
+      handle.dispose();
+    });
+
+    testWidgets('la silueta no revela el nombre y el resultado se anuncia', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      _phone(tester);
+      await _pumpTrivia(tester, ThemeMode.light);
+      await _startGame(tester);
+
+      expect(
+        find.bySemanticsLabel('Silueta de un Pokémon misterioso'),
+        findsOneWidget,
+      );
+
+      final option = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('trivia_option_'),
+      );
+      await tester.tap(option.first);
+      await tester.pump();
+
+      expect(
+        tester.getSemantics(find.byKey(const Key('trivia_feedback'))),
+        isSemantics(isLiveRegion: true),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Respuesta correcta')),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('^Imagen de ')), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 2));
       handle.dispose();
     });
   });

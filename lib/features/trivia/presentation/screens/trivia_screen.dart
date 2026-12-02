@@ -404,6 +404,10 @@ class _TriviaPlayingView extends StatelessWidget {
           0.0,
           1.0,
         );
+    final targetName = _displayPokemonName(state.question.target.name);
+    final silhouetteLabel = state.isRevealed
+        ? l10n.triviaRevealedSemantics(targetName)
+        : l10n.triviaSilhouetteSemantics;
 
     final header = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -488,6 +492,7 @@ class _TriviaPlayingView extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
+        if (state.isRevealed) _RevealFeedback(state: state),
       ],
     );
 
@@ -509,6 +514,7 @@ class _TriviaPlayingView extends StatelessWidget {
                     TriviaSilhouetteImage(
                       imageUrl: state.question.target.imageUrl,
                       isRevealed: state.isRevealed,
+                      semanticLabel: silhouetteLabel,
                       size: 160,
                     ),
                     const SizedBox(width: 20),
@@ -520,6 +526,7 @@ class _TriviaPlayingView extends StatelessWidget {
                   child: TriviaSilhouetteImage(
                     imageUrl: state.question.target.imageUrl,
                     isRevealed: state.isRevealed,
+                    semanticLabel: silhouetteLabel,
                     size: 190,
                   ),
                 ),
@@ -530,6 +537,50 @@ class _TriviaPlayingView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _RevealFeedback extends StatelessWidget {
+  const _RevealFeedback({required this.state});
+
+  final TriviaPlaying state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+    final name = _displayPokemonName(state.question.target.name);
+    final selected = state.selectedOptionId;
+
+    final (text, icon) = switch (selected) {
+      null => (l10n.triviaFeedbackTimeout(name), Icons.timer_off_outlined),
+      final id when id == state.question.target.pokemonId => (
+        l10n.triviaFeedbackCorrect(name),
+        Icons.check_circle,
+      ),
+      _ => (l10n.triviaFeedbackWrong(name), Icons.cancel),
+    };
+
+    return Semantics(
+      key: const Key('trivia_feedback'),
+      liveRegion: true,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: colorScheme.onSurface),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -593,28 +644,35 @@ class _OptionButton extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              _formatPokemonName(option.name),
+              _displayPokemonName(option.name),
               style: const TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          if (trailingIcon != null) Icon(trailingIcon, size: 20),
+          if (trailingIcon != null)
+            Icon(
+              trailingIcon,
+              size: 20,
+              semanticLabel: isTarget
+                  ? context.l10n.triviaOptionCorrectSemantics
+                  : context.l10n.triviaOptionWrongSemantics,
+            ),
         ],
       ),
     );
   }
+}
 
-  String _formatPokemonName(String raw) {
-    if (raw.isEmpty) return raw;
-    return raw
-        .split('-')
-        .map(
-          (part) => part.isEmpty
-              ? part
-              : '${part[0].toUpperCase()}${part.substring(1)}',
-        )
-        .join(' ');
-  }
+String _displayPokemonName(String raw) {
+  if (raw.isEmpty) return raw;
+  return raw
+      .split('-')
+      .map(
+        (part) => part.isEmpty
+            ? part
+            : '${part[0].toUpperCase()}${part.substring(1)}',
+      )
+      .join(' ');
 }
