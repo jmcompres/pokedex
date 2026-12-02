@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_detail.dart';
 import 'package:pokedex/features/pokemon/presentation/formatters.dart';
 
@@ -9,7 +10,10 @@ class AbilitiesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!detail.isDownloaded) return const Text('Pendiente de descarga');
+    final l10n = AppLocalizations.of(context);
+    if (!detail.isDownloaded) {
+      return Text(l10n?.detailPendingDownload ?? 'Pendiente de descarga');
+    }
     if (detail.abilities.isEmpty) return const Text('—');
 
     return Column(
@@ -89,7 +93,7 @@ class _HiddenBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        'Oculta',
+        AppLocalizations.of(context)?.detailAbilityHidden ?? 'Oculta',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,

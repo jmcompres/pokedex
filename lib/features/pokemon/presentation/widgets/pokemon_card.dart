@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/app/l10n/l10n.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
@@ -149,7 +150,11 @@ class _TypeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = typeColorsOf(type.name);
-    final label = type.nameEs ?? type.name;
+    final label = localizedName(
+      context,
+      fallbackEn: type.name,
+      spanish: type.nameEs,
+    );
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -178,13 +183,14 @@ class _Stats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final rows = [
-      ('PS', stats.hp),
-      ('Ataque', stats.attack),
-      ('Defensa', stats.defense),
-      ('At. Esp.', stats.specialAttack),
-      ('Def. Esp.', stats.specialDefense),
-      ('Velocidad', stats.speed),
+      (l10n?.detailStatHp ?? 'PS', stats.hp),
+      (l10n?.detailStatAttack ?? 'Ataque', stats.attack),
+      (l10n?.detailStatDefense ?? 'Defensa', stats.defense),
+      (l10n?.detailStatSpAtk ?? 'At. Esp.', stats.specialAttack),
+      (l10n?.detailStatSpDef ?? 'Def. Esp.', stats.specialDefense),
+      (l10n?.detailStatSpeed ?? 'Velocidad', stats.speed),
     ];
 
     return Column(
