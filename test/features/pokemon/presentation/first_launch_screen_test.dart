@@ -8,14 +8,20 @@ import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner_state.dart';
 import 'package:pokedex/core/sync/domain/last_sync.dart';
 import 'package:pokedex/core/sync/domain/sync_status.dart';
+import 'package:pokedex/features/favorites/data/favorites_data_providers.dart';
 import 'package:pokedex/features/pokemon/data/pokemon_data_providers.dart';
 import 'package:pokedex/features/pokemon/domain/entities/base_stats.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_images.dart';
 import 'package:pokedex/features/pokemon/domain/entities/pokemon_type.dart';
+import 'package:pokedex/features/pokemon/presentation/controllers/catalog_controller.dart';
 import 'package:pokedex/features/pokemon/presentation/screens/pokemon_catalog_screen.dart';
+import 'package:pokedex/features/pokemon/presentation/widgets/pokemon_list_tile.dart';
+import 'package:pokedex/features/settings/data/settings_data_providers.dart';
 
 import '../../../helpers/fake_pokemon_repository.dart';
+import '../../../helpers/in_memory_favorites_repository.dart';
+import '../../../helpers/in_memory_settings_repository.dart';
 
 Pokemon _samplePokemon(int id, String name) => Pokemon(
   id: id,
@@ -45,7 +51,10 @@ void main() {
 
       final container = createBootstrapContainer(
         additionalOverrides: [
-          pokemonRepositoryProvider.overrideWithValue(fakeRepo),
+          pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
+          settingsRepositoryImplProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
           catalogSyncStatusStreamProvider.overrideWith(
             (ref) => fakeRepo.watchSyncStatus(),
           ),
@@ -54,6 +63,9 @@ void main() {
           ),
           serviceAvailabilityProvider.overrideWithValue(
             ServiceAvailability.online,
+          ),
+          favoritesRepositoryImplProvider.overrideWithValue(
+            InMemoryFavoritesRepository(),
           ),
         ],
       );
@@ -84,14 +96,18 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('Sincronizando catálogo'), findsOneWidget);
-      expect(find.text('50 de 100'), findsOneWidget);
-      expect(find.text('15 cargadas'), findsOneWidget);
+      expect(find.text('Sincronizando...'), findsOneWidget);
+      expect(find.text('50 / 100'), findsOneWidget);
+      expect(
+        find.text('Catálogo parcial: 50 de 100 descargados'),
+        findsOneWidget,
+      );
+      expect(find.byType(PokemonListTile), findsWidgets);
 
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
       await tester.pump();
 
-      await tester.drag(find.byType(ListView), const Offset(0, 300));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
       await tester.pump();
 
       final lote2 = [
@@ -105,8 +121,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Sincronizando catálogo'), findsNothing);
-      expect(find.text('30 especies'), findsOneWidget);
+      expect(find.text('Sincronizando...'), findsNothing);
+      expect(
+        container.read(catalogStateProvider),
+        isA<CatalogLoaded>().having(
+          (s) => s.pokemon.length,
+          'pokemon.length',
+          30,
+        ),
+      );
       expect(
         container.read(connectivityBannerStateProvider).mode,
         ConnectivityBannerMode.online,
@@ -124,7 +147,10 @@ void main() {
 
       final container = createBootstrapContainer(
         additionalOverrides: [
-          pokemonRepositoryProvider.overrideWithValue(fakeRepo),
+          pokemonRepositoryImplProvider.overrideWithValue(fakeRepo),
+          settingsRepositoryImplProvider.overrideWithValue(
+            InMemorySettingsRepository(),
+          ),
           catalogSyncStatusStreamProvider.overrideWith(
             (ref) => fakeRepo.watchSyncStatus(),
           ),
@@ -133,6 +159,9 @@ void main() {
           ),
           serviceAvailabilityProvider.overrideWithValue(
             ServiceAvailability.offline,
+          ),
+          favoritesRepositoryImplProvider.overrideWithValue(
+            InMemoryFavoritesRepository(),
           ),
         ],
       );

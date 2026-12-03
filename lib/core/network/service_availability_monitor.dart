@@ -11,12 +11,16 @@ class ServiceAvailabilityMonitor {
     required this.healthCheck,
     this.offlineDebounceDuration = const Duration(milliseconds: 1500),
     this.onReconnected,
+    this.periodicCheckInterval = const Duration(seconds: 30),
+    this.onlineCheckInterval = const Duration(minutes: 3),
   });
 
   final NetworkConnectivitySource connectivitySource;
   final GraphQLHealthCheck healthCheck;
   final Duration offlineDebounceDuration;
   final OnServiceReconnected? onReconnected;
+  final Duration? periodicCheckInterval;
+  final Duration onlineCheckInterval;
 
   final StreamController<ServiceAvailability> _controller =
       StreamController<ServiceAvailability>.broadcast();
@@ -29,6 +33,8 @@ class ServiceAvailabilityMonitor {
   bool _isDisposed = false;
   bool _wasOffline = false;
   int _checkGeneration = 0;
+  Timer? _periodicCheckTimer;
+  DateTime? _lastHealthCheckAt;
 
   ServiceAvailability get currentStatus => _currentStatus;
 
@@ -56,6 +62,8 @@ class ServiceAvailabilityMonitor {
     } else {
       await _verifyEndpointHealth();
     }
+
+    _startPeriodicCheck();
   }
 
   Future<ServiceAvailability> recheck() async {
@@ -125,9 +133,10 @@ class ServiceAvailabilityMonitor {
     unawaited(_verifyEndpointHealth());
   }
 
-  Future<void> _verifyEndpointHealth() async {
+  Future<void> _verifyEndpointHealth({bool announce = true}) async {
     final generation = ++_checkGeneration;
-    _emitStatus(ServiceAvailability.verifying);
+    _lastHealthCheckAt = DateTime.now();
+    if (announce) _emitStatus(ServiceAvailability.verifying);
 
     bool isHealthy;
     try {
@@ -148,7 +157,8 @@ class ServiceAvailabilityMonitor {
   void _emitStatus(ServiceAvailability newStatus) {
     if (_isDisposed || _currentStatus == newStatus) return;
 
-    if (newStatus == ServiceAvailability.offline) {
+    if (newStatus == ServiceAvailability.offline ||
+        newStatus == ServiceAvailability.serviceUnavailable) {
       _wasOffline = true;
     }
 
@@ -185,7 +195,63 @@ class ServiceAvailabilityMonitor {
     _isDisposed = true;
     _checkGeneration++;
     _cancelOfflineDebounce();
+    _periodicCheckTimer?.cancel();
+    _periodicCheckTimer = null;
     await _connectivitySubscription?.cancel();
     await _controller.close();
+  }
+
+  void _startPeriodicCheck() {
+    _periodicCheckTimer?.cancel();
+    if (periodicCheckInterval == null || _isDisposed) return;
+
+    _periodicCheckTimer = Timer.periodic(
+      periodicCheckInterval!,
+      (_) => _onPeriodicTick(),
+    );
+  }
+
+  void _onPeriodicTick() {
+    if (_isDisposed) return;
+    if (_currentStatus == ServiceAvailability.verifying) return;
+
+    if (_currentStatus == ServiceAvailability.offline) {
+      unawaited(_checkNetworkWhileOffline());
+      return;
+    }
+
+    if (_currentStatus == ServiceAvailability.online) {
+      final last = _lastHealthCheckAt;
+      if (last != null &&
+          DateTime.now().difference(last) < onlineCheckInterval) {
+        return;
+      }
+    }
+
+    unawaited(_periodicCheck());
+  }
+
+  //como recheck pero sn pasar por verificando si nada cambió (ind-06)
+  Future<void> _periodicCheck() async {
+    final hasNetwork = await _safeCheckNetworkConnection();
+    if (_isDisposed) return;
+
+    if (!hasNetwork) {
+      _checkGeneration++;
+      _emitStatus(ServiceAvailability.offline);
+      return;
+    }
+
+    await _verifyEndpointHealth(announce: false);
+  }
+
+  Future<void> _checkNetworkWhileOffline() async {
+    final hasNetwork = await _safeCheckNetworkConnection();
+    if (_isDisposed ||
+        !hasNetwork ||
+        _currentStatus != ServiceAvailability.offline) {
+      return;
+    }
+    await _verifyEndpointHealth();
   }
 }

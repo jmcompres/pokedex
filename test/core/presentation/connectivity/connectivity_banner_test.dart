@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pokedex/core/errors/failures.dart';
 import 'package:pokedex/core/network/network_providers.dart';
 import 'package:pokedex/core/network/service_availability.dart';
 import 'package:pokedex/core/presentation/connectivity/connectivity_banner.dart';
@@ -161,6 +162,29 @@ void main() {
     );
 
     testWidgets(
+      'muestra Servicio no disponible y cuenta regresiva reintento N s durante SyncWaitingRetry (PFL-18)',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestWidget(
+            availability: ServiceAvailability.online,
+            syncStatus: const SyncWaitingRetry(
+              retryIn: Duration(seconds: 4),
+              failure: TimeoutFailure(),
+            ),
+            lastSync: null,
+          ),
+        );
+
+        expect(find.text('Servicio no disponible'), findsOneWidget);
+        expect(
+          find.text('Internet disponible · API sin respuesta · reintento 4 s'),
+          findsOneWidget,
+        );
+        expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'se actualiza reactivamente al cambiar el estado de red (IND-03, PA-12)',
       (tester) async {
         await tester.pumpWidget(
@@ -207,6 +231,106 @@ void main() {
         } finally {
           semanticsHandle.dispose();
         }
+      },
+    );
+    testWidgets(
+      'PFL-37: modo compacto renderiza píldora en AppBar con subtítulo corto, Tooltip y Semantics',
+      (tester) async {
+        Widget buildCompact({
+          required ServiceAvailability availability,
+          SyncStatus syncStatus = const SyncIdle(),
+          LastSync? lastSync,
+        }) {
+          return ProviderScope(
+            overrides: [
+              serviceAvailabilityProvider.overrideWithValue(availability),
+              globalSyncStatusProvider.overrideWithValue(syncStatus),
+              globalLastSyncProvider.overrideWithValue(lastSync),
+            ],
+            child: const MaterialApp(
+              home: Scaffold(body: ConnectivityBanner(compact: true)),
+            ),
+          );
+        }
+
+        final semanticsHandle = tester.ensureSemantics();
+        try {
+          await tester.pumpWidget(
+            buildCompact(
+              availability: ServiceAvailability.online,
+              lastSync: sampleLastSync,
+            ),
+          );
+
+          expect(
+            find.byKey(const Key('connectivity_compact_pill')),
+            findsOneWidget,
+          );
+          expect(find.byType(Tooltip), findsOneWidget);
+          expect(find.text('Online'), findsOneWidget);
+          expect(find.text('Local · 09:15'), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(
+              'Estado de conexión: Online. Datos locales · última sincronización 09:15',
+            ),
+            findsOneWidget,
+          );
+
+          await tester.pumpWidget(
+            buildCompact(
+              availability: ServiceAvailability.online,
+              syncStatus: const SyncInProgress(synced: 50, total: 200),
+              lastSync: sampleLastSync,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Sincronizando...'), findsOneWidget);
+          expect(find.text('50 / 200'), findsOneWidget);
+
+          await tester.pumpWidget(
+            buildCompact(
+              availability: ServiceAvailability.online,
+              syncStatus: const SyncWaitingRetry(
+                retryIn: Duration(seconds: 4),
+                failure: TimeoutFailure(),
+              ),
+              lastSync: null,
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          expect(find.text('Servicio no disponible'), findsOneWidget);
+          expect(find.text('Reintento 4 s'), findsOneWidget);
+        } finally {
+          semanticsHandle.dispose();
+        }
+      },
+    );
+
+    testWidgets(
+      'en Online con datos confirmados en esta sesión muestra la procedencia remota; sin conexión, local (IND-04)',
+      (tester) async {
+        final remota = LastSync(at: sampleSyncTime, origin: DataOrigin.remote);
+
+        await tester.pumpWidget(
+          buildTestWidget(
+            availability: ServiceAvailability.online,
+            lastSync: remota,
+          ),
+        );
+        expect(find.text('Datos remotos · actualizado 09:15'), findsOneWidget);
+
+        await tester.pumpWidget(
+          buildTestWidget(
+            availability: ServiceAvailability.offline,
+            lastSync: remota,
+          ),
+        );
+        expect(
+          find.text('Datos locales · última sincronización 09:15'),
+          findsOneWidget,
+        );
       },
     );
   });
